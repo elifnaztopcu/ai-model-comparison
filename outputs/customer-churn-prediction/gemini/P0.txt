@@ -1,0 +1,90 @@
+Platform: gemini | Helium
+Elapsed seconds: ≤24 (first observed complete)
+
+This is a classic **Customer Churn Prediction & Explainability** project. Because you want both accurate predictions and clear explanations of *why* a customer is likely to cancel, the architecture should combine high-performing tabular models with post-hoc explainability (SHAP) and survival/duration-aware thinking.
+
+Below is an end-to-end project plan designed around your three core feature groups: **subscription duration (tenure)**, **monthly payments (billing/spend)**, and **complaints (support/sentiment)**.
+
+---
+
+### 1. Problem Framing & Target Definition
+
+Before writing any code, lock down the exact prediction framing to avoid data leakage:
+
+* **Unit of Observation:** One row per active customer at a given snapshot date (e.g., the end of each billing cycle).
+* **Prediction Horizon:** Predict whether an active customer will cancel within the next $N$ days (typically **30 days** for monthly subscriptions).
+* **Target Variable ($y$):** Binary label (`1` = churned within the next 30 days, `0` = remained active).
+* **Key Business Constraint:** Since churned customers are usually the minority class, optimize for **PR-AUC** (Precision-Recall Area Under Curve) and **Recall@Top-K%** (e.g., capturing the highest-risk 10% of users your retention team can actually contact) rather than raw accuracy.
+
+---
+
+### 2. Data Schema & Feature Engineering
+
+Raw values alone rarely give strong signal. Engineer behavioral trends and interaction features across your three pillars:
+
+| Feature Pillar | Raw Inputs | High-Signal Engineered Features |
+| --- | --- | --- |
+| **Subscription Duration** | Signup date, cancel date, renewal dates | **Current tenure** (months), **tenure buckets** (e.g., early-life 0–3 mo vs. established 12+ mo), days until next renewal, historical pause/reactivation count. |
+| **Monthly Payments** | Invoice amounts, billing history, payment status | **Average monthly spend**, month-over-month spend change ($\Delta$), **price-to-tenure ratio** (monthly payment ÷ tenure), failed payment count, late payment frequency, discount/promo expiration flag. |
+| **Complaints** | Ticket timestamps, categories, resolution times, free-text notes | **Rolling complaint counts** (last 30, 60, 90 days), **complaint velocity** (recent 30-day tickets minus prior 60-day baseline), average resolution time, **unresolved ticket flag**, escalation count, and **sentiment score** from ticket text (if text logs exist). |
+
+*Leakage Check:* Make sure every feature for a given snapshot date only uses data recorded *strictly before* that snapshot date. Never include cancellation reasons or final-day closure tickets.
+
+---
+
+### 3. Modeling Strategy
+
+Follow an incremental progression from a simple baseline to tree-based ensembles:
+
+1. **Data Splitting:** Use a **time-based split** (e.g., train on months 1–9, validate on month 10, test on months 11–12) rather than a random split. Random splits leak future pricing or seasonal trends into training.
+2. **Baseline Model (Interpretable Benchmark):** Train a **Logistic Regression** model with L2 regularization and standardized features. This gives you a fast benchmark and exact odds ratios showing how tenure, payment size, and complaint frequency shift churn odds.
+3. **Primary Candidate Models:** Train **LightGBM** or **XGBoost**. Gradient boosted trees naturally capture non-linear interactions (e.g., *a high monthly payment only triggers churn when paired with 2+ unresolved complaints in the first 3 months*).
+4. **Handling Class Imbalance:** Use `scale_pos_weight` (in XGBoost/LightGBM) or `class_weight="balanced"` during training, followed by **probability calibration** (Isotonic or Platt scaling) so a predicted 0.70 probability genuinely means a 70% chance of churning.
+
+---
+
+### 4. Explainability & Reason Codes (Why Customers Cancel)
+
+To translate raw predictions into actionable reasons for retention teams, use a two-level explainability setup:
+
+* **Global Explainability (Overall Drivers):**
+* Use **SHAP (SHapley Additive exPlanations)** summary (beeswarm) plots to show which features drive churn across the entire customer base and in what direction.
+* Generate **SHAP dependence plots** to uncover thresholds (e.g., identifying the exact monthly payment tier or complaint count where churn risk spikes).
+
+
+* **Local Explainability (Per-Customer Reason Codes):**
+* Compute individual **SHAP waterfall values** for every high-risk customer.
+* Map the top 3 positive SHAP contributors into human-readable templates so non-technical stakeholders immediately understand the risk:
+> **Example Output:** *Customer #4821 — Churn Risk: 78% (High)*
+> 1. *3 complaints filed in the last 30 days (+31% risk contribution)*
+> 2. *Monthly payment increased by 20% after promo expiration (+19% risk)*
+> 3. *Short subscription tenure of 2.5 months (+14% risk)*
+> 
+> 
+
+
+
+
+
+---
+
+### 5. Evaluation & Validation
+
+Evaluate both statistical performance and explanation reliability:
+
+* **Predictive Metrics:** PR-AUC, ROC-AUC, Brier Score (to verify probability calibration), and **Lift Curve** (how many times better the model is at finding churners in the top 10% compared to random selection).
+* **Error Analysis:** Inspect false positives and false negatives segmented by tenure bucket and complaint category to catch blind spots.
+* **Actionability Check:** Confirm that the top SHAP reasons align with real domain logic rather than spurious artifacts (e.g., a billing-system bug flag).
+
+---
+
+### 6. Project Roadmap & Deliverables
+
+* **Week 1 — Data Audit & Pipeline:** Clean raw billing/support tables, define the 30-day churn target, and build the leak-free snapshot dataset.
+* **Week 2 — Feature Engineering & EDA:** Engineer the duration, payment, and complaint features; visualize churn rates by tenure cohort and complaint volume.
+* **Week 3 — Modeling & Tuning:** Train Logistic Regression baseline and LightGBM/XGBoost; tune hyperparameters with time-series cross-validation and calibrate probabilities.
+* **Week 4 — Explainability & Reporting:** Integrate SHAP global plots and local reason-code mapping, then package the scored customer list and risk drivers into a clean dashboard or CSV/notebook report.
+
+---
+
+Would you like to build out the Python skeleton code (feature engineering + LightGBM + SHAP waterfall explanations) using a synthetic dataset matching these three columns?

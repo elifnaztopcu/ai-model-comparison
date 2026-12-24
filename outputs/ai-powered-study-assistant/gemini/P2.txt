@@ -1,0 +1,123 @@
+Platform: gemini | Helium
+Elapsed seconds: ≤24 (first observed complete)
+
+# Product Concept: **Axiom** — AI Study Assistant for University Students
+
+**Axiom** is a dark-themed, distraction-free academic workspace built specifically for university students managing heavy STEM, business, and humanities coursework. Rather than acting as a general-purpose chatbot, Axiom connects lecture materials directly to exam preparation and time management—keeping everything grounded in the student's actual syllabus.
+
+---
+
+## 1. Core Feature Architecture
+
+### Intelligent Learning Engine
+
+* **Multi-Format Lecture Ingestion:** Students drag and drop lecture slides (`.pdf`, `.pptx`), which Axiom parses into structured modules—preserving equations, diagrams, tables, and slide numbers for exact citation.
+* **Signal-Over-Noise Summaries:** Each uploaded deck generates a tight, high-yield summary (1–2 minutes to read) stripped of filler, introductory fluff, and redundant bullet points.
+* **Formula Vault & Variable Breakdown:** Automatically detects mathematical, physical, and statistical formulas, presenting:
+* The clean LaTeX expression and source slide reference.
+* A clear definition and standard unit for every variable.
+* One worked example adapted directly from the lecture's context.
+
+
+* **Concept Radar (Pitfalls & Priorities):** Highlights three distinct tiers per lecture:
+* *Core Concepts* (definitions and theorems referenced repeatedly).
+* *Common Mistakes* (sign errors, unit conversions, misunderstood boundary conditions).
+* *High-Attention Topics* (dense derivations or multi-step proofs that typically require extra study time).
+
+
+
+### Exam Preparation Suite
+
+* **Open-Ended & Calculation Practice Exams:** Generates realistic, timed mock exams drawn directly from uploaded decks, focusing on multi-step problem solving, short-answer reasoning, and derivations rather than surface-level multiple-choice trivia.
+* **Post-Submission Step-by-Step Solutions:** Solutions remain locked until the student submits an attempt (or explicitly requests a hint). Afterward, Axiom shows line-by-line derivations, rubric-style partial credit breakdowns, and the exact slide where each concept was taught.
+* **Weak-Area Diagnostics:** Tracks accuracy and time-per-problem across topics. After each exam, Axiom flags specific weak sub-topics (e.g., *"Thermodynamics: Entropy change in irreversible processes — 35% accuracy"*) and queues targeted revision drills.
+* **Clear Source vs. Prediction Labeling:** Every generated question carries a visual badge:
+* `Source-Based` — Directly derived from definitions, examples, or exercises in the uploaded slides.
+* `AI-Predicted` — Synthesized exam-style variations or edge cases inferred from course structure, clearly labeled so students never confuse predictions with guaranteed exam content.
+
+
+
+### Academic Management & Planning
+
+* **Unified Course Tracker:** Logs exams, assignments, submission deadlines, and weighted grades across all enrolled courses, automatically calculating current standing and the score needed on upcoming finals.
+* **Adaptive Study Scheduler:** Builds realistic daily and weekly study blocks based on exam dates, assignment deadlines, self-reported available hours, and current mastery level—prioritizing weak topics in high-weight courses.
+* **Smart Reminders & Nudges:** Sends calm, non-intrusive notifications for:
+* Upcoming exam countdowns (e.g., 7 days, 3 days, 24 hours).
+* Daily study block starts and goal completion.
+* Weak-topic alerts when a previously missed concept hasn't been reviewed within a spaced-repetition window.
+
+
+
+---
+
+## 2. Design & User Experience
+
+### Visual Language (Dark Theme)
+
+* **Surface Palette:** Deep slate-charcoal background (`#0E1014`) with subtle elevated cards (`#161920`) and crisp 1px borders (`#242936`) to reduce eye strain during late-night study sessions.
+* **Semantic Accents (Used Sparingly):**
+* Muted Electric Blue (`#4F8CFF`) for primary actions and active navigation.
+* Soft Amber (`#E5A93C`) for `AI-Predicted` badges, deadlines within 72 hours, and "needs attention" concepts.
+* Emerald (`#38B87C`) for mastered topics and completed study goals.
+* Coral (`#E06C75`) for weak-area alerts and common-mistake callouts.
+
+
+* **Typography:** Clean sans-serif UI font paired with a crisp monospace font for formulas, units, and timers.
+
+### Dashboard Structure
+
+The desktop dashboard uses a minimalist **3-zone layout** (collapsing cleanly into a bottom-tab interface on mobile):
+
+| Zone | Purpose | Key Widgets |
+| --- | --- | --- |
+| **Left Rail (Navigation)** | Course & workspace switching | Home, Courses (with unread/weak dots), Calendar & Planner, Formula Vault, Practice Exams |
+| **Main Stage (Focus Canvas)** | Active academic overview | **Today's Study Plan** (time-blocked tasks with "Start Focus" button), **Course Mastery Grid** (progress bars per subject), **Weak Topics Queue** (1-click review) |
+| **Right Rail (Context)** | Deadlines & quick metrics | **Upcoming Exams & Deadlines** (countdown list), **Grade Snapshot**, **Daily Goal Ring** |
+
+### Distraction-Free Focus Mode
+
+Clicking **"Start Focus"** collapses the sidebars entirely into a centered study workspace showing only the active summary, formula card, or exam problem alongside a quiet Pomodoro/countdown timer and scratchpad.
+
+### Cross-Device Continuity
+
+* **Desktop:** Optimized for uploading slide decks, side-by-side formula review, and full-length timed calculation exams.
+* **Mobile:** Tailored for quick commute review—concise lecture summaries, Formula Vault flashcards, weak-topic alerts, daily schedule check-offs, and push reminders.
+
+---
+
+## 3. End-to-End User Journey
+
+1. **Onboarding (Under 2 Minutes):** Student adds their current courses, enters exam dates and weekly available study hours, and uploads their first batch of PDF/PPTX lecture slides.
+2. **Instant Structuring:** Axiom parses the slides, builds concise summaries, extracts formulas into the Formula Vault, and generates an initial daily/weekly study schedule leading up to each exam.
+3. **Daily Study Loop:**
+* Student opens the dashboard (desktop or mobile) and sees 2–3 prioritized tasks for the day.
+* Launches Focus Mode to read the high-yield summary and review highlighted pitfalls.
+
+
+4. **Active Exam Prep:**
+* Launches a 45-minute practice exam mixing calculation and open-ended prompts (clearly badged as `Source-Based` or `AI-Predicted`).
+* Submits answers, reviews step-by-step solutions, and sees updated weak-topic tags.
+
+
+5. **Continuous Adaptation:** Axiom automatically reschedules tomorrow's study block to spend 20 extra minutes on the concepts missed in today's practice test.
+
+---
+
+## 4. AI Capabilities & Accuracy Guardrails
+
+* **Retrieval-Augmented Grounding (RAG):** Every summary point, formula explanation, and `Source-Based` exam question is anchored to specific slide indices (`Slide 14, Lecture 5`), minimizing hallucinations and allowing instant verification.
+* **Symbolic Math Verification:** Extracted formulas and generated calculation solutions are verified through a deterministic math engine before being shown to the student, ensuring accurate arithmetic, algebra, and unit consistency.
+* **Difficulty Calibration:** The exam generator adjusts question complexity based on past performance—starting with direct formula application before advancing to multi-concept synthesis.
+* **Epistemic Transparency:** The system explicitly separates verified course material from extrapolated exam predictions so students can study responsibly.
+
+---
+
+## 5. Competitive Advantages
+
+| Dimension | Generic AI Chatbots | Traditional Note/Flashcard Apps | **Axiom** |
+| --- | --- | --- | --- |
+| **Material Grounding** | Requires repetitive prompting; prone to generic fluff | Manual copy-pasting and card creation | Automatic PDF/PPTX parsing with slide-level citations |
+| **STEM & Math Rigor** | Often skips steps or makes subtle arithmetic errors | Limited formula handling | Dedicated Formula Vault + verified step-by-step solutions |
+| **Exam Realism** | Mostly surface-level Q&A | Mostly rote memorization | Timed open-ended & calculation exams with `Source-Based` vs. `AI-Predicted` labels |
+| **Time Management** | Zero awareness of deadlines or schedules | Disconnected from calendar/grades | Unified exam tracker + adaptive weekly planner driven by weak areas |
+| **Focus & UX** | Cluttered chat histories | Feature bloat across menus | Calm, dark-themed, distraction-free study environment across desktop and mobile |

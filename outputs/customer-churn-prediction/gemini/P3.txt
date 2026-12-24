@@ -1,0 +1,232 @@
+Platform: gemini | Helium
+Elapsed seconds: ≤120 (first observed complete)
+
+### 1. Project Title and Executive Summary
+
+**Project Title:** Proactive 60-Day Retail Banking Churn Prediction, Explainability, and Retention System
+
+This project outlines an end-to-end machine learning blueprint to help a retail bank identify customers likely to leave within the next **60 days**. Rather than producing a black-box risk score, the system pairs calibrated probability modeling with **SHAP (SHapley Additive exPlanations)** to give authorized retention teams transparent, customer-level drivers behind every alert. All workflows are built with Python and open-source libraries, strictly respecting point-in-time data boundaries, privacy controls, fairness auditing, and a hard operational boundary prohibiting use in credit or lending decisions. Because this is a project plan prior to execution on authorized data, no datasets, performance metrics, or experimental results are fabricated.
+
+---
+
+### 2. Business Problem and Objectives
+
+Acquiring a new retail banking customer typically costs significantly more than retaining an existing one, and high-value attrition erodes both deposit bases and cross-sell revenue (cards, loans, wealth products). Traditional reactive retention—triggered only when a customer requests account closure—arrives too late.
+
+**Primary Objectives:**
+
+* **Predictive:** Estimate each active customer's probability of churning within the next 60 days using only historical data available as of prediction snapshot date $T$.
+* **Diagnostic:** Surface the top global and individual-level risk drivers (e.g., unresolved complaints, falling transaction activity) without conflating predictive correlation with causation.
+* **Operational:** Deliver prioritized risk queues through an interactive dashboard to authorized retention specialists, paired with measurable, A/B-tested retention playbooks.
+* **Governance:** Enforce data minimization, fairness monitoring across protected proxies, reproducibility, and continuous drift tracking.
+
+---
+
+### 3. Customer Churn Definition
+
+To avoid ambiguous labeling, churn is formally anchored to a **snapshot date $T$** and a **60-day observation horizon $(T, T + 60]$**.
+
+* **Active Base (Eligibility at $T$):** A customer is included in the scoring population at date $T$ if they hold at least one open primary retail account (e.g., checking/demand deposit or primary savings) and have not already initiated closure on or before $T$.
+* **Churn Event (Binary Target $y_i \in \{0, 1\}$):**
+* **$y_i = 1$ (Churned):** The customer voluntarily closes all primary deposit/transactional accounts **OR** exhibits complete transactional dormancy (zero customer-initiated inflows, outflows, card spends, or digital logins) combined with a balance drop below a minimal threshold (e.g., $\ge 90\%$ depletion) during $(T, T + 60]$.
+* **$y_i = 0$ (Retained):** The customer remains active with at least one open, funded primary account throughout $(T, T + 60]$.
+
+
+* **Exclusions:** Involuntary closures (fraud, AML termination, regulatory blocks) and deceased customer accounts are excluded from training labels so the model learns *voluntary* attrition rather than compliance actions.
+
+---
+
+### 4. Dataset and Feature Requirements
+
+For prototyping and architecture validation, the team will use **public, anonymized, or synthetic banking datasets** (e.g., synthetic multi-table banking schemas modeled with `Faker` / `SDV` or anonymized public churn datasets). Production training requires approved, pseudonymized internal records.
+
+**Point-in-Time Snapshot Rule:** Every input feature must be computed strictly from events timestamped $\le T$. Any event occurring after $T$ is forbidden during training or inference.
+
+| Feature Category | Example Input Features | Time Window (Relative to $T$) |
+| --- | --- | --- |
+| **Relationship & Profile** | Customer tenure (months), product count (checking, savings, card, loan), age band (for fairness audits only, excluded from lending) | As of $T$ |
+| **Monthly Payments & Balances** | Average monthly balance, balance trend (slope), total monthly deposits/withdrawals, recurring bill-pay count, salary/direct-deposit continuity | 30d, 60d, 90d, 180d |
+| **Transaction Frequency** | Debit/credit card transaction count, digital transfer count, ATM usage, days since last customer-initiated transaction | 30d, 60d, 90d |
+| **Account & Channel Activity** | Mobile app/web login frequency, session drop-off ratio, failed login attempts, e-statement enrollment | 30d, 60d, 90d |
+| **Complaint & Support History** | Total tickets opened, unresolved tickets as of $T$, average resolution time, repeat complaint flag, sentiment score (if authorized text exists) | 30d, 90d, 180d |
+| **Fee & Friction Signals** | Overdraft/maintenance fees charged, waived-fee requests, fee disputes | 30d, 90d |
+
+---
+
+### 5. Data Preprocessing Strategy
+
+All preprocessing steps are encapsulated inside scikit-learn `Pipeline` and `ColumnTransformer` objects fit **exclusively on the training fold** to ensure reproducibility and zero leakage.
+
+* **Missing Values:**
+* *Behavioral counts/amounts* (e.g., no complaints or no logins in 30 days): Impute with `0` where absence represents zero activity.
+* *Continuous attributes* (e.g., balance ratios when denominator is zero): Impute with median (plus a binary missingness indicator flag if informative).
+* *Categorical attributes:* Impute with an explicit `"Unknown"` category.
+
+
+* **Duplicate Records:** Deduplicate on `(customer_id, snapshot_date)` keeping the latest finalized record timestamped $\le T$.
+* **Outliers:** Inspect extreme balances and transaction spikes. Apply **winsorization (capping at the 1st/99th percentiles)** for linear models while retaining raw or log-transformed (`log1p`) values for tree-based models, never dropping legitimate high-net-worth customers unless flagged as data corruption.
+* **Encoding & Scaling:**
+* Apply `OneHotEncoder(handle_unknown="ignore")` for low-cardinality categoricals and frequency/ordinal encoding for higher-cardinality features.
+* Apply `StandardScaler` or `RobustScaler` for Logistic Regression; tree-based models do not require scaling.
+
+
+* **Class Imbalance:** Because 60-day retail banking churn is typically a minority class, apply `class_weight="balanced"` (or `scale_pos_weight` in Gradient Boosting) during training rather than blind random oversampling before splitting. If SMOTE is tested, it is applied **strictly inside training folds only**.
+* **Data Leakage Prevention:**
+* Enforce strict snapshot joins ($\text{event\_time} \le T$).
+* Exclude post-outcome fields (e.g., "account closure reason", "exit survey score", "retention call completed").
+* Fit all imputers, scalers, encoders, and feature selectors solely on training data.
+
+
+
+---
+
+### 6. Exploratory Data Analysis (EDA)
+
+EDA is executed strictly on the training time period prior to test-set inspection, using `matplotlib` and `seaborn`:
+
+* **Churn Base Rate Over Time:** Monthly line chart of 60-day churn rates to detect seasonality (e.g., year-end, fee-change cycles) or macroeconomic shifts.
+* **Univariate & Bivariate Distributions:** Histograms/boxplots of tenure, balance ratios, and transaction counts stratified by churn status (`y=0` vs. `y=1`).
+* **Complaint & Friction Analysis:** Churn rate bar charts segmented by number of unresolved complaints and fee disputes.
+* **Correlation & Multicollinearity:** Spearman rank correlation heatmap and Variance Inflation Factor (VIF) check for Logistic Regression stability.
+* **Missingness Matrix:** Visual check to ensure missing values do not correlate artificially with target labels (e.g., logging gaps).
+
+---
+
+### 7. Feature Engineering
+
+Domain-driven features often deliver greater lift than model complexity alone:
+
+* **Velocity & Trend Ratios:**
+* $\text{Balance Ratio}_{30/90} = \frac{\text{Avg Balance}_{30d}}{\text{Avg Balance}_{90d} + \epsilon}$ (captures silent fund outflow before formal closure).
+* $\text{Activity Drop} = \text{Tx Count}_{30d} - \text{Avg Monthly Tx Count}_{90d}$.
+
+
+* **Recency & Engagement:** Days since last login, days since last outbound transfer, ratio of mobile logins to completed transactions.
+* **Salary & Primary-Bank Stickiness:** Binary indicator for whether regular payroll inflow continued in the last 35 days; count of active recurring bill payments.
+* **Complaint Severity:** Count of unresolved tickets older than 7 days, escalation rate (repeat tickets within 30 days).
+
+---
+
+### 8. Model Selection and Comparison
+
+Four algorithm families will be trained, tuned, and benchmarked on identical chronological splits. **Logistic Regression** serves as the interpretable baseline.
+
+| Algorithm | Role | Strengths | Limitations | Interpretability | Computational Cost |
+| --- | --- | --- | --- | --- | --- |
+| **Logistic Regression** | Baseline | Fast, stable, well-calibrated probabilities, clear coefficients | Assumes linear log-odds; misses complex feature interactions | High (direct odds ratios) | Very Low |
+| **Decision Tree** | Interpretable Non-Linear | Captures simple threshold rules and interactions naturally | Prone to overfitting; high variance; step-function probabilities | High (human-readable rules) | Low |
+| **Random Forest** | Bagged Ensemble | Robust to outliers and noise; captures non-linearities with less tuning | Slower inference at scale; memory intensive; needs calibration | Medium (SHAP TreeExplainer) | Medium–High |
+| **Gradient Boosting (LightGBM / XGBoost)** | Primary Candidate | Strong tabular accuracy, native missing-value handling, fast histogram training | Sensitive to hyperparameter tuning; risks overfitting without regularization | Medium (SHAP TreeExplainer) | Medium |
+
+**Hyperparameter Optimization:** Use **Optuna** or `RandomizedSearchCV` paired with **expanding-window time-series cross-validation** inside the training period, optimizing **PR-AUC** (Average Precision). Model selection balances predictive lift over the Logistic Regression baseline against calibration quality, latency, and explanation clarity.
+
+---
+
+### 9. Evaluation Metrics and Validation
+
+#### Chronological Split Strategy (Zero Temporal Leakage)
+
+Random k-fold splits are prohibited because they leak future macroeconomic trends and overlapping customer histories.
+
+* **Training Set:** Historical snapshots from Months 1–12.
+* **Purge Gap:** 60-day buffer gap between splits so no training label window overlaps with validation features.
+* **Validation Set:** Months 15–17 (used for hyperparameter tuning, calibration, and threshold selection).
+* **Purge Gap:** 60-day buffer gap.
+* **Test Set (Holdout):** Months 20–22 (touched exactly once for final unbiased reporting).
+
+#### Metrics & Calibration
+
+* **Primary Ranking Metric:** **PR-AUC (Precision-Recall Area Under Curve)** — most informative under class imbalance because it focuses on the minority churn class.
+* **Secondary Ranking Metric:** **ROC-AUC** — measures overall separation across thresholds.
+* **Threshold-Dependent Metrics:** **Precision**, **Recall**, **F1-Score**, and full **Confusion Matrix** (TP, FP, TN, FN).
+* **Probability Calibration:** Reliability diagrams and **Brier Score**. If raw tree probabilities are miscalibrated, apply post-hoc calibration (Platt Scaling / Sigmoid or Isotonic Regression) fit on the validation set.
+* **Business-Cost Threshold Selection:** Instead of defaulting to `0.50`, select the decision threshold $\tau^*$ on the validation set that maximizes net expected value:
+
+$$\text{Expected Value}(\tau) = \text{TP} \cdot (V_{\text{saved}} - C_{\text{offer}}) - \text{FP} \cdot C_{\text{offer}} - \text{FN} \cdot V_{\text{lost}}$$
+
+
+
+where $V_{\text{saved}}$ is retained customer lifetime margin, $C_{\text{offer}}$ is outreach/incentive cost, and $V_{\text{lost}}$ is unaddressed churn loss.
+
+---
+
+### 10. Explainable AI Strategy
+
+Transparency is required for retention agent trust, customer fairness, and regulatory governance.
+
+* **Global Explainability:** Compute **SHAP summary (beeswarm) plots** and mean absolute SHAP bar charts to rank which behavioral features drive churn risk across the portfolio.
+* **Local (Individual) Explainability:** Generate **SHAP waterfall / force plots** for every flagged customer, surfacing the **top 3–5 factors pushing risk up** (e.g., `+0.18: 2 unresolved complaints`) and **factors pulling risk down** (e.g., `-0.09: active direct deposit`). Translate raw feature names into plain-language reason codes for retention staff.
+* **Correlation vs. Causation Guardrail:** All dashboards and documentation must explicitly state that SHAP values reflect **predictive associations**, not proven causal effects. For example, high complaint volume strongly predicts churn, but silencing ticket logging would worsen retention rather than fix it; interventions must always be validated via controlled experiments.
+
+---
+
+### 11. Dashboard Design
+
+An interactive prototype built with **Streamlit** or **Plotly Dash** (with role-based access control for production) organized into four views:
+
+1. **Executive Risk Overview:** Total active base, expected 60-day churn count, risk-tier distribution chart (Low / Medium / High), and month-over-month risk trend.
+2. **Customer Segmentation & Trends:** Filterable breakdowns by tenure band, product holdings, and channel activity, plus cohort trend lines for balance and login velocity.
+3. **Prioritized Retention Queue:** Sortable table of high-risk customers displaying pseudonymized ID, calibrated churn probability, expected value at risk, and primary reason tag (e.g., *Unresolved Complaint*, *Silent Balance Drop*).
+4. **Individual Customer Profile:** SHAP waterfall chart explaining the exact risk score, 90-day behavioral mini-charts, and a **Next Best Action** suggestion panel paired with an outcome-logging button so agents can record outreach results.
+
+---
+
+### 12. Customer Retention Recommendations
+
+Retention actions map directly to the top observed risk drivers:
+
+| Identified Risk Driver | Recommended Retention Action | Measurable KPI |
+| --- | --- | --- |
+| **Unresolved Complaints** | Priority escalation to senior support; SLA of resolution within 24 hours + proactive service follow-up call | Ticket resolution time, 60-day retention rate |
+| **Declining Digital Engagement** | Targeted onboarding nudge highlighting unused app features (bill pay, savings goals) or simplified UX check-in | 30-day login reactivation rate, tx frequency |
+| **Silent Balance / Salary Drop** | Personalized advisor outreach offering fee waivers or competitive savings/term-deposit options | Balance recovery %, payroll continuity rate |
+| **Fee Friction / Disputes** | Automated one-time goodwill fee waiver for eligible high-tenure customers + account-tier optimization check | Repeat dispute rate, net margin retained |
+
+**Controlled Experimentation (A/B Testing):** Before full rollout, evaluate each retention playbook via a **stratified randomized controlled trial (RCT)** within the High-Risk tier (e.g., 80% Treatment / 20% Holdout Control). Measure **uplift** (incremental 60-day retention rate minus control) and **net ROI** (retained margin minus incentive cost) so the bank invests only in interventions that causally work.
+
+---
+
+### 13. Data Privacy and Ethical Considerations
+
+* **Data Minimization & Pseudonymization:** Replace direct identifiers (name, national ID, IBAN, phone) with tokenized keys during modeling; enforce strict PII encryption at rest and in transit.
+* **Prohibited Use Boundary:** Churn predictions are **strictly forbidden** for credit scoring, loan underwriting, limit reductions, pricing penalties, or adverse eligibility decisions.
+* **Fairness Auditing:** Using `Fairlearn` (or equivalent), audit true positive rates, false positive rates, and selection rates across permitted demographic/geographic monitoring segments (e.g., age bands, region proxies) to ensure no group experiences disproportionate false alarms or unequal access to retention support.
+* **Regulatory Alignment:** Comply with applicable data protection laws (e.g., KVKK / GDPR), maintaining audit logs of model versions, data lineage, and retention contact consent.
+
+---
+
+### 14. Deployment and Monitoring Plan
+
+* **Architecture:** Batch-scoring pipeline orchestrated weekly (or daily for high-value segments) via **Docker** and **Apache Airflow / cron**, pulling point-in-time SQL feature views, scoring with the versioned **MLflow** model artifact, and writing calibrated probabilities + SHAP top drivers to an analytics table powering the dashboard.
+* **Data & Concept Drift Monitoring:** Use **Evidently AI** to run weekly checks on:
+* *Feature Drift:* Population Stability Index (PSI) and Kolmogorov-Smirnov (KS) tests comparing live distributions to the training baseline ($\text{PSI} > 0.20$ triggers investigation).
+* *Prediction Drift:* Shift in mean predicted churn probability or share of High-Risk flags.
+* *Delayed Performance Monitoring:* Once each 60-day outcome window matures, automatically compute live PR-AUC, Precision, Recall, and Brier Score.
+
+
+* **Retraining Trigger:** Scheduled quarterly retraining, or ad-hoc retraining if live PR-AUC degrades beyond an agreed tolerance or significant PSI drift persists.
+
+---
+
+### 15. Project Timeline and Expected Deliverables
+
+A realistic **12-week** implementation roadmap for a small cross-functional team (ML Engineer, Data Scientist, Data Engineer, Banking Domain SME):
+
+| Phase | Weeks | Key Activities | Core Deliverables |
+| --- | --- | --- | --- |
+| **1. Scoping & Data Design** | 1–2 | Finalize 60-day churn rule, snapshot SQL schema, privacy sign-off, synthetic/anonymized prototype setup | Approved Problem Definition & Data Dictionary |
+| **2. Preprocessing & EDA** | 3–4 | Build reproducible `scikit-learn` pipeline, run leakage checks, EDA visuals, engineer velocity/complaint features | EDA Report & Reproducible Feature Pipeline |
+| **3. Modeling & Tuning** | 5–7 | Train baseline + candidate models, Optuna tuning on chronological folds, calibration & cost-threshold optimization | Model Comparison Report & MLflow Registry Artifacts |
+| **4. Explainability & Fairness** | 8 | Compute global/local SHAP explanations, translate reason codes, run fairness audit across monitoring segments | Explainability & Fairness Audit Report |
+| **5. Dashboard & Playbooks** | 9–10 | Build interactive Streamlit/Dash dashboard, define retention playbooks and A/B test holdout design | Interactive Dashboard Prototype & Experiment Plan |
+| **6. Deployment & Handover** | 11–12 | Containerize batch scorer, set up Evidently drift checks, complete documentation & governance sign-off | Production Batch Pipeline, Monitoring Suite & Final Playbook |
+
+---
+
+### 16. Potential Risks and Limitations
+
+* **Delayed Ground Truth:** Because churn takes 60 days to realize, sudden macroeconomic shocks or competitor promotions will not appear in live outcome metrics for two months—mitigated by monitoring upstream *feature drift* weekly.
+* **Label Noise (Soft Churn):** Distinguishing between a customer who truly switched banks versus one temporarily parking funds elsewhere requires carefully calibrated dormancy thresholds.
+* **Causal Misinterpretation:** Retention teams may treat high SHAP values as guaranteed levers unless trained to rely on A/B test uplift rather than raw risk scores.
+* **Synthetic vs. Production Gap:** Prototypes built on synthetic or public data validate pipeline architecture and explainability workflows, not real-world lift; final business thresholds must always be recalibrated on authorized internal data.
+* **Outreach Fatigue:** Over-contacting false positives can erode customer goodwill and inflate retention costs—mitigated by cost-sensitive thresholding and contact frequency caps.

@@ -1,0 +1,157 @@
+Platform: chatgpt | Guest
+Elapsed seconds: Not measured
+
+I’d build this as a simple Personal Finance Tracker: one dashboard where you can see your income, expenses, budgets, and spending habits without complicated accounting features.
+
+The application should have five main functions:
+
+Bank statement tracking: Import bank or card statements (CSV/Excel) and automatically identify income and expenses.
+
+Expense categorization: Organize spending into groceries, restaurants, rent, transport, shopping, bills, entertainment, and other categories.
+
+Spending limits: Set monthly budgets for each category and receive warnings when approaching or exceeding them.
+
+Spending analytics: See exactly how much you spend in each category, with charts and monthly comparisons.
+
+Financial overview: See total income, total expenses, and the money left over.
+
+Personal Finance Tracker
+My Finances
+Personal finance dashboard · Demo data
+Monthly overview
+
+December 2026
+
+Income
+₺85,000
+Expenses
+₺52,400
+Remaining balance
+₺32,600
+Income minus expenses
+
+Spending by category
+
+Grafik
+
+Illustrative monthly expenses in Turkish lira.
+
+Grafiği genişlet
+	Spending
+Housing	₺18 B
+Groceries	₺10,5 B
+Restaurants	₺6,5 B
+Transport	₺4,2 B
+Shopping	₺7,2 B
+Bills	₺4 B
+Other	₺2 B
+
+Monthly category budgets
+
+Housing
+
+₺18,000 / ₺20,000
+
+90% of budget used
+
+Groceries
+
+₺10,500 / ₺12,000
+
+88% of budget used
+
+Restaurants
+
+₺6,500 / ₺5,000
+
+Budget exceeded
+
+Transport
+
+₺4,200 / ₺5,000
+
+84% of budget used
+
+Shopping
+
+₺7,200 / ₺6,000
+
+Budget exceeded
+
+Bills
+
+₺4,000 / ₺5,000
+
+80% of budget used
+
+Other
+
+₺2,000 / ₺3,000
+
+67% of budget used
+
+Edit spending limits
+
+Groceries (₺)
+Restaurants (₺)
+Shopping (₺)
+
+Recent transactions
+
+Salary
+
+Income · 24 Dec
++₺75,000
+
+Supermarket
+
+Groceries · 23 Dec
+-₺1,250
+
+Restaurant
+
+Restaurants · 22 Dec
+-₺850
+
+Electricity
+
+Bills · 20 Dec
+-₺1,100
+
+Online shopping
+
+Shopping · 19 Dec
+-₺2,400
+
+Statement import
+
+Import bank statement
+
+The full version should support CSV, Excel and PDF statements, with automatic transaction categorization.
+Import not connected in this demo
+All displayed transactions and figures are illustrative, not connected to a real bank account.
+How I would make the real application work
+
+There are two ways to connect your financial data:
+
+Statement import: Upload your bank statements. This is the simplest starting point and doesn't require sharing your bank login.
+
+Direct bank connection: Connect through an authorized Open Banking provider, subject to your bank's support and your consent.
+
+For a first version, I'd recommend statement import, automatic categorization, editable budgets, and monthly reports.
+
+One important question
+
+Since bank integrations depend on the country, where is your bank account located?
+
+Türkiye
+
+United Kingdom
+
+European Union
+
+United States
+
+Other
+
+This will help determine the appropriate bank integration and make the application genuinely usable rather than just a visual dashboard.

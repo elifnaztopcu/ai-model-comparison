@@ -1,0 +1,320 @@
+Platform: mistral | Fast
+Elapsed seconds: ≤39 (first observed complete)
+
+
+# Customer Churn Prediction & Risk Factor Analysis: Project Plan
+
+## 1. Problem Statement
+
+A subscription-based company loses revenue every time a customer cancels. Acquiring a new customer typically costs several times more than retaining an existing one, so reacting after cancellation is expensive and often too late.
+
+**Goal:** Build a machine learning system that, for each active customer, predicts the probability that they will cancel their subscription within the next **30 days**, and explains *why* each customer is at risk, so the retention team can act before the cancellation happens.
+
+**Success criteria:**
+
+- **Technical:** Recall (sensitivity) of at least 0.75 at a precision level the retention team can act on, and ROC-AUC of at least 0.80 on a held-out time-based test period.
+- **Business:** Measurable reduction in 30-day churn among targeted customers versus a holdout control group (measured via A/B test of retention offers).
+- **Operability:** Per-customer risk scores and explanations delivered weekly, with a documented reason code for every flagged customer.
+
+### 1.1 Prediction frame (fixed up front)
+
+| Element | Definition |
+|---|---|
+| Prediction date (T) | A snapshot date, e.g., every Monday |
+| Prediction horizon | Churn occurring in window **(T, T+30 days]** |
+| Label | 1 if the customer cancels (or their subscription ends for reasons within scope) inside the horizon, else 0 |
+| Feature window | Everything known strictly **before T** (typically the trailing 90–180 days) |
+| Population scored | All customers with an active subscription on T, with at least a minimum tenure (e.g., 30 days) |
+
+**Leakage rule:** no field may be used if its value would only be known after T. Examples of forbidden features: cancellation reason, final invoice, refund records, post-T support tickets, "days until cancellation". Every feature must pass an "as-of-T availability" audit.
+
+### 1.2 Scope and non-goals
+
+- In scope: voluntary churn (cancellations, non-renewals). Involuntary churn (payment failure) is tracked separately because the intervention differs (card updater vs. retention offer).
+- Non-goals: churn *prevention* causal modeling, dynamic pricing, and customer acquisition in phase 1.
+
+---
+
+## 2. Data Requirements and Collection
+
+### 2.1 Required data sources
+
+| Domain | Example fields | Source system |
+|---|---|---|
+| Subscription | Plan tier, start date, contract type (monthly/annual), auto-renew flag, upgrades/downgrades | Billing/CRM |
+| Billing | Monthly amount, payment method, failed payments, refunds, discounts | Billing |
+| Usage | Login frequency, sessions per week, feature adoption, recency of last activity, data volume | Product analytics |
+| Support | Ticket count, categories, CSAT/NPS responses, complaint history, resolution times | Helpdesk |
+| Engagement | Email open/click rates, push notification response | Marketing platform |
+| Outcomes | Cancellation date, cancellation reason (label source only) | Billing/CRM |
+
+### 2.2 Snapshot design (critical)
+
+Data is stored as **customer snapshots**: one row per (customer, prediction date T). To train on 12 months of history, extract snapshots at monthly or weekly T values. This guarantees that training rows have exactly the same shape as production scoring rows and makes time-based validation natural.
+
+- Recommended snapshot frequency: **weekly** (more positive labels for training).
+- Minimum history: 12 months, ideally 24, to capture seasonality.
+
+### 2.3 Privacy and governance
+
+- Minimize: collect only fields with a plausible link to churn.
+- Pseudonymize customer IDs; restrict access to the training dataset to the project team.
+- Comply with GDPR/KVKK principles: lawful basis (legitimate interest for retention), right to explanation for automated decisions, documented data retention.
+- Keep an auditable feature dictionary recording the source, meaning, and as-of-T semantics of every column.
+- No sensitive attributes (ethnicity, religion, health) as features; check model outputs for unintended demographic skew.
+
+---
+
+## 3. Data Preprocessing
+
+### 3.1 Missing values
+
+| Situation | Strategy |
+|---|---|
+| Usage features missing because customer never used a feature | Impute 0 and add a "has used feature" indicator |
+| CSAT missing (not everyone responds) | Add "responded" flag; impute median or treat as its own category |
+| Sporadic missing numeric values | Median imputation (fit on training folds only) |
+| Categorical missing | Explicit "Unknown" category |
+| Whole columns missing for a large share of rows | Drop the column; document why |
+
+Rule: never impute using statistics computed on the full dataset before splitting; all imputation parameters come from the training set only.
+
+### 3.2 Duplicates and identity
+
+- Deduplicate on (customer_id, snapshot_date); one snapshot per customer per T.
+- Detect duplicate customer accounts (same email/payment instrument) and merge or flag, since split identities distort tenure and history features.
+
+### 3.3 Outliers
+
+- Inspect distributions (boxplots, quantiles) for monetary and usage fields.
+- Prefer **capping/winsorizing at the 1st/99th percentile** or log transforms over deletion; extreme spenders may be the most valuable customers to retain, not noise.
+- Validate outliers against business reality (a corporate account with 50x usage is legitimate).
+
+### 3.4 Inconsistent data types and categories
+
+- Enforce schemas at ingestion (dates as UTC timestamps, amounts as decimals, categorical values from a controlled vocabulary).
+- Harmonize plan names across legacy systems (e.g., "Premium", "premium_monthly" → one canonical tier).
+- Unify time zones and currencies before computing derived features.
+
+### 3.5 Label hygiene
+
+- Define churn precisely: voluntary cancellation only, exclude customers whose contract simply expired without renewal decision (or label them separately).
+- Customers who downgrade: decide explicitly whether downgrade counts as churn (recommend: no for phase 1, tracked as a secondary target later).
+
+---
+
+## 4. Exploratory Data Analysis (EDA)
+
+All EDA is done on the **training period only** to avoid informally tuning on the test period.
+
+### 4.1 Univariate and descriptive analysis
+
+- Churn rate over time (trend, seasonality, effects of price changes or product launches).
+- Distributions of tenure, monthly spend, usage frequency, ticket counts, split by churn outcome.
+
+### 4.2 Bivariate analysis with statistical tests
+
+| Relationship | Method |
+|---|---|
+| Churn rate vs. tenure | Kaplan–Meier survival curves; log-rank test across cohorts |
+| Churn vs. categorical features (plan, payment method) | Contingency tables + chi-square test; churn-rate bar charts |
+| Churn vs. numeric features (spend, logins, tickets) | Point-biserial correlation, Mann–Whitney U; overlaid density plots |
+| Multivariate association | Correlation heatmap, mutual information ranking |
+
+### 4.3 Visualizations to produce
+
+- Churn rate by tenure cohort (histogram / survival curve)
+- Usage trajectory in the 8 weeks before churn vs. retained customers (this often shows the classic "quiet before cancel" signal)
+- Heatmap of churn rate across plan tier × payment method
+- Support ticket timeline relative to cancellation date
+
+### 4.4 EDA outputs
+
+A findings memo with quantified effects and hypotheses to test as engineered features, e.g., "customers with ≥2 unresolved tickets in 60 days churn at 3x baseline".
+
+---
+
+## 5. Feature Engineering
+
+All features are computed strictly from data available before T.
+
+| Family | Example features |
+|---|---|
+| Tenure & loyalty | Days since signup, contract type, months remaining, tenure bucket, renewal count |
+| Complaint frequency | Tickets in last 30/60/90 days, unresolved ticket count, days since last complaint, complaint-to-usage ratio, avg CSAT |
+| Payment | Change in monthly amount (last 90 days), payment failures in 90 days, discount depth, payment method changes, card expiry approaching |
+| Usage patterns | Sessions in 7/30 days, usage trend (slope over 8 weeks), days since last login, feature breadth (distinct features used), usage drop vs. personal baseline |
+| Engagement | Email open/click trend, NPS score, referral participation |
+| Lifecycle events | Recent downgrade, plan change count, failed upgrade attempts |
+| Interaction features | Tickets per active week, spend per session |
+
+Practices:
+
+- Build features with point-in-time correctness from day one; reuse the same pipeline for training and serving.
+- Use ratios and trends rather than raw levels where possible; they generalize better across customer segments.
+- Cap categorical cardinality (rare plan names → "Other").
+- Keep a versioned feature store / feature definition file so scores are reproducible.
+
+---
+
+## 6. Model Selection and Training
+
+### 6.1 Candidate models
+
+| Model | Why it is included | Interpretability |
+|---|---|---|
+| Logistic Regression (with regularization) | Strong, calibrated baseline; coefficients directly readable | High |
+| Decision Tree | Simple rule-like behavior; useful for communication | High |
+| Random Forest | Handles non-linearities, robust; low tuning effort | Medium (with SHAP) |
+| Gradient Boosting (XGBoost / LightGBM / scikit-learn HistGradientBoosting) | Typically best tabular performance | Medium (with SHAP) |
+
+### 6.2 Training methodology
+
+- **Time-based split:** train on snapshots from months 1–10, validate (early stopping, threshold tuning) on month 11, test on month 12 (a strictly later period). Never shuffle across time; report all metrics on the test period.
+- **Class imbalance:** churn is typically 2–10% of rows. Use `class_weight`/scale-pos-weight or moderate oversampling (SMOTE applied only within training folds); compare against plain resampling. Calibrate probabilities (isotonic or Platt scaling) so the risk score is a true probability, because retention budgets are allocated against it.
+- Hyperparameter tuning with time-series-aware cross-validation (rolling-origin), optimizing a business-relevant metric (e.g., F2 or recall at fixed precision).
+
+### 6.3 Model comparison protocol
+
+All candidates are trained on identical feature matrices and splits; results compared on test-period ROC-AUC, PR-AUC, and a cost-weighted metric (cost of offer + outreach vs. value of saved customer). The final model is chosen on **performance + interpretability + operational simplicity**, not accuracy alone. Gradient boosting and logistic regression often end up within a few points; a well-calibrated, explainable model that the business trusts is usually worth more than a marginal AUC gain.
+
+---
+
+## 7. Model Evaluation
+
+### 7.1 Metrics (reported on the time-based test period)
+
+- **Confusion matrix** at the operating threshold, with business cost annotation.
+- **Precision, Recall, F1 (and F2)**: at the chosen threshold; recall matters most because a missed churner is a lost customer, but precision is capped by the retention budget.
+- **ROC-AUC** for ranking ability; **PR-AUC** additionally, since it is more informative under imbalance.
+- **Calibration curve / Brier score**: the predicted probability must match observed churn frequency.
+- **Stability:** metric degradation over consecutive weeks after deployment (population drift check).
+
+### 7.2 Threshold selection
+
+Choose the threshold by maximizing expected business value: (saved-customer value × save rate) minus (offer cost × number targeted), using the calibration curve. Revisit quarterly.
+
+### 7.3 Leakage and validity checks
+
+- Feature availability audit (no post-T information, verified by retraining with each suspicious feature removed).
+- No duplicate customers across train/test periods.
+- Group leakage check: the same customer appearing in train and test at different snapshots is acceptable (time-ordered), but confirm no identical rows are duplicated.
+
+---
+
+## 8. Explainable AI (SHAP)
+
+- Apply **SHAP (TreeSHAP** for tree ensembles, **LinearSHAP** for logistic regression) to produce:
+  - **Global explanations:** summary beeswarm and bar plots of feature importance, shared with stakeholders.
+  - **Per-customer explanations:** for every flagged customer, top 3–5 factors that raise or lower their individual risk (e.g., "usage down 60% vs. own baseline (+ risk)", "2 unresolved complaints (+ risk)", "annual contract (- risk)").
+  - **Force/waterfall plots** in the retention team's tooling.
+- Translate SHAP values into **plain-language reason codes** for the CRM (retention agents see "what to talk about", not the raw math).
+- Validate explanations against business logic with domain experts before rollout; investigate any counterintuitive top driver, which may indicate a data artifact.
+- Monitor explanation stability: if top drivers change week to week, the model or data pipeline is drifting.
+
+---
+
+## 9. From Prediction to Retention Strategy
+
+**Causation caveat:** the model identifies correlations that predict risk; it does not prove a factor *causes* churn. Acting on an explanation (e.g., calling every customer with high complaint counts) must be validated experimentally.
+
+### 9.1 Segmented playbooks (hypotheses to be A/B tested)
+
+| Risk driver identified | Candidate intervention |
+|---|---|
+| Falling usage | Proactive onboarding check-in, feature tutorial, success manager outreach |
+| Complaint history | Priority support follow-up, apology credit, escalation closure |
+| Payment friction | Card update reminder, alternative payment methods, dunning optimization |
+| Price-sensitive (recent price change / discount expiry) | Tailored retention offer, downgrade option instead of cancel |
+| Contract ending soon | Early renewal incentive before the decision window |
+
+### 9.2 Measurement
+
+- Run randomized controlled tests: targeted customers vs. equally at-risk holdout; measure 30/60/90-day retention and incremental margin, not just churn among treated customers (selection effect).
+- Feed intervention outcomes back into the dataset (with correct timing semantics) for future uplift modeling.
+
+### 9.3 Fairness and responsible use
+
+- Review whether risk scores and interventions differ systematically across customer segments not justified by behavior.
+- Retention offers must comply with the company's pricing-fairness policy.
+
+---
+
+## 10. Recommended Tools
+
+| Layer | Tools |
+|---|---|
+| Language / notebooks | Python, Jupyter |
+| Data handling | pandas, Polars, SQLAlchemy (warehouse access) |
+| Preprocessing & pipelines | scikit-learn Pipeline + ColumnTransformer |
+| Modeling | scikit-learn, XGBoost or LightGBM |
+| Imbalance handling | imbalanced-learn (used carefully within folds) |
+| Explainability | shap; scikit-learn calibration utilities |
+| Visualization | matplotlib, seaborn, plotly |
+| Experiment tracking | MLflow (params, metrics, model registry) |
+| Validation / tests | Great Expectations (data quality), pytest |
+| Orchestration | Airflow or Prefect (weekly snapshot + scoring jobs) |
+| Deployment / serving | Batch scoring to a CRM-readable table; REST endpoint (FastAPI) only if real-time scoring is later required |
+| Privacy & security | Role-based access, pseudonymized IDs, encrypted storage |
+
+---
+
+## 11. Development Stages and Timeline
+
+Assumes 1 data scientist, 0.5 data engineer, 0.2 analyst/business partner. Total: ~16 weeks to production, then steady-state.
+
+| Phase | Weeks | Key activities | Deliverable |
+|---|---|---|---|
+| 1. Scoping & data audit | 1–2 | Define churn label, horizon, KPIs; audit source systems; privacy review | Signed-off requirements, data access |
+| 2. Data extraction & preprocessing | 3–5 | Snapshot pipeline, cleaning, dedup, type harmonization | Clean snapshot dataset, data quality tests |
+| 3. EDA | 5–7 | Univariate/bivariate analysis, survival curves, findings memo | EDA report, feature hypotheses |
+| 4. Feature engineering | 7–9 | Build feature library with as-of-T logic; availability audit | Versioned feature set |
+| 5. Modeling & evaluation | 9–12 | Train 4 candidates, time-based CV, calibration, threshold tuning | Comparison report, chosen model |
+| 6. Explainability | 11–12 | SHAP integration, reason codes, stakeholder review | Explanation outputs, review sign-off |
+| 7. Pilot deployment | 12–14 | Weekly batch scoring into CRM, retention playbooks, A/B test launch | Live pilot, monitoring dashboard |
+| 8. Business validation & scale-up | 14–16 | Analyze A/B results, iterate features/threshold, document | Final report, runbook, rollout decision |
+
+Ongoing after week 16: weekly scoring, monthly drift and calibration checks, quarterly retraining and threshold review, semi-annual fairness and privacy review.
+
+---
+
+## 12. Expected Deliverables
+
+1. **Data requirements & privacy document** (sources, schema, as-of-T semantics, retention policy)
+2. **Reproducible preprocessing & feature pipeline** (code + tests)
+3. **EDA findings memo**
+4. **Model comparison report** with metrics, calibration plots, and time-based validation results
+5. **Trained, calibrated model** registered in MLflow with SHAP explanation pipeline
+6. **Retention playbook mapping** risk drivers → interventions, with A/B test design
+7. **Weekly risk-score delivery** to CRM with per-customer reason codes
+8. **Monitoring dashboard**: drift, calibration, precision/recall over time, intervention impact
+9. **Runbook and model card**: retraining procedure, ownership, known limitations, fairness review results
+
+---
+
+## 13. Key Risks and Mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Data leakage inflates offline metrics | Availability audit, ablation retraining, skeptical review of "too good" scores |
+| Imbalance makes the model trivially accurate | Focus on PR metrics, calibration, threshold economics; never trust raw accuracy |
+| Correlation mistaken for causation in interventions | All retention actions tested via randomized experiments |
+| Model drift as product/pricing changes | Weekly drift monitoring, quarterly retraining |
+| Privacy breach or unfair targeting | Pseudonymization, access controls, fairness reviews, minimal data collection |
+| Business distrust of the model | Interpretability-first model choice, plain-language reason codes, early stakeholder involvement |
+
+I've created the full project plan as a canvas titled **"Customer Churn Prediction: ML Project Plan"**. Here's a quick overview of what it covers:
+
+- **Problem statement:** Predict 30-day churn probability for active subscribers, with fixed technical, business, and operability success criteria
+- **Prediction frame:** Weekly snapshot date T, horizon (T, T+30], features strictly as-of-T, plus an explicit leakage rule and forbidden-feature list
+- **Data requirements:** Six data domains (subscription, billing, usage, support, engagement, outcomes), snapshot-table design, and GDPR/KVKK-aligned privacy controls
+- **Preprocessing:** Targeted missing-value strategies with indicators, deduplication on (customer, snapshot), winsorizing instead of deleting outliers, schema/category harmonization, and precise churn-label definitions
+- **EDA:** Survival curves with log-rank tests, chi-square and Mann-Whitney tests, plus the "usage quiet-down before cancel" analysis, done on training-period data only
+- **Feature engineering:** Complaint frequency, payment changes, usage trends vs. personal baseline, loyalty and lifecycle features
+- **Models:** Logistic Regression, Decision Tree, Random Forest, and Gradient Boosting, compared under rolling-origin time-based validation with class-imbalance handling and probability calibration
+- **Evaluation:** Precision/recall/F1/ROC-AUC, PR-AUC, calibration and Brier score, business-cost threshold selection, and leakage audits
+- **Explainability:** Global and per-customer SHAP with plain-language reason codes for the CRM, validated by domain experts
+- **Retention:** Driver-to-intervention playbooks with a mandatory causation caveat: every action is validated with a randomized holdout test
+- **Tools, timeline, deliverables:** A 16-week, 8-phase plan with named owners, plus monitoring, risks, and nine concrete deliverables
+
+The canvas is ready for you to edit or export (Markdown or PDF). If you'd like, I can also adapt it to your actual systems (e.g., your CRM/billing stack) or produce a shorter executive version for stakeholders.

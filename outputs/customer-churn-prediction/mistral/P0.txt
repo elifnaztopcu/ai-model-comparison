@@ -1,0 +1,78 @@
+Platform: mistral | Fast
+Elapsed seconds: ≤18 (first observed complete)
+
+# ML Project Plan: Churn Prediction & Explanation
+
+## 1. Objective
+
+Build a model that predicts, per customer, the probability of subscription cancellation within a defined horizon (e.g., next 30 or 90 days), and produces human-readable reasons (feature attributions) for each prediction so retention teams can act on them.
+
+Key inputs: subscription duration/tenure, monthly payment data, and complaint records.
+
+## 2. Success Criteria
+
+- **Business metric:** reduction in churn among a targeted retention group vs. holdout, or revenue saved per campaign.
+- **Model metrics:** ROC-AUC ≥ 0.80, precision at top-decile recall targets, calibration error (predictions used as risk scores, so calibration matters).
+- **Explainability requirement:** every prediction ships with a top-5 reason list that domain owners validate as plausible.
+
+## 3. Data Collection & Preparation
+
+**Sources**
+- Subscription system: start/end dates, plan type, tenure, renewals, downgrades.
+- Billing: monthly payment amount, payment method, failed payments, refund history.
+- Support/CRM: complaint count, type, severity, resolution time, satisfaction score, last-contact recency.
+- Label: cancellation event with timestamp (define churn carefully: voluntary vs. involuntary vs. non-payment expiry).
+
+**Feature engineering (initial set)**
+- Tenure in months, days since last renewal, contract end proximity.
+- Average/last-3-month payment, payment trend (increasing/decreasing), price-to-plan-tier ratio, failed payment count, recent price change flags.
+- Complaints in last 30/90/365 days, unresolved complaint flag, complaint-category dummies, days since last complaint, complaint intensity trend.
+- Interaction features, e.g., tenure × complaint count, recent price hike × complaints.
+
+**Data quality steps**
+- Define observation windows to avoid leakage (features computed strictly before the prediction date).
+- Handle class imbalance (churn typically 2–10%): class weights or sampling, never oversampling before the train/test split.
+- Train/validation/test split by time (train on older cohorts, test on the most recent) to simulate real deployment.
+
+## 4. Modeling
+
+**Phase 1, baseline:** logistic regression. Fast, interpretable, sets the bar.
+
+**Phase 2, main model:** gradient-boosted trees (XGBoost / LightGBM). Best accuracy/tabular performance and integrates cleanly with SHAP.
+
+**Phase 3, optional:** survival analysis (Cox, or gradient-boosted survival models) if the business cares about *when* customers cancel, not just whether.
+
+**Validation:** time-based cross-validation, calibration curves, segment-level metrics (new vs. long-tenure customers often behave differently).
+
+## 5. Explainability
+
+- **Global:** SHAP summary plots and permutation importance to show which factors drive churn overall (expected: unresolved complaints, failed payments, recent price increases).
+- **Local:** per-customer SHAP values converted to plain-language reasons, e.g., "3 unresolved complaints in the last 60 days (+31% churn risk)".
+- Build a reason-template layer mapping feature attributions to actionable messages for the retention team.
+
+## 6. Deliverables
+
+1. Batch scoring pipeline producing daily/weekly risk scores + reasons into a table or dashboard.
+2. Risk-tier segmentation (e.g., top 5% = immediate outreach).
+3. Model card documenting features, metrics, limitations, and retraining policy.
+4. Monitoring: feature drift, prediction distribution drift, AUC decay, alert thresholds; retrain quarterly or on drift.
+
+## 7. Timeline (indicative, 10–12 weeks)
+
+| Weeks | Phase |
+|---|---|
+| 1–2 | Data access, churn label definition, EDA |
+| 3–4 | Feature pipeline, baseline model |
+| 5–7 | Gradient boosting, time-based CV, tuning |
+| 8–9 | SHAP explainability layer, reason templates |
+| 10 | Pilot scoring + stakeholder review |
+| 11–12 | Deployment, monitoring, documentation |
+
+## 8. Risks & Mitigations
+
+- **Leakage** (e.g., a "cancellation started" field appearing in features): strict point-in-time joins, feature audit.
+- **Label ambiguity** (involuntary churn from failed payments is not the same as a dissatisfied customer leaving): model them separately or add an indicator.
+- **Feedback loops:** retention actions on high-risk customers change outcomes; measure lift with a holdout control group.
+- **Complaint data sparsity:** many customers never complain; absence of complaints is not absence of dissatisfaction.
+
+Want me to turn this into an executable starter (data schema + feature pipeline + model training script), or adapt the plan to a specific tool stack you use?

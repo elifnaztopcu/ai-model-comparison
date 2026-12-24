@@ -1,0 +1,203 @@
+Platform: gemini | Helium
+Elapsed seconds: ≤34 (first observed complete)
+
+# Machine Learning Project Plan: Customer Churn Prediction & Retention Strategy
+
+## 1. Problem Statement & Prediction Framing
+
+Subscription-based businesses lose recurring revenue and inflate customer acquisition costs when subscribers cancel silently. This project builds an interpretable, privacy-compliant machine learning system that predicts **which active customers are likely to cancel** and **which specific factors drive each customer's risk**, enabling retention teams to intervene proactively.
+
+* **Prediction Horizon:** Predict whether an active customer at snapshot date $T$ will voluntarily cancel (or fail to renew) their subscription within the next **60 days** ($T + 1$ to $T + 60$). This horizon is long enough to execute outreach or service recovery, yet short enough for recent behavioral signals to remain relevant.
+* **Observation Window:** Features are constructed strictly from historical data occurring on or before $T$ (e.g., trailing 30-, 60-, 90-, and 180-day windows).
+* **Churn Definition:** A customer is labeled `1` (churned) if they submit a cancellation request or do not renew within 60 days of $T$; otherwise `0` (retained). Involuntary churn (e.g., expired credit card failures) should be modeled or routed separately if payment recovery workflows differ from retention offers.
+* **Business Objective:** Maximize the capture of true at-risk customers within the retention team's outreach capacity (optimizing **recall** and **precision** at the top $k\%$ risk decile) while minimizing wasted discounts on customers who would have stayed anyway.
+
+---
+
+## 2. Dataset Requirements & Data Privacy
+
+### Required Data Sources
+
+| Domain | Core Fields | Granularity |
+| --- | --- | --- |
+| **Account & Subscription** | Customer ID (hashed), plan tier, billing cycle (monthly/annual), subscription start date, tenure, renewal date, discount/promo status, acquisition channel | Account snapshot |
+| **Billing & Payments** | Monthly recurring revenue (MRR), historical invoice amounts, late payments, failed charges, payment method changes, upgrades/downgrades | Transaction log |
+| **Service Usage** | Login frequency, active days, core feature utilization, session duration, API/seat utilization ratio (if B2B), last activity timestamp | Daily/weekly event log |
+| **Support & Complaints** | Ticket creation dates, issue categories, resolution time, reopen count, escalations, CSAT/NPS survey scores, sentiment flags | Ticket-level log |
+| **Historical Outcomes** | Cancellation date, cancellation reason code (if voluntary), pause/freeze events | Event log |
+
+### Privacy & Governance Controls
+
+* **PII Minimization:** Exclude direct identifiers (names, emails, phone numbers, exact addresses) from the modeling environment. Use tokenized/salted customer IDs for joining tables.
+* **Compliance:** Ensure data processing aligns with applicable regulations (e.g., GDPR/KVKK) by documenting legal basis, respecting opt-out flags, and enforcing role-based access control (RBAC) in the data warehouse.
+* **Retention Policy:** Maintain feature snapshots only as long as required for model auditing, retraining, and regulatory compliance.
+
+---
+
+## 3. Development Stages
+
+### Stage 1: Data Collection & Point-in-Time Construction
+
+* Extract historical snapshots on a recurring monthly or weekly basis (e.g., the 1st of each month over the past 18–24 months) to capture seasonality and build enough positive churn examples.
+* Enforce **strict point-in-time joins**: every feature value for customer $i$ at snapshot $T$ must carry a timestamp $\le T$. Exclude tickets resolved after $T$, future billing adjustments, and post-cancellation survey responses.
+
+### Stage 2: Data Preprocessing & Quality Assurance
+
+* **Missing Values:**
+* *Numeric:* Impute with median (computed strictly on the training set) for skewed metrics like resolution time, and add a binary missingness indicator flag when missingness itself is informative (e.g., `has_no_support_tickets`). For usage metrics, confirm whether missing rows mean "zero activity" rather than "logging error."
+* *Categorical:* Replace nulls with an explicit `"Unknown"` or `"None"` category rather than dropping rows.
+
+
+* **Duplicate Records:** Deduplicate exact event logs using composite keys (e.g., `customer_id + event_timestamp + event_type`) and ensure each `(customer_id, snapshot_date)` pair appears exactly once in the modeling table.
+* **Outliers:** Inspect distributions for data entry errors (e.g., negative tenure, impossible usage spikes). Apply domain-based caps or winsorization (e.g., clipping at the 1st/99th percentile on training statistics) for linear models; preserve legitimate extreme values (e.g., enterprise accounts) via log transforms or robust scalers.
+* **Data Types & Consistency:** Standardize all timestamps to UTC, enforce consistent currency/billing normalization (e.g., convert annual plans to monthly equivalent), standardize categorical casing, and verify encoding pipelines for unseen categories in production.
+
+### Stage 3: Exploratory Data Analysis (EDA)
+
+* **Churn Rate Profiling:** Calculate baseline churn rates across time (to detect seasonality or product changes), tenure cohorts (e.g., 0–3 months vs. 12+ months), plan tiers, and acquisition channels.
+* **Statistical Testing:**
+* Compare numerical distributions between churned and retained groups using **Mann–Whitney U tests** (non-parametric) or **Welch’s t-tests**, paired with effect sizes rather than relying solely on p-values.
+* Evaluate categorical associations using **Chi-square tests** and **Cramér’s V**.
+* Check multicollinearity among continuous features via correlation matrices (Spearman/Pearson) and **Variance Inflation Factor (VIF)**.
+
+
+* **Visualizations:** Plot Kaplan–Meier **survival curves** by cohort/plan, box/violin plots for usage and payment shifts, stacked bar charts for complaint categories vs. churn rate, and rolling monthly trend charts to detect concept drift.
+
+### Stage 4: Feature Engineering
+
+Design domain-driven features that capture **momentum and behavioral change**, not just static averages:
+
+* **Usage & Engagement Dynamics:**
+* `days_since_last_login` (recency)
+* Usage velocity: ratio of trailing 30-day activity to prior 90-day baseline (e.g., a 40% drop in active days)
+* Feature breadth: count of distinct core features used in the last 30 days
+
+
+* **Complaint & Support Friction:**
+* `complaint_frequency_30d` and `complaint_frequency_90d`
+* Escalation rate and average ticket resolution time
+* Unresolved ticket count as of snapshot $T$
+* Sentiment drop: change in latest CSAT/NPS score relative to prior average
+
+
+* **Payment & Price Sensitivity:**
+* `mrr_change_pct_90d` (upgrades, downgrades, or price hikes)
+* `failed_payment_count_90d` and `late_payment_count_90d`
+* Discount expiration proximity (days until promotional pricing ends)
+
+
+* **Loyalty & Lifecycle Indicators:**
+* Customer tenure (months active)
+* Billing cycle commitment (monthly vs. annual)
+* Contract auto-renewal status
+* Historical pause/reactivation count
+
+
+
+### Stage 5: Model Selection & Training
+
+Train and compare a progression of models from simple interpretable baselines to high-performing ensembles:
+
+| Model | Role | Key Strengths | Key Limitations |
+| --- | --- | --- | --- |
+| **Logistic Regression** | Baseline | Fast, directly interpretable odds ratios, calibrated probabilities | Assumes linear log-odds; misses complex interactions |
+| **Decision Tree** | Interpretable benchmark | Easy to visualize as business rules; captures non-linear splits | High variance; prone to overfitting without pruning |
+| **Random Forest** | Ensemble benchmark | Robust to noise and outliers; captures interactions well | Slower inference at scale; less accurate than boosting on tabular data |
+| **Gradient Boosting (XGBoost / LightGBM)** | Primary candidate | State-of-the-art accuracy on tabular data; handles missing values natively | Requires careful regularization and tuning; less transparent without XAI |
+
+* **Hyperparameter Tuning:** Use `RandomizedSearchCV` or Bayesian optimization (e.g., Optuna) strictly within the training window using time-ordered cross-validation.
+* **Probability Calibration:** Apply isotonic regression or Platt scaling on a validation slice so predicted probabilities reliably reflect true churn likelihood (e.g., a 0.30 score corresponds to ~30% actual churn).
+
+---
+
+## 4. Validation Strategy, Class Imbalance & Evaluation
+
+### Preventing Data Leakage (Time-Based Split)
+
+Never use random train/test splits for churn prediction, as customers appearing in both future and past snapshots leak macroeconomic trends and future behavior into training.
+
+* **Train Set:** Oldest snapshots (e.g., Months 1–12)
+* **Validation Set (for tuning & threshold selection):** Subsequent snapshots (e.g., Months 13–15)
+* **Holdout Test Set (final evaluation):** Most recent snapshots with a completed 60-day outcome window (e.g., Months 16–18)
+* **Purge Gap:** Ensure there is no overlap between the outcome window of a training snapshot and the feature window of a validation/test snapshot.
+
+### Addressing Class Imbalance
+
+Subscription churn is typically rare (e.g., 2%–10% per 60-day window).
+
+* Evaluate whether **class weights** (`class_weight='balanced'` or `scale_pos_weight`) improve ranking metrics before using resampling.
+* If using **SMOTE** or undersampling, apply it **strictly inside the training folds**—never on validation or test sets.
+* Optimize the **classification threshold** based on business economics (cost of a retention offer vs. saved customer lifetime value) rather than defaulting to `0.5`.
+
+### Evaluation Metrics
+
+| Metric | Purpose |
+| --- | --- |
+| **ROC-AUC** | Measures overall ranking ability across all thresholds |
+| **PR-AUC (Average Precision)** | More informative than ROC-AUC under severe class imbalance |
+| **Precision & Recall (at chosen threshold)** | Balances false alarms (wasted offers) vs. missed churners |
+| **F1-Score** | Harmonic mean of precision and recall at the operating threshold |
+| **Confusion Matrix** | Shows exact counts of True Positives, False Positives, False Negatives, and True Negatives |
+| **Lift / Capture Rate (Top Decile)** | Operational KPI: percentage of all churners captured by targeting the top 10% highest-risk customers |
+| **Brier Score / Calibration Curve** | Verifies whether predicted probabilities are well-calibrated |
+
+---
+
+## 5. Explainable AI (XAI) & Actionable Retention
+
+### Explaining Individual & Global Risk with SHAP
+
+Use **SHAP** (SHapley Additive exPlanations)—specifically `TreeExplainer` for tree-based models—to translate predictions into transparent risk drivers:
+
+* **Global Explanations:** Beeswarm and bar summary plots to reveal the strongest drivers of churn across the entire customer base (e.g., steep usage drops, repeated unresolved tickets, expiring promos).
+* **Local Explanations:** Waterfall or force plots for individual high-risk accounts showing exactly which features pushed their score **up** (e.g., `+0.18` from 2 unresolved billing tickets, `+0.14` from a 50% drop in logins) or **down** (e.g., `-0.10` from annual plan commitment).
+* **Operational Output:** Attach the top 3 human-readable risk factors directly to each flagged customer record in the CRM so retention agents know *why* they are reaching out.
+
+### Translating Risk Factors into Retention Strategies (Avoiding Causal Fallacy)
+
+**Crucial caveat:** Predictive importance does not establish causation. A high SHAP value for "contacted support 4 times" may reflect underlying product dissatisfaction rather than proving that support calls *cause* churn. Never treat SHAP factors as guaranteed levers without testing.
+
+| Identified Risk Signal | Hypothesis-Driven Retention Action |
+| --- | --- |
+| **Sudden drop in service usage** | Trigger automated onboarding refresher, feature walkthrough email, or proactive check-in call from customer success |
+| **Repeated or unresolved complaints** | Route immediately to a senior support specialist for priority resolution and follow-up apology/service credit |
+| **Upcoming promo expiration / price increase** | Offer a transparent value review, flexible tier downgrade, or annual-plan discount lock-in |
+| **Failed or late payments** | Activate smart dunning retries, in-app payment update reminders, or a short grace period |
+| **Low-tenure uncertainty (0–3 months)** | Strengthen early lifecycle onboarding milestones to ensure the customer hits their first "aha" moment |
+
+* **Validating Effectiveness:** Measure retention impact via **randomized A/B testing (holdout control groups)** within each risk tier—compare churn rates of flagged customers who receive the intervention against an otherwise identical control group that does not.
+
+---
+
+## 6. Recommended Tech Stack
+
+* **Data Processing & Storage:** SQL (PostgreSQL / BigQuery / Snowflake), Python (`pandas`, `polars`, `numpy`)
+* **Exploratory Analysis & Visualization:** `matplotlib`, `seaborn`, `scipy`, `statsmodels`, `lifelines` (survival analysis)
+* **Modeling & Validation:** `scikit-learn`, `xgboost`, `lightgbm`, `optuna` (hyperparameter tuning), `imbalanced-learn`
+* **Explainability:** `shap`
+* **Experiment Tracking & MLOps:** `MLflow` (model versioning, metrics, artifacts), `Evidently AI` (data drift and performance monitoring), Prefect/Airflow (scheduled batch scoring)
+* **Deployment:** Scheduled batch scoring pipeline writing risk scores and top SHAP reason codes back to the CRM/analytics table.
+
+---
+
+## 7. Expected Deliverables
+
+1. **Data Dictionary & Pipeline:** Documented SQL/Python scripts producing leak-free, point-in-time feature snapshots with automated data quality checks.
+2. **EDA Report:** Statistical findings, cohort churn curves, and visualizations highlighting key behavioral patterns.
+3. **Trained Model & Evaluation Package:** Serialized model artifacts, comparison benchmarks across all four algorithms, ROC/PR curves, calibration plots, and confusion matrices.
+4. **Explainability Dashboard:** Global SHAP summaries and per-customer top risk-factor export integrated for CRM/retention teams.
+5. **Retention Playbook & A/B Test Design:** Action mapping by risk segment with holdout measurement criteria.
+6. **Monitoring & Retraining Runbook:** Automated alerts for feature drift, prediction distribution shifts, and periodic retraining cadence.
+
+---
+
+## 8. Implementation Timeline (12 Weeks)
+
+| Phase | Weeks | Key Milestones |
+| --- | --- | --- |
+| **1. Discovery & Framing** | Weeks 1–2 | Finalize churn definition, 60-day horizon, privacy review, and CRM integration requirements |
+| **2. Data Engineering & EDA** | Weeks 3–5 | Build point-in-time dataset, run preprocessing and quality audits, complete EDA and statistical tests |
+| **3. Feature Engineering & Baseline** | Weeks 6–7 | Engineer behavioral/billing/support features; train Logistic Regression and Decision Tree baselines |
+| **4. Model Tuning & Validation** | Weeks 8–9 | Train Random Forest and Gradient Boosting; evaluate via time-based split, calibrate probabilities, set business threshold |
+| **5. Explainability & Playbook** | Week 10 | Generate global/local SHAP explanations; align retention workflows and A/B test holdout design with business stakeholders |
+| **6. Deployment & Monitoring** | Weeks 11–12 | Launch automated batch scoring into CRM, set up drift/performance monitoring, conduct soft pilot, and hand off documentation |

@@ -1,0 +1,49 @@
+Platform: gemini | Helium
+Elapsed seconds: ≤16 (first observed complete)
+
+No single app does every single one of those things at 100% depth, so the best approach depends on whether you want an **all-in-one platform** or a **two-tool stack** that nails both sides.
+
+Here are the best options available:
+
+### 1. Best All-in-One Platforms (Study + Tracking Together)
+
+* **StudyEdge AI** (`getstudyedge.com`) — *Closest to your full wishlist*
+* **Academic tracking:** Logs assignment/exam scores and weights, calculates your GPA, lets you test "what-if" grades, and tells you the exact score you need on your final to hit a target grade.
+* **Scheduling & alerts:** Builds a semester-wide schedule around your exam dates, tracks missed sessions, and lets you reshuffle your calendar with one click ("Fix my schedule").
+* **AI studying:** Generates active recall sessions, flashcards, and quizzes from your course material, and includes a 24/7 AI tutor that explains step-by-step.
+* **Pricing:** Free plan (1 course); Pro is $9.99/month (or $69.99/year).
+
+
+* **Eduplanner** (`eduplanner.ai`) — *Best for syllabus parsing & deadline alerts*
+* **Academic tracking & reminders:** Drop in your syllabus PDFs/Word docs and it automatically extracts every class, exam, assignment, and due date onto a task board and calendar. It also sends **critical-week warnings** 1–2 weeks before a heavy exam/deadline week hits.
+* **AI studying:** Includes an "Exam War Room" (countdown, coverage checklist, readiness score), lets you chat directly with your uploaded PDFs, and turns notes into study guides, flashcards, and quizzes.
+* **Pricing:** Free trial; Pro is $9.99/month.
+
+
+
+---
+
+### 2. Best Two-Tool Stack (Stronger on Slides, Formulas & Practice Exams)
+
+If your courses are math-, science-, or formula-heavy, dedicated AI slide processors do a much better job extracting formulas and generating realistic mock exams than planner apps do:
+
+1. **For Lecture Slides, Formulas & Practice Exams:**
+* **Studley AI** (`studley.ai`): Upload lecture slides, PDFs, or photos of notes, and it builds day-by-day exam prep leading up to your test date. It ranks the topics most likely to appear on your exam, gives you weak-topic practice, and schedules a **timed mock exam** before test day.
+* **Mindgrasp** (`mindgrasp.ai`): Great for turning dense lecture slides or recorded lectures into structured notes, summaries, flashcards, and quizzes, with a 24/7 AI tutor you can ask to generate worked examples for specific formulas.
+
+
+2. **For Dates, Reminders & Calendar Sync:**
+* **Vertech Study Calendar** (`[vertechacademy.com/calendar](https://vertechacademy.com/calendar)`): Drop in your syllabus PDFs to auto-extract exam dates, export directly to Google/Apple Calendar (`.ICS`) for push notifications, and automatically backward-schedule 7-day, 3-day, and 1-day review blocks.
+* **Notion + Notion Calendar** (Free with a `.edu` email): Ideal if you want a custom grade calculator dashboard alongside synced calendar reminders.
+
+
+
+---
+
+### How to get formula highlights & worked examples every time
+
+Whichever AI tutor or slide tool you use (including uploading your slides straight into a chat here), use this prompt template after uploading a lecture deck:
+
+> *"Review these lecture slides and: (1) list every important formula/theorem with a brief explanation of when to use it, (2) give one step-by-step worked example for each formula, (3) highlight the 5 highest-yield topics most likely to appear on an exam, and (4) generate a 10-question practice exam modeled after typical university exam questions—wait until I answer before showing the solutions."*
+
+If you'd like, you can also tell me what subjects you're studying (e.g., engineering, medicine, business) or if you're looking to **build your own custom app** with these features, and I can narrow down the recommendation or outline the architecture.

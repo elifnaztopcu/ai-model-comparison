@@ -1,0 +1,133 @@
+Platform: gemini | Helium
+Elapsed seconds: ≤56 (first observed complete)
+
+# Product Proposal: **Cadence**
+
+*An AI-powered study assistant that turns static lecture slides into structured, interactive exam preparation and adaptive academic planning.*
+
+---
+
+## 1. Product Vision & Target Audience
+
+**Vision:** Cadence bridges the gap between passive course materials (PDFs, PowerPoints, syllabi) and active mastery. Instead of leaving students to juggle slide decks, spreadsheets, calendar apps, and generic chatbots, Cadence unifies content comprehension, practice testing, and time management into one calm, distraction-free workspace.
+
+**Primary Target Audience**
+
+* **Undergraduate & Graduate Students (Ages 18–26):** Especially those in content-heavy, exam-driven majors such as STEM (engineering, medicine, physics, computer science), business, economics, and law, where dense slide decks and formulas are the primary study medium.
+* **Secondary Audience:** Part-time students and working learners who have fragmented schedules and need high-efficiency, mobile-friendly study blocks.
+
+---
+
+## 2. Core User Problems
+
+University students consistently struggle with four compounding friction points:
+
+1. **Fragmented Academic Ecosystems:** Syllabi live in learning management systems (LMS), lecture slides sit in folders, deadlines live in calendars, and notes are scattered across apps. This fragmentation creates cognitive overhead before studying even begins.
+2. **Passive Review Illusion:** Rereading 80-slide PowerPoint decks feels productive but produces poor retention. Students lack an easy way to convert raw slides into active recall prompts and realistic exam problems.
+3. **Opaque Priorities & Formula Overload:** In technical courses, formulas are often embedded in slides without clear variable definitions, units, or worked examples—leaving students unsure *how* to apply them or *which* topics carry the most exam weight.
+4. **Static Planning Under Stress:** Traditional to-do lists break the moment a student falls behind. Without dynamic rescheduling tied to actual mastery levels, exam week becomes a cycle of anxiety and cramming.
+
+---
+
+## 3. Core Features
+
+### Content Intelligence & Active Learning
+
+* **Lecture Slide Analysis:** Supports drag-and-drop uploads for PDF and PowerPoint (`.pptx`) files. Parses text, tables, charts, and speaker notes to produce structured summaries organized by core concept, key definitions, and logical flow.
+* **Formula Extraction & Walkthroughs:** Automatically detects mathematical, chemical, and financial equations from slides (including image-based formulas via OCR). For each formula, Cadence provides:
+* A clean rendered equation with every variable and unit defined.
+* Context on *when* to use it (and common conditions/assumptions).
+* A step-by-step worked example grounded in the course's notation.
+
+
+* **Key Topic Identification:** Maps concept frequency and emphasis across multiple uploaded decks within a course. Highlights recurring themes, prerequisite links, and historically high-difficulty sections using a visual heat map (e.g., *High Yield*, *Needs Review*, *Foundational*).
+* **Practice Exam Generation:** Generates custom quizzes and full mock exams strictly grounded in the uploaded course materials. Supports:
+* **Multiple-Choice Questions** (with plausible distractors and rationale for why each wrong option fails).
+* **Open-Ended Conceptual Questions** (graded against a rubric derived from the slides).
+* **Calculation-Based Problems** (step-by-step solution keys checking both setup and final numeric result).
+
+
+
+### Planning, Tracking & Feedback Loop
+
+* **Academic Tracking Hub:** Centralizes exam dates, assignment deadlines, syllabi weightings, and grades. Automatically calculates current standing and "what-if" score scenarios (e.g., *"What score do I need on the final to keep an A-?"*).
+* **Performance Analysis:** Tracks accuracy, response time, and confidence ratings across practice exams. Pinpoints granular weak spots (e.g., *"Strong on derivatives, struggling with integration by parts"*) and surfaces targeted revision decks rather than re-testing mastered content.
+* **Personalized Study Planning:** Builds an adaptive study schedule around the student's calendar availability, exam dates, course credit weights, and current mastery gaps. If a session is missed, the planner automatically rebalances upcoming blocks without overwhelming the user.
+* **Personalized Reminders:** Replaces noisy, generic alerts with context-aware nudges—for example, spaced-repetition prompts for formulas that are fading, early warnings when a high-weight exam is approaching with low readiness scores, and bite-sized review prompts during free windows.
+
+---
+
+## 4. End-to-End User Journey
+
+| Stage | Student Action | System Response |
+| --- | --- | --- |
+| **1. Onboarding** | Creates an account, selects major, imports calendar, and adds courses with exam dates. | Sets up course workspaces and asks a quick preference check (preferred study hours, session length). |
+| **2. Ingestion** | Uploads Week 1–6 PDF/PPTX lecture decks into a course folder. | Extracts text, formulas, and visual concepts; outputs structured summaries, a Formula Sheet, and a Key Topic Map. |
+| **3. Planning** | Reviews the auto-generated study roadmap for the upcoming midterm. | Allocates time blocks weighted by exam proximity, topic difficulty, and user availability. |
+| **4. Active Study** | Reads a summary, explores a worked formula example, and takes a 15-question practice quiz. | Grades answers immediately, explains mistakes using citations back to exact slide numbers, and logs mastery data. |
+| **5. Adaptation** | Misses a Tuesday study block and struggles on a thermodynamics sub-topic. | Rebalances Wednesday–Friday sessions, shifts focus to weak sub-topics, and sends a calm adjustment summary. |
+| **6. Exam Readiness** | Completes a full timed mock exam 48 hours before test day. | Produces a final Readiness Report highlighting the last 2–3 high-impact concepts to review. |
+
+---
+
+## 5. Interface & UX Design Principles
+
+Designed to lower academic anxiety, Cadence follows a **calm, high-clarity design system**:
+
+* **Split-Pane Study Canvas:** On desktop, the left pane displays the original slide (with highlighted citations) while the right pane shows the AI summary, formula breakdown, or active quiz. Every claim or generated question links directly to the source slide so students can verify accuracy in one click.
+* **Three-Tab Simplicity:** Main navigation stays minimal:
+1. **Today:** Adaptive daily plan, next priority block, and quick-resume card.
+2. **Courses:** Slide decks, Formula Sheets, Topic Maps, and Practice Exams.
+3. **Progress:** Exam countdowns, grade tracker, weak-area diagnostics, and readiness trends.
+
+
+* **Low-Stimulation Aesthetics:** Neutral, high-contrast typography, generous whitespace, and optional dark mode. Progress bars use steady, encouraging tones rather than harsh red warnings to reduce stress.
+* **Accessibility First:** Full keyboard navigation, screen-reader compatibility (ARIA labels and MathML rendering for formulas), dyslexic-friendly font toggle, and adjustable text sizing.
+
+---
+
+## 6. Competitive Advantages
+
+| Dimension | Generic AI Chatbots | Traditional Flashcard/Note Apps | **Cadence** |
+| --- | --- | --- | --- |
+| **Grounding & Accuracy** | Prone to drifting outside course scope or hallucinating. | Fully manual; accurate only as far as user notes. | **Source-anchored:** Every summary, formula, and quiz cites exact slide numbers. |
+| **Formula Handling** | Often breaks formatting or skips unit explanations. | Static text/LaTeX entry required. | **Auto-extracted** with variable glossary and step-by-step worked examples. |
+| **Planning Integration** | No memory of calendar, grades, or deadlines. | Separate from study performance data. | **Closed-loop:** Weak quiz results automatically adjust the study schedule. |
+| **Cognitive Load** | Requires prompt engineering for every task. | Requires hours of manual card/deck creation. | **Zero-prompt workflows:** Upload slides and immediately begin active review. |
+
+---
+
+## 7. Accuracy, Privacy & Trust Architecture
+
+* **Citation-Backed Transparency:** To prevent hallucination, Cadence uses Retrieval-Augmented Generation (RAG) scoped strictly to the user's uploaded course files. If a question cannot be answered from the slides, the system explicitly flags that it is drawing on general knowledge rather than course material.
+* **Student Privacy by Design:**
+* Uploaded lecture slides, notes, and grade data are **never** used to train shared AI models.
+* End-to-end encryption in transit and at rest, with one-click data export and permanent account deletion.
+* Clear academic integrity guardrails: designed for comprehension and exam preparation, not live cheating during assessments.
+
+
+
+---
+
+## 8. Monetization Strategy
+
+A student-friendly **freemium + institutional** model balances accessibility with sustainable revenue:
+
+* **Free Tier (Forever):**
+* Up to 2 active courses and 10 slide deck uploads per month.
+* Core summaries, basic formula extraction, and academic deadline tracking.
+* Limited practice quizzes per week.
+
+
+* **Cadence Plus (Student Subscription — ~$7–$9/month or $59/year):**
+* Unlimited courses and slide deck uploads (PDF/PPTX).
+* Unlimited practice exams, open-ended rubric grading, and calculation walkthroughs.
+* Full adaptive study planner, performance diagnostics, and smart reminders.
+
+
+* **University / Institutional Licensing (B2B):**
+* Site-wide licenses sold to university student success centers and academic departments, offering LMS integrations (Canvas, Blackboard, Moodle) and anonymized aggregate analytics on where cohorts struggle most.
+
+
+* **Seasonal Exam Pass:**
+* A low-friction one-time pass (e.g., 30-day access around midterms/finals) for students who prefer not to carry a year-round subscription.

@@ -1,0 +1,266 @@
+Platform: mistral | Fast
+Elapsed seconds: ≤36 (first observed complete)
+
+
+# StudyFlow AI
+
+**Tagline:** "Your slides, understood. Your semester, under control."
+
+---
+
+## 1. Product Name and Tagline
+
+- **Name:** StudyFlow AI
+- **Tagline:** Your slides, understood. Your semester, under control.
+- **Positioning:** A grounded, privacy-first AI study companion that turns uploaded lecture materials into structured, verifiable learning resources and orchestrates the student's semester around them.
+
+---
+
+## 2. Problem Statement
+
+University students juggle 5-8 courses per semester, each producing hundreds of slides, dense formula-heavy materials, and overlapping deadlines. The consequences:
+
+- **Material overload:** Students spend hours manually summarizing slides, often producing shallow notes that skip the concepts that actually get examined.
+- **Formula anxiety:** Lecture slides present equations without derivations, variable definitions, or worked examples. Students memorize symbols they cannot apply.
+- **Unstructured revision:** Studying is driven by urgency ("which exam is next") rather than by evidence of weak areas, so preparation is inefficient and stressful.
+- **Fragmented tracking:** Deadlines live in different syllabi, LMS pages, and personal notes; grades are tracked nowhere, so prioritization is guesswork.
+- **Mistrust of generic AI tools:** Existing chatbots fabricate formulas, cite non-existent slide content, and give answers students cannot verify, which is worse than no tool at all.
+
+StudyFlow AI reduces academic stress, improves time management, and increases learning efficiency by anchoring every AI output to the student's own uploaded materials.
+
+---
+
+## 3. Target Audience and User Personas
+
+**Primary audience:** Undergraduate and graduate university students (18-30) enrolled in content-heavy, exam-driven programs, especially STEM and quantitative social sciences.
+
+### Persona 1: Elif, the Multi-Course Engineer (primary)
+- 3rd-year electrical engineering student, 6 courses, 4 with weekly problem sets.
+- Strong student but overwhelmed by volume; spends 2+ hours per lecture reorganizing slides.
+- **Need:** Fast, trustworthy summaries with slide references, formula walkthroughs, and a realistic weekly plan.
+- **Frustration:** AI tools that invent equations or miss notation subtleties.
+
+### Persona 2: Marcus, the Returning Learner (secondary)
+- Part-time graduate student balancing work and two evening courses; rusty math.
+- **Need:** Step-by-step formula explanations with worked numerical examples and adjustable-difficulty practice, available late at night.
+- **Frustration:** Tools that give final answers without showing the reasoning.
+
+### Persona 3: Deniz, the Exam-Crammer (secondary)
+- Finals-focused student who starts revision late and wants maximum efficiency.
+- **Need:** Weak-area detection, targeted question sets, and deadline-aware prioritization that tells her exactly what to study next.
+- **Frustration:** Generic question banks that don't match her course's actual content.
+
+---
+
+## 4. Proposed Solution
+
+StudyFlow AI is a web and mobile application built around three connected pillars:
+
+1. **Grounded material intelligence.** Students upload PDF and PowerPoint lecture decks. The system extracts structure (headings, concepts, definitions, formulas), produces short summaries, and tags every extracted item with its source slide number so nothing is unverifiable.
+2. **Active exam preparation.** From the same material, it generates practice questions with adjustable difficulty, full worked solutions, weak-area diagnosis, and personalized revision recommendations, with clear separation between course content and AI-generated practice.
+3. **Academic orchestration.** A dashboard tracks courses, deadlines, exam dates, and grades, then generates prioritized daily and weekly study plans that combine the student's weak areas with approaching deadlines. Notification frequency is user-controlled.
+
+The connecting principle: **every AI claim is traceable to a slide, and every study decision is traceable to data** (material, answers, grades, dates).
+
+---
+
+## 5. Core Features and Functionalities
+
+### A. Intelligent Slide Analysis
+- **Upload:** PDF and PowerPoint (.pptx) support, drag-and-drop or per-course organization.
+- **Structured summaries:** Per-lecture summaries capped at ~300 words, structured as key concepts, definitions, and takeaways, and kept deliberately short per constraint.
+- **Concept and definition extraction:** Auto-identified essential concepts and definitions, each with the original slide number (e.g., "Fourier series, slide 14") for one-tap verification.
+- **Grounding rule:** The system only summarizes what is in the deck. If a section is illegible (scanned image, low-resolution), it is flagged "needs manual review" rather than guessed.
+- **Course-level knowledge map:** Concept links across lectures within a course, showing which lectures cover each examinable topic.
+
+### B. Formula Extraction and Explanation
+- **Detection:** Automatically detects mathematical formulas in slides (native equations and rendered math).
+- **Structured explanation card** for each formula:
+  - Variables and their meaning, with units as stated in the material;
+  - Application conditions and validity limits;
+  - The source slide number.
+- **Step-by-step numerical examples:** Worked examples with numbered steps. Every example is explicitly labeled **"AI-generated example based on lecture content"** so students can distinguish it from original lecture material.
+- **Common-mistake highlights:** Frequent student errors per formula type (sign errors, unit conversion, wrong validity range), drawn from recognized error patterns and clearly labeled as general advice, not course content.
+- **Ambiguity flagging:** Unreadable or ambiguous formulas are flagged for human verification with the slide reference, and are never silently "interpreted."
+
+### C. AI-Powered Exam Preparation
+- **Question generation:** Open-ended conceptual questions and calculation-based problems, generated only from uploaded course material.
+- **Adjustable difficulty:** Three levels (foundational, standard, exam-level) with a user-set default and per-session override.
+- **Answer keys and worked solutions:** Every question includes a detailed key; calculation questions include fully worked, step-numbered solutions.
+- **Weak-area diagnosis:** Answers (typed or step-checked) map to course concepts; the system maintains a per-concept mastery score derived from question performance.
+- **Personalized revision recommendations:** Links weak areas back to the exact lectures, slides, and formula cards to revisit.
+- **Honesty rule:** The app never claims generated questions will appear in real exams; a persistent notice states questions are practice only.
+
+### D. Academic Management
+- **Tracking:** Courses, assignments, exam dates, and grades in one place, with quick-add and calendar import.
+- **Personalized schedules:** Daily and weekly study plans generated from deadlines, weak-area data, grades, and the student's stated available hours.
+- **Prioritization engine:** Weighted by deadline proximity, assessment weight, grade trajectory, and weak-area severity; the plan shows *why* each block was prioritized.
+- **Notifications and reminders:** Revision reminders and deadline alerts with user-controlled frequency (off, daily digest, per-event, or smart nudges) and quiet hours.
+
+### E. User Interface and Experience
+- **Dark theme by default** (light theme available), with WCAG AA contrast, semantic color coding (upcoming, overdue, mastered, weak), and accessible typography.
+- **Centralized dashboard:** Today's plan, next deadlines, mastery overview, and recent material activity in one screen.
+- **Progress indicators:** Per-course completion rings, per-concept mastery bars, and a countdown to each exam.
+- **Interactive calendar:** Month/week views combining deadlines, generated study blocks, and exams; blocks can be dragged to reschedule.
+- **Responsive design:** Desktop-first study workspace; mobile layout optimized for schedule checking, flashcard review, and notifications.
+
+---
+
+## 6. User Journey
+
+1. **Onboarding (5 minutes):** Create account, add current courses, set available study hours and notification preferences.
+2. **Material import:** Upload this week's lecture deck. StudyFlow processes it and shows the summary, extracted concepts, definitions, and formula cards, each with slide references.
+3. **Understanding a formula:** Elif opens the formula card for a complex equation, reads the variable table and a labeled AI-generated worked example, and confirms the original on slide 22.
+4. **Syncing the semester:** She adds exam dates and assignment deadlines (or imports them). The system builds the first weekly study plan.
+5. **Daily loop:** Each morning she gets a digest: today's study blocks, next deadlines, and a weak-area reminder. She follows the plan or drags blocks to adjust.
+6. **Practice session:** Two days before an exam she runs a 30-minute practice set at exam-level difficulty. Weak-area diagnosis shows two concepts below threshold.
+7. **Targeted revision:** The system recommends 25 minutes on the two weak concepts, linking to the exact slides and formula cards, and adds a follow-up practice set in 48 hours (spaced repetition).
+8. **Post-exam feedback loop:** She records her grade; the prioritization engine recalibrates course weighting for the rest of the semester.
+
+---
+
+## 7. Dashboard and Interface Structure
+
+**Top-level navigation (5 sections):**
+
+| Section | Purpose |
+|---|---|
+| **Dashboard** | Today's plan, next deadlines, mastery snapshot, exam countdowns |
+| **Materials** | Course-by-course decks, summaries, concept maps, formula cards |
+| **Practice** | Question sets, difficulty settings, weak-area diagnosis, solutions |
+| **Schedule** | Interactive calendar, study plans, deadline list, rescheduling |
+| **Progress** | Grades, per-course and per-concept mastery trends |
+
+**Dashboard layout (desktop):**
+
+```
+┌────────────────────────────────────────────────────────────┐
+│ StudyFlow AI          Materials Practice Schedule Progress │
+├──────────────────────┬─────────────────────┬───────────────┤
+│ TODAY'S PLAN         │ NEXT DEADLINES      │ EXAM COUNTDOWN│
+│ 09:00 Linear Algebra │ ● PSet 4 (Fri)      │ Circuits: 6 d │
+│ 11:00 Circuits weak  │ ● Lab report (Mon)  │ LinearAlg:13d │
+│ 16:00 Practice set   │                     │ Stats: 21 d   │
+├──────────────────────┴─────────────────────┴───────────────┤
+│ MASTERY BY COURSE   (progress rings / bars per concept)     │
+├────────────────────────────────────────────────────────────┤
+│ RECENT ACTIVITY: uploaded deck · new weak area · grade log │
+└────────────────────────────────────────────────────────────┘
+```
+
+**Design system:** Dark slate base (#0F1115), elevated cards, one accent color per state, high-contrast text, consistent iconography, and skeleton loaders during AI processing to set timing expectations.
+
+---
+
+## 8. AI Capabilities and Limitations
+
+**Capabilities (grounded, verifiable):**
+- Structured, slide-referenced summaries and concept/definition extraction.
+- Formula detection, explanation, and labeled step-by-step examples.
+- Material-grounded practice questions with full solutions.
+- Weak-area inference from practice performance.
+- Deadline- and performance-aware schedule generation.
+
+**Limitations (stated in-product, not hidden):**
+- **No fabrication:** The system never invents formulas, references, or content; anything it cannot read is flagged for human verification with the slide number.
+- **Scanned/low-quality decks** may yield incomplete extraction; the app prompts for clearer files or manual notes.
+- **Extraction quality depends on input:** Heavily image-based slides may produce concept-level but not formula-level results.
+- **No exam prediction:** Generated questions are practice material; the app explicitly does not claim they will appear in real exams.
+- **Not a tutor for understanding:** It explains, but encourages verification against lecture content and contacting instructors for ambiguity.
+- **Grade prediction is indicative only**, based on self-reported or imported grades.
+
+**Transparency mechanisms:** slide-number citations on every extracted item; "AI-generated" badges on examples and questions; a per-document "extraction report" listing flagged items; one-tap report of incorrect output.
+
+---
+
+## 9. Minimum Viable Product (MVP)
+
+**Scope (12-16 weeks to first release):**
+
+1. **Slide analysis:** PDF upload, structured summaries, concept/definition extraction with slide references, flagged unreadable sections.
+2. **Formula support:** Formula detection, variable/unit/condition explanation cards, one AI-generated worked example per formula, ambiguity flagging.
+3. **Exam prep (core):** Practice question generation at three difficulty levels, answer keys with worked solutions, weak-area tracking.
+4. **Academic management (core):** Courses, deadlines, and exam dates; weekly study plan; daily digest notifications with frequency control.
+5. **UI:** Dark-themed responsive dashboard with progress indicators and calendar.
+
+**Deferred to post-MVP:** PowerPoint-native rendering fidelity beyond text/equation extraction, calendar/LMS integrations, grade prediction, mobile native apps (responsive web first), flashcards, spaced-repetition scheduling automation, collaboration features.
+
+**Why realistic:** The MVP reuses mature, available building blocks (document parsing, math OCR, LLM APIs with retrieval grounding) and deliberately excludes integrations and prediction, which carry the highest development and trust risk.
+
+---
+
+## 10. Competitive Advantages
+
+| Dimension | Generic AI chatbots | Flashcard/quiz apps | StudyFlow AI |
+|---|---|---|---|
+| Grounding | Often fabricated sources | None (user writes cards) | Every item slide-referenced |
+| Formulas | Inconsistent, unverified | Rarely supported | Explanation + examples + mistake flags |
+| Weak-area targeting | No | Basic retention only | Concept mastery from real answers |
+| Semester planning | No | No | Deadline + performance prioritization |
+| Transparency | Low | N/A | Extraction reports, AI badges, verification flags |
+
+**Differentiators summarized:**
+- **Verifiability as a feature:** slide-level citations and ambiguity flags build the trust generic AI tools lack.
+- **The feedback loop:** answers feed mastery data, mastery data feeds schedules, schedules feed what to practice next. Competitors address one slice; StudyFlow closes the loop.
+- **Honest AI positioning:** explicit limits and human-verification flags target the exact reason students distrust AI study tools.
+
+---
+
+## 11. Potential Revenue Model
+
+**Freemium subscription:**
+
+- **Free tier:** 2 courses, 3 document uploads/month, summaries, basic formula cards, 1 practice set/week, schedule tracking without auto-planning.
+- **Student Pro (monthly or discounted annual):** Unlimited courses and uploads, full formula explanations and examples, unlimited practice with weak-area diagnosis, auto-generated schedules, smart notifications, priority processing.
+- **Campus license (B2B):** Bulk pricing for universities, with privacy-compliant deployment, LMS integration (post-MVP), and anonymized cohort analytics for instructors (opt-in only).
+
+**Ethical guardrails:** No advertising, no selling of student data, no paywalling of safety or verification features (ambiguity flags and citations are free-tier), and no upsell nags inside study sessions.
+
+---
+
+## 12. Success Metrics
+
+| Category | Metric | Target (6 months post-launch) |
+|---|---|---|
+| Activation | % of new users uploading a deck in first session | ≥ 60% |
+| Engagement | Weekly active users / registered users | ≥ 40% |
+| Core value | Median time from upload to usable summary | < 3 minutes |
+| Grounding quality | % of extracted items carrying valid slide citations | ≥ 95% |
+| Accuracy trust | User-reported error rate on formulas / 100 cards | < 5, with all ambiguous items flagged |
+| Learning impact | % of weak areas improved on follow-up practice set | ≥ 50% |
+| Retention | 8-week retention | ≥ 35% |
+| Stress proxy | In-app survey: "reduced exam stress" (1-5) | ≥ 4.0 average |
+| Schedule adherence | % of generated study blocks completed or rescheduled | ≥ 70% |
+| Conversion | Free → Pro conversion | ≥ 5% |
+
+**Guardrail metrics:** notification opt-out rate (< 15%), unresolved ambiguity flags (monitored, none silently ignored), and privacy incidents (target: zero).
+
+---
+
+## Pre-Delivery Checklist (verified)
+
+- [x] Addresses real needs: material overload, formula anxiety, unstructured revision, fragmented tracking.
+- [x] Slide analysis and summarization clearly defined (Sections 5A, 9).
+- [x] Formulas include explanations, worked examples, and mistake highlights (Section 5B).
+- [x] Practice exams include questions, difficulty levels, and full solutions (Section 5C).
+- [x] Academic tracking and scheduling included (Section 5D).
+- [x] Personalized notifications explained with user-controlled frequency (Sections 5D, 5E).
+- [x] Dark theme consistent and accessibility addressed (Section 5E, Section 7).
+- [x] AI accuracy and limitations explicitly addressed (Section 8).
+- [x] Student data privacy considered (Sections 8, 11; no data sale, opt-in analytics).
+- [x] MVP realistic and achievable (Section 9).
+- [x] Success metrics measurable (Section 12).
+- [x] Proposal internally consistent (grounding principle carried through features, journey, UI, and metrics).
+
+The full product proposal is ready as the **StudyFlow AI: Product Design Document** canvas.
+
+Highlights of the design decisions:
+
+- **Name:** StudyFlow AI, "Your slides, understood. Your semester, under control."
+- **Core principle:** every AI claim is traceable to a slide, and every study decision is traceable to data. This addresses the "never fabricate" constraint directly, with slide-number citations, AI-generated badges on examples, and ambiguity flags instead of guesses.
+- **Three pillars:** grounded slide analysis (5A), formula cards with variables, units, conditions, worked examples and common-mistake flags (5B), and weak-area-driven exam prep feeding a deadline-aware scheduler (5C, 5D).
+- **UI:** dark-first, WCAG AA, five-section dashboard with progress rings and an interactive calendar; desktop workspace plus mobile-friendly schedule and review.
+- **MVP** (12-16 weeks) ships PDF analysis, formula cards, three-difficulty practice with solutions, weekly planning and digest notifications; LMS integrations and grade prediction are deliberately deferred.
+- **Metrics** are measurable, including a grounding-quality target (≥ 95% valid slide citations) and guardrails such as notification opt-out and zero privacy incidents.
+
+The document ends with the completed pre-delivery checklist so internal consistency is verifiable. You can edit, export to PDF, or ask me to adjust any section, for example a lighter MVP or different pricing tiers.

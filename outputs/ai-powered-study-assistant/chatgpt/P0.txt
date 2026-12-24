@@ -1,0 +1,210 @@
+Platform: chatgpt | Guest
+Elapsed seconds: ≤63 (observed complete)
+
+You’re describing an AI-powered Personal Academic Assistant — essentially one platform that acts as your tutor, exam coach, study planner, and academic progress tracker.
+
+I would structure it around five main features:
+
+1. AI lecture slide analyzer
+ 
+ 
+ 
+15
+ 
+
+When you upload PowerPoint or PDF lecture slides, the AI should:
+
+Identify and highlight important formulas, definitions, and concepts.
+
+Explain complicated topics in simple language.
+
+Provide step-by-step examples for every important formula.
+
+Generate summarized notes for each lecture.
+
+Identify topics that are likely to be important for exams.
+
+Create flashcards from your lecture materials.
+
+2. AI exam generator
+ 
+
+Generate realistic practice exams based on your uploaded lecture materials.
+
+Features:
+
+Multiple-choice questions.
+
+True/false questions.
+
+Short-answer questions.
+
+Problem-solving and calculation questions.
+
+Difficulty levels: Easy, Medium, Hard.
+
+Detailed answer explanations.
+
+Mock exams with configurable time limits.
+
+The AI should prioritize topics emphasized in lectures and, when available, use previous exams and instructor-provided sample questions to identify recurring question styles.
+
+3. Intelligent study planner
+ 
+
+Your assistant should automatically organize your academic workload.
+
+Track upcoming exams.
+
+Track assignment deadlines.
+
+Create daily and weekly study plans.
+
+Recommend which subjects to study first.
+
+Estimate how much preparation time each subject needs.
+
+Send reminders before important deadlines.
+
+4. Academic performance tracker
+ 
+
+A centralized academic dashboard containing:
+
+Feature
+
+	
+
+What it tracks
+
+
+
+
+Grades
+
+	
+
+Grades for every course
+
+
+
+
+GPA
+
+	
+
+Current and cumulative GPA
+
+
+
+
+Exams
+
+	
+
+Upcoming and completed exams
+
+
+
+
+Assignments
+
+	
+
+Deadlines and completion
+
+
+
+
+Attendance
+
+	
+
+Attendance records
+
+
+
+
+Progress
+
+	
+
+Performance by subject
+
+
+
+
+Weak topics
+
+	
+
+Areas needing improvement
+
+It should also analyze your grades and recommend where to focus your efforts.
+
+5. Smart notifications
+
+Examples of notifications:
+
+Academic notifications
+
+Upcoming exam
+
+Mathematics exam in 3 days. You still need to review integration.
+
+Study reminder
+
+Today’s goal: Complete 20 practice questions in Physics.
+
+Performance update
+
+Your practice exam score improved by 12%.
+
+Recommended overall dashboard
+
+My Academic Assistant
+
+Dashboard
+Good evening!
+
+Your academic overview
+
+3
+
+Upcoming exams
+
+3.65
+
+Illustrative GPA
+
+12
+
+Lecture files
+
+78%
+
+Study progress
+
+Main modules
+
+ Lecture Analyzer
+
+ AI Exam Generator
+
+ Study Planner
+
+ Grade Tracker
+
+ Notifications & Reminders
+
+Illustrative dashboard — not connected to actual academic records.
+
+Let's determine what you want to build
+
+There are two ways we can approach this:
+
+Personal AI study assistant: I help you study directly here. You upload slides, receive summaries, formula explanations, practice exams, and study plans.
+
+Complete standalone application: We design a dedicated AI-powered platform with user accounts, document uploads, academic dashboards, databases, automated notifications, and calendar integration.
+
+Which would you prefer: a personal study assistant for yourself, or a complete application that you can eventually make available to other students?

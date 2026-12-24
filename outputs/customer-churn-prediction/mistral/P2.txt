@@ -1,0 +1,263 @@
+Platform: mistral | Fast
+Elapsed seconds: ≤39 (first observed complete)
+
+
+# Customer Churn Prediction Project Plan
+## Predicting Bank Customer Departure Within 60 Days
+
+---
+
+## 1. Problem Definition
+
+### 1.1 Business Problem
+The bank loses customers to competitors each month, and retention actions today are reactive: they start only after a customer has already closed accounts. The goal is to predict, for each active customer, the probability that they will leave (close their primary relationship or substantially reduce activity) within the next 60 days, so the retention team can intervene early.
+
+### 1.2 ML Problem Framing
+- **Task:** Binary classification with a fixed forward-looking horizon.
+- **Target (label):** `churned_within_60d = 1` if the customer churns in the 60-day window after the prediction (snapshot) date, else 0.
+- **Churn definition (must be agreed with business first):** closure of the last active account, formal notice of exit, or inactivity threshold (e.g., zero transactions for 90 consecutive days). One definition, documented, applied consistently.
+- **Unit of prediction:** one customer per monthly snapshot. Historical snapshots generate many training rows.
+- **Success criteria (business):** measurable lift in retention among targeted customers vs. control, targeting a top-decile precision of at least 2x the base churn rate.
+- **Success criteria (model, initial targets):** PR-AUC meaningfully above base rate, ROC-AUC >= 0.80 on out-of-time validation, recall >= 0.60 at the operating precision agreed with the retention team's outreach capacity.
+
+### 1.3 Scope
+- **In scope:** retail customers; monthly scoring batch; SHAP-based explanations; dashboard; retention recommendations; measurement framework.
+- **Out of scope (phase 1):** corporate/institutional clients, real-time event-triggered scoring, automated execution of retention offers.
+
+### 1.4 Guiding Principles
+1. **Data privacy by design:** minimum necessary data, pseudonymization, access control.
+2. **Leakage prevention:** only information available strictly before the prediction date.
+3. **Interpretability:** every score must come with human-readable reasons.
+4. **Fairness:** no use of protected attributes; regular bias audits.
+5. **Associations, not causes:** model outputs are risk signals for intervention testing, not proof of causation.
+
+---
+
+## 2. Data Requirements and Collection
+
+### 2.1 Required Data Sources
+
+| Domain | Example Features | Source System |
+|---|---|---|
+| Relationship | tenure, product count, segment, branch vs. digital channel | Core banking |
+| Payments | monthly inflows/outflows, average balance trend, fee payments, salary deposit presence | Core banking / ledger |
+| Transaction activity | transaction count and volume by channel (card, transfer, ATM, mobile), recency, frequency trend | Transaction warehouse |
+| Service usage | mobile app logins, feature adoption, login failures, session decline | Digital analytics |
+| Complaints | complaint count, type, status (open/resolved), resolution time, escalation level | CRM / service desk |
+| Service interactions | call center contacts, NPS/CSAT survey responses, branch visits | CRM |
+| Demographics (permitted only) | age band, region, customer segment | CRM |
+
+**Explicitly excluded:** race, ethnicity, religion, political opinion, health data, precise geolocation, and other special-category data under GDPR/KVKK. Gender and similar attributes are excluded from features and used only (under legal review) in aggregate fairness audits.
+
+### 2.2 Data Collection and Analysis Plan
+- Build a **snapshot pipeline**: for each month-end (or chosen snapshot date), extract all features as of that date and attach the churn label observed in the following 60 days.
+- **Analyze relationship duration:** churn rate by tenure cohorts (e.g., < 1 year, 1–3, 3–5, 5+ years). New customers and customers near product anniversary dates often show elevated risk.
+- **Analyze monthly payments:** declining salary deposits, rising fee burden relative to balance, idle balances, and loan repayments near completion are common precursors.
+- **Analyze transaction activity:** falling transaction counts, shrinking channel diversity (e.g., customer stops using the mobile app), and balance migration out of the bank.
+- **Analyze complaints:** quantify churn lift after unresolved or repeat complaints; measure time-to-resolution as a behavioral feature; track complaint-to-churn lag.
+- **Behavior change features (delta features):** compute 1-month, 3-month, and 6-month changes (slopes, % deltas) in transactions, logins, balances, and contact frequency. "Declining engagement" is usually more predictive than absolute levels.
+- **Dissatisfaction link analysis:** cross-tabulate complaint recency/severity, NPS scores, and service failures against churn rates to confirm and quantify the dissatisfaction–churn relationship before modeling.
+
+### 2.3 Leakage Prevention (strict rules)
+- Every feature must have an "as-of" timestamp earlier than the snapshot date.
+- No features derived from the 60-day label window (e.g., "closure request filed" is a label component, not a feature).
+- Complaint status uses only the state known at the snapshot date; a complaint resolved *after* the snapshot must appear as unresolved in that snapshot.
+- Snapshot-based (out-of-time) splits enforce this structurally: models are trained on snapshots T-n … T-1 and validated on snapshot T.
+
+---
+
+## 3. Data Preprocessing
+
+### 3.1 Quality Handling
+- **Missing values:** profile first (missing-not-at-random check; e.g., "no complaints" vs. "complaint field empty"). Strategy per feature: business-meaningful sentinel or missing-indicator flag for informative missingness; median/mode imputation inside the ML pipeline for the rest; never impute using future information.
+- **Duplicates:** deduplicate on customer + snapshot date; audit source extracts for double-posted transactions.
+- **Outliers:** cap extreme monetary values with quantile-based winsorization (e.g., 1st/99th percentile) fitted on training snapshots only; keep genuine high-value customers (flag, don't delete). Use robust scalers for skewed monetary features or transform with log1p.
+
+### 3.2 Encoding and Scaling
+- **Categorical:** one-hot encoding for low-cardinality features (segment, region band); target or frequency encoding for high-cardinality features (branch ID), computed on training data only with smoothing.
+- **Numerical:** scale for Logistic Regression (StandardScaler or RobustScaler); tree-based models need no scaling. Normalize only when the algorithm benefits (as required, e.g., for the logistic baseline and any distance-based checks).
+
+### 3.3 Class Imbalance
+Churn typically affects 2–10% of customers per window.
+- Primary approach: **class weighting** (`scale_pos_weight` / `class_weight='balanced'`), which preserves the real prior and keeps calibration intact.
+- Alternatives tested: **SMOTE / variants** applied *only inside cross-validation folds on training data* (never before splitting), and random undersampling of the majority class.
+- Decouple ranking from calibration: optimize ranking with the techniques above, then apply **probability calibration** (isotonic or Platt scaling on a held-out calibration period) so dashboard probabilities are trustworthy.
+
+### 3.4 Privacy Protection
+- Replace direct identifiers (name, account number, national ID) with pseudonymous customer tokens managed by a key vault; analysts work with tokens only.
+- Mask or bucket free-text fields; never feed raw complaint text with personal data into models without a privacy review (if text mining is added later, use on-premise NLP).
+- Role-based access control; environment separation (production data never leaves the secure zone); data retention limits on derived training sets; document processing under GDPR/KVKK records and a data protection impact assessment (DPIA).
+
+---
+
+## 4. Model Development
+
+### 4.1 Candidate Models
+
+| Model | Expected Role | Interpretability | Notes |
+|---|---|---|---|
+| Logistic Regression | Transparent baseline + benchmark | High (coefficients, odds ratios) | Strong regularized baseline (L2); fast; well-calibrated |
+| Decision Tree | Communication aid | Very high (single tree readable) | Alone it underfits; limit depth; also use a shallow "surrogate tree" to explain the final model |
+| Random Forest | Performance + stability candidate | Medium (permutation importance, SHAP) | Robust to outliers/overfitting; larger explanations |
+| Gradient Boosting (XGBoost/LightGBM) | Likely champion | Medium (SHAP makes it transparent) | Best tabular performance; monotonic constraints can enforce sensible behavior |
+
+### 4.2 Validation Design
+- **Time-based (out-of-time) validation:** train on snapshots up to month T-3, validate on month T-2, test on month T. Never random-split rows from the same period, and keep all snapshots of one customer on the same side of the split (grouped by customer) to avoid temporal leakage.
+- **Rolling-origin evaluation:** repeat the walk-forward over 3–6 successive months to check stability across seasons and campaigns.
+- **Hyperparameter tuning:** nested within the training periods only; randomized search / early stopping for boosting.
+- **Calibration check:** reliability curves and Brier score on the test month.
+
+### 4.3 Metrics
+- **Precision:** of customers flagged, how many truly churn (controls wasted outreach).
+- **Recall:** of true churners, how many are caught (controls missed risk).
+- **F1-score:** single balance point for model comparison.
+- **ROC-AUC:** overall ranking ability across all thresholds.
+- **PR-AUC:** primary metric, because with low base rates it reflects real operating performance better than ROC-AUC.
+- **Business metric:** expected value = (customers correctly flagged × retention value) − (false positives × outreach cost), evaluated at the operating threshold set by outreach capacity.
+
+### 4.4 Model Selection
+Select by combining: PR-AUC (primary), ROC-AUC, stability across months, calibration quality, explanation quality (do SHAP reasons make business sense to relationship managers?), and operational cost. Expected outcome: **tuned Gradient Boosting as the production scorer, with SHAP for individual explanations and a shallow surrogate tree/one-page logic summary for governance**, and the logistic model retained as the interpretable challenger.
+
+### 4.5 Fairness and Responsible Modeling
+- Run the model without protected attributes; audit error rates (false positive rate, recall) across permitted segments (age bands, region) each release.
+- If material disparities appear, investigate proxy features and apply mitigation (reweighting, threshold per policy approved by compliance, or feature removal).
+- Monotonic constraints on key features (e.g., risk may not decrease as unresolved complaints increase) to keep behavior sane and defensible.
+- Documented model card: intended use, limitations, prohibited uses (e.g., no credit decisions based on the churn score).
+
+---
+
+## 5. Explainable AI (XAI)
+
+- **Global:** SHAP summary plots, permutation importance, and partial dependence for the top 15 features; reviewed with business experts each release.
+- **Individual:** per-customer SHAP waterfall/force values shipped with every score, e.g., "risk raised by: 3 unresolved complaints (+18 pts), 42% drop in app logins over 3 months (+11 pts), salary deposit stopped (+9 pts)".
+- **Counterfactual hints:** for actionable features only (complaint status, engagement), show what change would most reduce predicted risk. Phrase carefully: this is model-derived sensitivity, not a guarantee.
+- **Surrogate model:** a depth-3 decision tree approximating the champion model, so governance and frontline staff can see the overall decision logic.
+- **Causality discipline (mandatory):** all outputs are **predictive associations**. The model may say "customers with unresolved complaints churn more often"; it cannot say "the complaint caused the churn." Causal claims come only from the controlled experiments described in Section 7.3. Every dashboard view carries this disclaimer, and recommendation templates use "associated with" language.
+
+---
+
+## 6. Interactive Dashboard
+
+### 6.1 Views
+- **Portfolio overview:** churn risk distribution (histogram), monthly risk trend, model lift/gain chart, top global drivers.
+- **Customer detail:** churn probability with risk band, individual SHAP factor breakdown (bar of positive/negative contributors), 12-month behavior sparklines (logins, transactions, balance), complaint timeline with status.
+- **Retention workspace:** filterable list with risk band, segment, tenure, open complaints, recommended action, and owner assignment.
+
+### 6.2 Filters and Interactions
+- Risk level (High / Medium / Low bands), customer segment, tenure cohort, product holdings, region, unresolved-complaints flag, engagement-decline flag.
+- Sort by expected business value (probability × customer value) so limited outreach capacity targets the right customers first.
+- Drill-down from any aggregate chart to the underlying customer list.
+
+### 6.3 Design and Access
+- Read-only for relationship managers; exports and case notes via the CRM; no raw personal data leaves the bank's environment; row-level security by branch/team; full audit logging.
+- Technology: Python (FastAPI) scoring service + a BI layer (e.g., Streamlit for internal pilot, then Power BI/Tableau or a custom React app), refreshed after each monthly batch score.
+
+---
+
+## 7. Customer Retention Strategies
+
+### 7.1 Risk-Factor-Based Playbooks
+
+| Risk Driver (SHAP factor) | Recommended Action |
+|---|---|
+| Unresolved / repeat complaints | Priority escalation with named owner, 48h callback commitment, goodwill gesture where policy allows; root-cause review of the service failure |
+| Declining engagement (app logins, transactions falling) | Proactive outreach by relationship manager; demonstrate underused relevant features; targeted digital re-engagement campaign |
+| Salary deposit stopped / balance draining | Competitive account review meeting, fee waiver audit, switching-cost reduction (help migrate direct debits back) |
+| Low tenure / new customer | Structured onboarding follow-up calls in the first 90 days; early-life support program |
+| Product concentration (single product) | Needs-based cross-sell review (deepen relationship only where genuinely suitable) |
+| Fee increases or near-loan-completion | Transparent fee review, refinancing or next-product offer timed before maturity |
+
+### 7.2 Operating Model
+- Monthly batch scoring → risk-ranked list → retention team works the top decile with the playbook matched to each customer's top SHAP factors → outcomes (contact made, offer given, saved/lost) logged back into the CRM to feed the next training cycle.
+
+### 7.3 Measuring Strategy Effectiveness (causal, not just correlational)
+- **Holdout experiments:** for each risk band, randomly retain a control group that receives no intervention. Compare churn rates: `uplift = churn(control) − churn(treated)`. This is the only method that distinguishes model value from self-selection.
+- Track: 60-day retention rate, retention cost per saved customer, incremental margin retained, outreach response rate, complaint resolution time after intervention.
+- **Statistical rigor:** pre-registered metrics, minimum detectable effect calculation for group sizes, significance testing per campaign.
+- Iterate quarterly: retire playbooks with no measurable uplift, expand those that work.
+
+---
+
+## 8. Implementation Roadmap
+
+```mermaid
+gantt
+  title Churn Prediction Project Timeline
+  dateFormat YYYY-MM-DD
+  axisFormat %b %Y
+  section Phase 1
+  Business setup and churn definition :p1a, 2027-01-04, 14d
+  Data audit and DPIA :p1b, after p1a, 14d
+  section Phase 2
+  Snapshot pipeline and EDA :p2a, after p1b, 21d
+  Feature engineering and leakage review :p2b, after p2a, 21d
+  section Phase 3
+  Baseline models and validation design :p3a, after p2b, 14d
+  Model comparison and tuning :p3b, after p3a, 21d
+  SHAP explanations and fairness audit :p3c, after p3b, 14d
+  section Phase 4
+  Dashboard build :p4a, after p3b, 21d
+  Retention playbooks design :p4b, after p3c, 14d
+  Pilot with holdout experiment :p4c, after p4a, 42d
+  section Phase 5
+  Production deployment and MLOps :p5a, after p4c, 21d
+  Quarterly review and retraining cycle :p5b, after p5a, 60d
+```
+
+### Phase Summaries
+1. **Phase 1 – Foundation (weeks 1–4):** agree churn definition, success metrics, governance, DPIA, data access.
+2. **Phase 2 – Data (weeks 5–10):** snapshot pipeline, EDA on tenure/payments/activity/complaints, leakage review sign-off.
+3. **Phase 3 – Modeling (weeks 11–20):** baselines, out-of-time validation, tuning, XAI, fairness audit, model card.
+4. **Phase 4 – Delivery (weeks 16–26, overlapping):** dashboard, playbooks, pilot with control groups.
+5. **Phase 5 – Production (weeks 27+):** MLOps (data validation, drift monitoring, scheduled retraining), quarterly uplift reviews.
+
+---
+
+## 9. Tools and Technology Stack
+
+| Layer | Tools |
+|---|---|
+| Storage / pipeline | Data warehouse (e.g., Snowflake/PostgreSQL), dbt or SQL + Airflow for snapshot jobs |
+| ML | Python, pandas, scikit-learn, XGBoost/LightGBM, imbalanced-learn |
+| Experiment tracking | MLflow (runs, metrics, model registry) |
+| Explainability | SHAP, interpret (EBM optional), scikit-plot |
+| Fairness / privacy | fairlearn, pseudonymization service, DPIA templates |
+| Serving / dashboard | FastAPI scoring service, Streamlit (pilot) then Power BI/Tableau/React |
+| MLOps | Model registry, data-drift monitoring (e.g., Evidently), scheduled retraining, alerting |
+
+---
+
+## 10. Expected Business Benefits
+
+- **Reduced churn:** earlier, targeted intervention typically preserves a meaningful share of at-risk, high-value relationships; the exact uplift is measured by the holdout design, not assumed.
+- **Efficient use of retention budget:** effort concentrated on the top decile ranked by risk × customer value instead of blanket campaigns.
+- **Root-cause visibility:** aggregated SHAP drivers reveal systemic issues (e.g., complaint handling delays) that drive churn beyond individual outreach.
+- **Faster complaint resolution:** the model makes the churn cost of unresolved complaints visible, incentivizing service improvements.
+- **Compliance-ready AI:** interpretable scores, documented model card, fairness audits, and association-vs-causation discipline reduce regulatory and reputational risk.
+- **A reusable capability:** the snapshot pipeline, validation framework, and uplift measurement become templates for future propensity models (cross-sell, credit stress).
+
+---
+
+## 11. Risks and Mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Data leakage inflating early results | Strict as-of feature rules, out-of-time validation, independent leakage review before any result is reported |
+| Poor recall on rare churners | Class weighting + PR-AUC focus; adjust threshold to outreach capacity |
+| Probabilities mistrusted by business | Post-hoc calibration, reliability curves, back-testing against past months |
+| Unfair treatment of customer groups | Exclude protected attributes, quarterly fairness audits, compliance sign-off |
+| Retention actions that "work" only in correlation | Randomized holdouts for every playbook |
+| Privacy breach | Pseudonymization, RBAC, environment separation, DPIA |
+| Model decay | Monthly drift monitoring, scheduled retraining, champion/challenger testing |
+
+I've prepared the full project plan in the canvas "Customer Churn Prediction Project Plan (60-Day Horizon)". Highlights:
+
+- **Problem framing:** monthly snapshot scoring of 60-day churn probability, with a strict churn definition, business and model success criteria, and leakage rules baked into the snapshot design.
+- **Data:** sources covering tenure, payments, transaction activity, digital usage, and complaint history; delta features to capture behavior decline; explicit exclusions of special-category data under GDPR/KVKK.
+- **Preprocessing:** informed missing-value handling, winsorized outliers, class weighting as the primary imbalance technique with post-hoc calibration, and pseudonymization.
+- **Modeling:** four-model comparison (Logistic Regression, Decision Tree, Random Forest, Gradient Boosting) with out-of-time walk-forward validation; expected outcome is a tuned Gradient Boosting champion explained via SHAP, with the logistic model as an interpretable challenger. PR-AUC is the primary metric given the low base rate.
+- **XAI:** per-customer SHAP reason breakdowns, surrogate tree for governance, and a mandatory rule separating predictive associations from proven causes; causal claims come only from the randomized holdout experiments.
+- **Dashboard and retention:** risk distribution and trend views, per-customer factor drill-downs, filters by risk band and segment, risk-factor-matched playbooks, and uplift measurement via control groups.
+- **Roadmap and stack:** a 6-month phased Gantt with a pilot and MLOps rollout, plus a tools table (Python, scikit-learn, XGBoost/LightGBM, MLflow, SHAP, fairlearn, Evidently, Streamlit/Power BI) and a risk register.
+
+Open the canvas to review or edit; it can be exported as Markdown or PDF.

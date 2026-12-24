@@ -17,4 +17,11 @@ GenEval is the additional reference selected beyond the assignment list. The Ist
 3. For the study assistant, check whether each feature addresses a stated student need. For churn prediction, check the prediction window, leakage risks and metric choice. These benchmarks do not directly evaluate either plan.
 4. Report time and cost alongside quality. Keep subscription prices, free limits and per-request charges separate.
 
-No comparison results are available yet.
+## Interim observations
+
+- In the finance P0 run, ChatGPT guest provided a design and asked a follow-up question. Gemini produced an HTML app. Mistral produced a TSX app whose bundled sample misclassified purchases. These differences concern artifact delivery and sample correctness. SWE-bench Verified evaluates fixes to existing code, and the web sessions did not disclose matching model IDs. No rank agreement can be claimed.
+- For product design, the P0 wording allowed different interpretations. Gemini recommended existing tools, while Mistral simulated slide analysis. P1 explicitly asked for a proposal and both responses delivered one. Changes in the deliverable and prompt length are confounded.
+- Churn P0 and P1 concern general subscriptions. P2 and P3 narrow the task to banking and 60 days. The scores cannot isolate prompt structure from the extra context.
+
+See the [component scores and outputs](puanlama.md#evidence-and-component-scores). Image comparisons remain pending until the relevant model outputs are reviewed.
+

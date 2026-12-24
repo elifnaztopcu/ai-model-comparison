@@ -1,0 +1,192 @@
+Platform: mistral | Fast
+Elapsed seconds: ≤50 (first observed complete)
+
+
+# StudyCompanion: AI-Powered Study Assistant for University Students
+
+## 1. Product Vision
+
+StudyCompanion is an AI-powered study assistant for university students. It turns lecture materials into structured, exam-ready knowledge, keeps deadlines and study plans on track, and prepares students for exams with realistic practice and honest feedback about what they actually know.
+
+**Positioning statement:** "From lecture slides to exam readiness, in one focused workspace."
+
+**Core values (in priority order):**
+
+1. **Simplicity** - every screen answers one question: "What should I do next?"
+2. **Academic accuracy** - summaries and solutions must be verifiable against the student's own materials; every AI output is traceable to a source page or slide.
+3. **Productivity** - the app reduces busywork (summarizing, scheduling, note-organizing), it does not create more of it.
+4. **Personalized learning** - practice, revision and reminders adapt to each student's weak areas, exam dates and available time.
+
+---
+
+## 2. Main Features
+
+### 2.1 Intelligent Learning
+
+| Feature | What it does | How accuracy is protected |
+|---|---|---|
+| **Material upload** | Accepts PDF and PowerPoint lecture slides (batch upload, one course per upload). Files are parsed into pages/slides with a searchable index. | Native text extraction; OCR fallback for scanned slides, flagged as "low-confidence text". |
+| **Concise summaries** | Per-lecture and per-course summaries: 5-10 bullet points, short and jargon-preserving. A course-level "master summary" evolves as new lectures are added. | Every bullet links to the exact slide(s) it came from; tap to jump. Nothing appears without a source. |
+| **Formula extraction** | Detects formulas (rendered as clean math), explains each variable in plain language, and attaches worked examples from the lecture when present. If the lecture has no worked example, the AI generates one and labels it clearly as AI-generated. | Original notation from the slides is preserved; generated examples are marked "Generated - verify with your textbook". |
+| **Concept highlighting** | Identifies key concepts, definitions, "common mistakes" (from professor call-outs, "note that", "students often confuse" patterns), and topics flagged as requiring extra attention. | Confidence scoring: high/medium/low badges show how strongly the signal appears in the source. |
+
+### 2.2 Exam Preparation
+
+- **Practice exam generator.** Builds open-ended and calculation-based exams from the student's own lecture materials, filtered by topic, difficulty and format. Length and duration mimic real exam conditions (e.g. "90-minute mock").
+- **Step-by-step solutions.** Solutions unlock after the student submits (or time expires), showing the full reasoning chain, common wrong turns at each step, and which slide each step relies on.
+- **Weak-area detection.** Answers are scored per topic; mistakes cluster into a "weak topics" list that feeds the study schedule and revision reminders. Each weak topic shows the specific sub-concept that failed (e.g. "chain rule applications", not just "derivatives").
+- **Source vs. prediction labeling.** Every question carries one of two badges:
+  - **Source-based** - directly derived from the uploaded materials; ideal for learning the content.
+  - **Predicted** - AI-generated extrapolation of likely exam content based on topic weighting, professor emphasis patterns and typical course structures; labeled "prediction, not from your materials" and never presented as certainty.
+
+### 2.3 Academic Management
+
+- **Tracker.** Exams, assignments, deadlines and grades in one timeline, per course. Grades feed a per-course performance view and semester GPA estimate.
+- **Study scheduler.** Generates personalized daily and weekly plans from: exam dates, workload (number of topics per exam), current mastery per topic, and the student's declared available study time (calendar-connected or manually set). Plans rebalance automatically when a deadline moves or a mock exam reveals new weak areas.
+- **Reminders.** Configurable notifications for: upcoming exams (at 2 weeks / 1 week / 3 days / day before), daily study goals, missed sessions with a catch-up suggestion, and weak topics due for revision.
+- **Focus mode.** A distraction-free study screen: one topic, its summary, formulas and a timer (Pomodoro optional). No navigation, no chat, no feeds while active.
+
+### 2.4 Design and UX
+
+- **Dark theme first.** Deep neutral background (near-black, not blue-tinted), low-saturation accent (single accent color, e.g. muted teal) reserved for primary actions and mastery indicators. Contrast tuned for WCAG AA in dark mode.
+- **Dashboard.** Clean, glanceable layout (see Section 4): progress, next exam countdown, today's tasks, weak-topic alerts. Maximum 3 primary information zones above the fold.
+- **Navigation.** Five destinations max: Dashboard, Courses, Practice, Schedule, Settings. Bottom tab bar on mobile, sidebar on desktop.
+- **Responsive.** Mobile-first study/revision flows (read summaries, review flashcards, take quick quizzes); desktop-first flows (upload, long practice exams, schedule editing).
+- **Distraction-free.** No social feed, no gamified streak pressure, no notifications during Focus Mode, single accent color so nothing competes for attention.
+
+---
+
+## 3. User Journey
+
+```mermaid
+journey
+  title First Month with StudyCompanion
+  section Setup
+    Create account and add courses: 5: Student
+    Upload lecture slides: 4: Student
+    Set exam dates and available study time: 4: Student
+  section Learning
+    Read concise summaries per lecture: 5: Student
+    Review formulas and worked examples: 5: Student
+    Mark topics as understood or unclear: 4: Student
+  section Exam prep
+    Generate a source-based mock exam: 5: Student
+    Review step-by-step solutions: 5: Student
+    See weak topics list update: 4: Student
+  section Staying on track
+    Follow the daily study plan: 4: Student
+    Get reminders before exams: 5: Student
+    Retake practice on weak topics: 5: Student
+```
+
+**Narrative:**
+
+1. **Onboarding (under 10 minutes).** Student adds courses, uploads current slides, enters exam dates and available hours. The assistant immediately produces summaries and a first draft weekly plan, so value is visible on day one.
+2. **Weekly loop.** After each lecture: upload, skim the AI summary, flag unclear topics. The plan adjusts silently in the background.
+3. **Exam window (2 weeks out).** The dashboard shifts emphasis to the nearest exam. Student runs source-based mocks, then predicted exams close to the date. Weak topics from scoring feed targeted revision sessions.
+4. **After the exam.** Grade entry closes the loop: predicted vs. actual performance calibrates the difficulty and weighting of future predicted exams for that course.
+
+---
+
+## 4. Dashboard Structure
+
+```mermaid
+flowchart TD
+  D["Dashboard (home)"]
+  D --> P["Progress Zone<br/>Course mastery bars, semester GPA estimate"]
+  D --> E["Upcoming Zone<br/>Next exam countdown, deadlines timeline"]
+  D --> T["Today Zone<br/>Daily study tasks, focus mode entry"]
+  D --> A["Alerts Zone<br/>Weak topics, overdue revisions"]
+  P --> C["Courses<br/>Per-course materials, summaries, formulas"]
+  E --> C
+  T --> F["Practice<br/>Mock exams, quick quizzes, solutions"]
+  A --> S["Schedule<br/>Weekly plan, edit availability, reminders"]
+```
+
+**Zone details (desktop order: left to right; mobile: stacked):**
+
+| Zone | Content | Interaction |
+|---|---|---|
+| Progress | Per-course mastery bar (driven by self-assessment + practice scores), trend over last 4 weeks, GPA estimate. | Tap a course to open it. |
+| Upcoming | Nearest exam with countdown card, then next 3 deadlines. Color intensity grows as dates approach. | Tap for exam details and linked practice. |
+| Today | 2-4 concrete tasks from the study plan ("Review Laplace transforms, 45 min", "Quick quiz: Thermodynamics Ch. 4"). One-tap "Start focus session". | Completing a task updates mastery and the plan. |
+| Alerts | Weak topics with "revise now" actions, overdue revisions, missed goals. Appears only when relevant; empty state stays quiet. | Tap to jump into a targeted revision session. |
+
+---
+
+## 5. AI Capabilities (Architecture View)
+
+```mermaid
+flowchart LR
+  M["Uploaded materials<br/>PDF / PPTX"] --> X["Parsing & indexing<br/>slides, OCR, math detection"]
+  X --> K["Structured knowledge base<br/>topics, formulas, concepts, sources"]
+  K --> L["Learning engine<br/>summaries, formula explainers, highlights"]
+  K --> Q["Exam engine<br/>source-based and predicted questions"]
+  Q --> S["Scoring & diagnosis<br/>per-topic mastery, weak areas"]
+  S --> PL["Scheduler<br/>daily/weekly plans"]
+  S --> R["Notification engine<br/>reminders, revision alerts"]
+  L --> U["Student interface"]
+  Q --> U
+  PL --> U
+```
+
+**Key AI components:**
+
+1. **Parsing layer.** Text, structure and math extraction from PDF/PPTX, with slide-level provenance stored for every extracted element.
+2. **Knowledge base.** Per-course structured representation: topics, concepts, formulas, definitions, worked examples, professor emphasis signals.
+3. **Generation layer.** Constrained generation: summaries, formula explanations, worked examples, and two question classes (source-based, predicted). All outputs carry provenance links and confidence labels.
+4. **Diagnosis layer.** Answer scoring maps errors to fine-grained sub-topics and maintains a mastery model per student per course.
+5. **Planning layer.** Optimization across exam dates, topic workload, mastery levels and declared availability; produces explicit daily task lists rather than vague suggestions.
+6. **Guardrails.**
+   - Hallucination control: generation is grounded in retrieved slide content; unsupported claims are suppressed or labeled.
+   - Transparency: every answer links back to the source; predicted questions are always visibly labeled as predictions.
+   - Escalation: when material is ambiguous or OCR quality is low, the assistant says so instead of guessing.
+
+---
+
+## 6. Competitive Advantages
+
+| Dimension | StudyCompanion | Generic AI chatbots | Notes apps / planners | Typical study apps |
+|---|---|---|---|---|
+| Grounded in the student's own materials | Yes, with slide-level citations | No, open-web or training data | No AI | Often generic question banks |
+| Formula handling | Extraction, variable explanations, worked examples | Ad hoc, unverified | Manual | Weak or absent |
+| Source vs. prediction honesty | Explicit badges on every question | No distinction | Not applicable | Not applicable |
+| Exam-aware scheduling | Plans built from exam dates + mastery + availability | No | Manual planning | Generic calendars |
+| Weak-area diagnosis | Per-sub-topic, feeds practice and schedule | None | None | Coarse (right/wrong counts) |
+| Distraction-free design | Dark, minimal, focus mode | Chat UI, notifications | Cluttered, feature-heavy | Often gamified |
+| Academic workflow fit | Courses, exams, assignments, grades as first-class objects | None | Partial | Partial |
+
+**Summary of differentiation:**
+
+1. **Closeness to the source.** Everything the student reads or practices traces back to their actual lecture slides, which builds trust and makes revision defensible ("my professor's emphasis, not the internet's").
+2. **The closed loop.** Materials → practice → diagnosis → schedule → reminders is one continuous system; most competitors cover only one link.
+3. **Honest AI.** Clear labeling of source-based vs. predicted content and visible confidence levels position the product as a study partner, not an oracle, which matters for academic integrity and for parents/institutions.
+4. **Designed for focus, not engagement.** No streaks, feeds or dark-pattern retention mechanics. The product competes on outcomes (grades, preparedness), not time-in-app.
+
+---
+
+## 7. Success Metrics
+
+- **Preparedness:** average practice-score improvement between first and final mock per course.
+- **Adoption:** % of lectures uploaded within 48 hours of class; weekly active study sessions per student.
+- **Plan adherence:** % of daily study tasks completed on time.
+- **Outcome proxy:** self-reported grade outcomes vs. prior semester; predicted vs. actual exam performance gap shrinking over time.
+- **Trust:** % of AI outputs opened with source links; rate of "this was wrong" reports per 100 generations.
+
+## 8. Privacy and Integrity Principles
+
+- Student materials are used only for that student's own assistance; no cross-student training or sharing by default.
+- Exam-prep features support learning and self-testing; the product does not provide answers for graded assessments in progress.
+- Reminders and schedules respect quiet hours; notifications are limited to academically meaningful events.
+
+Here's the full product concept, now open as the canvas **StudyCompanion: AI-Powered Study Assistant for University Students**. Highlights:
+
+- **Vision & priorities:** simplicity first, academic accuracy (every output cites the exact slide it came from), productivity, then personalization.
+- **Intelligent learning:** PDF/PPTX ingestion, concise sourced summaries, formula extraction with variable explanations and worked examples (generated ones clearly labeled), plus concept/mistake highlighting with confidence badges.
+- **Exam prep:** source-based vs. predicted question badges, exam-condition mocks, step-by-step solutions that unlock after submission, and per-sub-topic weak-area diagnosis.
+- **Academic management:** exam/deadline/grade tracker, an auto-rebalancing scheduler, exam-stage reminders, and a distraction-free Focus Mode.
+- **Design:** dark, low-saturation, four-zone dashboard (Progress, Upcoming, Today, Alerts), five-destination navigation, mobile tab bar / desktop sidebar.
+- **Diagrams included:** a user journey map and an AI architecture flow showing the closed loop from materials → practice → diagnosis → schedule.
+- **Differentiation:** grounded-in-your-slides accuracy, the full closed loop, honest AI labeling, and outcome-focused design without engagement gimmicks.
+
+It also includes success metrics and privacy/academic-integrity principles. Want me to add a pricing concept, a tech-stack proposal, or an interactive dashboard mockup next?

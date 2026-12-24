@@ -1,0 +1,287 @@
+Platform: mistral | Fast
+Elapsed seconds: ≤57 (first observed complete)
+
+
+# StudyMate AI — Product Proposal
+
+An AI-powered study assistant that turns lecture slides into structured understanding, and exam stress into a plan.
+
+**One-line pitch:** Upload your slides. Get clear summaries, explained formulas, practice exams, a study schedule, and reminders that actually fit your life.
+
+---
+
+## 1. Executive Summary
+
+University students juggle dozens of lecture decks, clashing deadlines, and high-stakes exams, with most of their study time spent re-reading and re-organizing rather than learning. **StudyMate AI** is a student-first assistant that ingests PDF and PowerPoint lecture materials, produces structured summaries and explained formulas, generates grounded practice exams, tracks grades and deadlines, and builds an adaptive study plan with intelligent reminders.
+
+The product is built on four principles: **simplicity** (one upload, immediate value), **accessibility** (mobile-first, offline-capable review, WCAG 2.1 AA), **accuracy** (answers grounded strictly in uploaded materials, with clear confidence and citations back to slide numbers), and **privacy** (user-owned data, no training on student content, institutional-friendly defaults).
+
+---
+
+## 2. Target Audience
+
+### Primary personas
+
+| Persona | Profile | Core need |
+| --- | --- | --- |
+| **"Overwhelmed Olivia"** | 2nd-year engineering student, 6 courses, first time managing her own schedule | Structure: what to study, when, and what matters |
+| **"Exam-crammer Emre"** | Final-year economics student, studies 1–2 weeks before exams | Efficient compression: summaries and practice questions fast |
+| **"Concept-struggler Cansu"** | 1st-year student facing heavy formula-based courses (calculus, physics, statistics) | Understanding: formulas explained, worked examples |
+| **"International Ivan"** | Exchange student studying in a second language | Clearer language and scaffolded explanations of dense slides |
+
+### Secondary segments
+
+- Graduate students preparing for qualifying exams and literature-heavy courses.
+- Universities and learning centers as B2B2C channels (provisioned accounts, LMS integration).
+- Adult/part-time learners balancing coursework with jobs.
+
+**Market context:** Global EdTech spending continues to grow, and AI study tools are the fastest-moving category. The wedge is not "another chatbot" but the combination of **material-grounded generation + academic planning + performance feedback** in one loop.
+
+---
+
+## 3. User Problems
+
+1. **Material overload.** A semester produces 500+ slides per course. Students re-read everything because nothing tells them what actually matters.
+2. **Formula blindness.** Slides present formulas with no variable explanations or worked examples; students memorize without understanding and fail on novel problems.
+3. **No feedback loop before the exam.** Students discover gaps during the exam itself. Practice with real course material is rare and effortful to self-produce.
+4. **Planning chaos.** Deadlines live in five places (LMS, email, notes, memory). Study plans are made the night before and abandoned.
+5. **Generic AI tools don't fit academics.** General chatbots hallucinate, don't track deadlines, don't know what a syllabus-weighted exam means, and give answers instead of learning.
+6. **Stress and avoidance.** The combination of the above produces procrastination cycles and exam anxiety.
+
+---
+
+## 4. Product Principles
+
+1. **Grounded, never invented.** Every summary, question, and explanation cites its source slides. If the uploaded material does not cover something, the assistant says so.
+2. **Learning over answering.** The default mode guides (hints, step-by-step reveals, spaced repetition) rather than dumping solutions. "Just give me the answer" is an explicit, tracked choice.
+3. **One minute to first value.** Upload → structured summary and topic map in under 60 seconds for a typical 60-slide deck.
+4. **Privacy by default.** Materials are private to the student, encrypted at rest, deletable at any time, never used to train models. Institution data policies respected (regional processing options).
+5. **Calm UX.** No infinite feeds, no streak-shaming. The design goal is reduced cognitive load, not engagement maximization.
+
+---
+
+## 5. Core Features
+
+### 5.1 Lecture Slide Analysis
+- Upload PDF, PPTX (also images/scans via OCR) per course.
+- Automatic pipeline: extraction → structure detection (sections, learning objectives, emphasized/bold/underlined terms, repeated concepts) → hierarchical outline.
+- Output: **Smart Summary** per deck (1-page overview + per-section summaries), key-term glossary, and a visual **Concept Map** linking topics across decks in the same course.
+- "Explain this slide like I'm new to it" inline chat, always anchored to the specific slide.
+
+### 5.2 Formula Extraction & Explanation
+- Detects mathematical expressions in slides (rendered math and images via OCR).
+- For each formula: every variable defined with units, conditions/assumptions of validity, common mistakes, and **step-by-step worked examples** generated from the formula and grounded in course-style notation.
+- **Formula Card** library per course, exportable and printable; flashcard-ready.
+- Interactive "change the numbers" widget: students plug in values and see each solution step recomputed.
+
+### 5.3 Practice Exam Generation
+- Question types: multiple choice, open-ended (with rubric-based AI grading and feedback), and multi-step calculation problems (with numeric checking and step validation).
+- Grounded generation: questions draw only from uploaded material, tagged to the slides they come from; difficulty adapts from Easy → Exam-level.
+- Every question ships with an **answer key and detailed explanation** ("why each distractor is wrong").
+- Modes: full mock exam (timed, exam-simulated), topic drills, and "weak-area sprints" driven by performance data.
+
+### 5.4 Key Topic Identification
+- Ranks topics by signals: instructor emphasis (repetition, "this will be on the exam" phrasing, highlighted slides), coverage weight across decks, syllabus/grading weights when uploaded, and historical exam patterns when past papers are provided.
+- Flags **difficulty hotspots**: dense formula clusters, topics the student has avoided or scored lowest on.
+- Each course gets a **Readiness Score** (0–100) combining coverage, practice accuracy, and time-to-exam.
+
+### 5.5 Academic Tracking
+- Course hub: exam dates, assignment deadlines, grade weights, and a GPA/grade calculator ("what do I need on the final?").
+- Deadline capture from uploaded syllabi (auto-extracted, user-confirmed) plus quick manual entry; optional calendar sync.
+- Grade history and per-course trends.
+
+### 5.6 Personalized Reminders
+- Notification policy, not spam: reminders derive from the study plan and deadline proximity with a daily digest as the default.
+- Adaptive nudges: "You planned Chapter 4 today and it's a flagged weak area" or "Two days until the statistics exam; you're 60% ready."
+- Quiet hours, exam-week escalation profiles, and full opt-out. No engagement-hacking push patterns.
+
+### 5.7 Performance Analysis
+- Every practice attempt updates a per-topic mastery model (correctness, speed, confidence self-report).
+- **Weak-area detection** with recommended revision sets: targeted summary sections, formula cards, and 10-question drills.
+- Post-mock-exam report: score by topic, time management, and a revised priority list.
+
+### 5.8 Personalized Study Planning
+- Inputs: available hours per week, exam dates and weights, current readiness, personal preferences (time of day, session length).
+- Output: an **adaptive schedule** of concrete sessions ("Tue 19:00, 45 min: Thermodynamics — entropy + 8-question drill"), using spaced repetition and front-loading weak, heavily weighted topics.
+- Re-plans automatically after missed sessions, new deadlines, or new practice results. Manual override always available.
+
+---
+
+## 6. User Journey
+
+```mermaid
+journey
+  title First Two Weeks with StudyMate AI
+  section Setup
+    Create account: 5: Student
+    Add courses and exam dates: 4: Student
+    Upload syllabi: 4: Student
+  section First Study Session
+    Upload lecture slides: 5: Student
+    Read smart summary and topic map: 5: Student
+    Review formula cards with examples: 4: Student
+  section Practice
+    Take a 10-question topic drill: 4: Student
+    Get weak-area report: 4: Student
+    Accept adaptive study plan: 5: Student
+  section Exam Week
+    Follow re-planned schedule: 4: Student
+    Run full timed mock exam: 5: Student
+    Enter grades and update GPA tracker: 4: Student
+```
+
+### End-to-end flow
+
+1. **Onboard (5 minutes):** add courses, upload syllabi, enter exam dates. The assistant extracts deadlines and grade weights for one-tap confirmation.
+2. **Feed materials:** upload decks as the semester progresses (drag-and-drop, or forward from email/cloud).
+3. **Understand:** skim Smart Summaries and the Concept Map instead of raw slides; drill into formulas with worked examples.
+4. **Practice:** generate drills and mock exams; the mastery model updates with every attempt.
+5. **Plan & execute:** the adaptive schedule turns readiness gaps into daily sessions; reminders keep it on track without nagging.
+6. **Review & iterate:** after each mock exam or returned grade, priorities and the plan update automatically.
+
+---
+
+## 7. Interface Design
+
+### Information architecture
+
+```
+StudyMate AI
+├── Today        ← adaptive plan, next session, digest, readiness scores
+├── Courses      ← per-course: materials, summaries, formula cards, concept map
+├── Practice     ← drills, mock exams, question history, explanations
+├── Progress     ← mastery by topic, weak areas, mock exam reports
+└── Planner      ← calendar of exams/deadlines/study sessions, GPA tools
+```
+
+### Design direction
+
+- **Today-first:** the home screen answers one question: "What should I do right now?" One primary session card, one readiness glance, nothing else.
+- **Three-tone calm palette** (e.g., deep indigo, warm sand, white) with generous whitespace; dark mode and dyslexia-friendly type option.
+- **Slide-anchored reading:** every summary and explanation shows its source slide thumbnail; tap to jump to the original page. Trust comes from traceability.
+- **Progressive disclosure in learning mode:** formula cards open with the variable list hidden behind taps; worked examples reveal one step at a time.
+- **Mobile-first, web-complete:** capture and review on phones (offline access to downloaded decks and cards), deep work on web.
+- **Accessibility (WCAG 2.1 AA):** screen-reader support, keyboard navigation, resizable text, captions/alt text for diagrams, and reduced-motion mode.
+
+### Key screens
+
+| Screen | Purpose | Hero element |
+| --- | --- | --- |
+| Today | Focus and momentum | "Next session" card + Readiness rings |
+| Course | Understanding material | Concept map + Smart Summary tabs |
+| Formula Card | Deep formula learning | Variable table + step-by-step example |
+| Mock Exam | Exam realism and feedback | Timer, question pager, instant topic-tagged results |
+| Progress | Motivation through clarity | Mastery heatmap by topic |
+
+---
+
+## 8. Technical Approach (High Level)
+
+- **Ingestion:** PDF/PPTX parsing, OCR for scans, math-expression recognition (rendered and raster), layout and emphasis analysis.
+- **Grounded generation:** retrieval over an index of the student's own materials; every generated item carries source citations and a confidence flag; a validator rejects answers not supported by the index.
+- **Mastery model:** lightweight Bayesian knowledge tracing per topic, updated by practice results and self-reported confidence.
+- **Scheduler:** constraint solver over exam dates, weights, readiness gaps, and declared availability; spaced-repetition intervals for review items.
+- **Architecture:** mobile (iOS/Android) + web client, API backend, per-user encrypted storage, regional processing options for institutional compliance.
+
+---
+
+## 9. Competitive Advantages
+
+| Dimension | Generic AI chatbots | Flashcard apps | Note apps | **StudyMate AI** |
+| --- | --- | --- | --- | --- |
+| Works from your actual slides | Partially | No | No | **Yes, with citations** |
+| Formula explanation + worked examples | Unreliable | No | No | **Core feature, verified steps** |
+| Practice exams from course material | Prompted manually | Partially | No | **One tap, graded, explained** |
+| Deadlines, grades, GPA tracking | No | No | Partially | **Built in, auto-extracted** |
+| Adaptive study plan + reminders | No | Basic SRS | No | **Exam-weighted, self-replanning** |
+| Privacy posture | Unclear | Mixed | Mixed | **No training on user data, deletable** |
+
+**Differentiators summarized:**
+1. **The closed loop** is the moat: materials → understanding → practice → measured gaps → replanned study. Competitors cover single arcs; StudyMate closes the circle.
+2. **Grounded accuracy** (citations, confidence flags, refusal outside the material) directly addresses the biggest objection to AI in education: hallucination.
+3. **Formula depth** serves the highest-stress, highest-fail-rate courses (STEM), creating strong word-of-mouth in the segment that studies most.
+4. **Calm, exam-aware design** differentiates from engagement-optimized consumer apps and appeals to universities as a channel.
+
+---
+
+## 10. Monetization
+
+### Freemium (consumer)
+
+| Tier | Price | Includes |
+| --- | --- | --- |
+| **Free** | $0 | 2 courses, 3 deck uploads/month, basic summaries, 20 practice questions/month, manual deadline entry |
+| **Student Pro** | ~$7.99/month or ~$59.99/year | Unlimited courses and uploads, formula cards with interactive examples, unlimited practice exams, adaptive planner, reminders, performance analytics |
+| **Exam Season Pass** | ~$14.99 one-off, 60 days | Full Pro for a crunch period; captures seasonal demand without a subscription commitment |
+| **Campus / University** | Per-seat institutional | SSO, LMS integration (Canvas, Moodle), admin privacy controls, cohort analytics for learning centers, regional data residency |
+
+### Revenue notes
+
+- Annual Student Pro as the default plan (matches the academic year); student pricing is the adoption lever, institutional deals are the margin.
+- Never monetize attention: no ads, no selling study data. Privacy is a selling point, not a cost center.
+- Possible later additions: group study plans (split with classmates), marketplace for instructor-verified practice sets (revenue share).
+
+---
+
+## 11. Privacy, Accuracy, and Trust Safeguards
+
+- **Data ownership:** students can export or permanently delete all materials and history at any time; deletion cascades to derived content.
+- **No model training** on user-uploaded course materials or personal data.
+- **Academic integrity support:** the product is framed and built as a study tool, not a ghostwriter; learning mode defaults to guided practice, and there is no essay-writing mode.
+- **Accuracy measures:** source citations on every generated item, validation against the material index, confidence indicators, and an in-app "report an error" loop.
+- **Compliance readiness:** GDPR/KVKK-aligned consent flows, regional processing options, and institutional agreements for B2B deployments.
+
+---
+
+## 12. Success Metrics & Roadmap
+
+### North-star metric
+Weekly students who complete a full loop (upload → study → practice → review plan).
+
+### Supporting metrics
+- Time-to-first-summary after upload (< 60s target); summary helpfulness rating.
+- Practice questions attempted per active week; weak-area revision completion rate.
+- Readiness Score improvement vs. mock exam score correlation (validates the model).
+- Free→Pro conversion; D30 retention; reminder opt-out rate (should stay low).
+
+### Phased roadmap
+
+| Phase | Scope | Goal |
+| --- | --- | --- |
+| **MVP (0–3 mo)** | Slide upload, smart summaries, key topics, basic practice MCQs, manual exam dates | Validate "upload → clarity" |
+| **V1 (3–6 mo)** | Formula cards with worked examples, adaptive planner, performance analytics, reminders | Close the learning loop |
+| **V2 (6–12 mo)** | Mock exam mode with rubric grading, concept maps, calendar sync, GPA tools | Retention and exam-week stickiness |
+| **V3 (12+ mo)** | University/B2B tier, LMS integration, group plans, localization | Scale and institutional revenue |
+
+---
+
+## 13. Risks & Mitigations
+
+| Risk | Mitigation |
+| --- | --- |
+| Hallucinated content erodes trust | Strict grounding with citations, validators, confidence flags, error reporting |
+| Perceived as cheating tool | Learning-mode defaults, no essay generation, integrity framing, university partnerships |
+| AI cost per free user | Caps on free-tier generations, caching, efficient small models for summaries, generation quotas |
+| Incumbent feature copying | Speed on the closed loop and institutional channel; formula-depth quality as the quality bar |
+| Low seasonal engagement outside exams | Semester-long value via tracking, planning, and progressive material building |
+
+---
+
+## 14. Conclusion
+
+StudyMate AI replaces the scatter of chatbots, flashcards, calendars, and anxiety with a single grounded assistant that understands the student's actual course materials, measures what they actually know, and plans what they should actually do next. Simplicity wins the first upload; accuracy and privacy win trust; the closed learning loop wins retention.
+
+I've created the full product proposal as the **"StudyMate AI: Product Proposal"** canvas, now open in the panel beside this chat.
+
+Highlights of what it covers:
+
+- **Target audience:** four research-based personas (overwhelmed sophomore, exam crammer, concept strugger, international student) plus graduate and institutional segments
+- **User problems:** material overload, formula blindness, no pre-exam feedback loop, planning chaos, and generic AI tools that don't fit academics
+- **All 8 core features** specified in detail, from grounded slide summaries and interactive formula cards to mock exams, mastery analytics, and a self-replanning study schedule
+- **User journey:** a visual journey map plus an end-to-end flow from 5-minute onboarding to exam-week review
+- **Interface design:** a "Today-first" IA, calm three-tone palette, slide-anchored reading for traceability, and WCAG 2.1 AA accessibility
+- **Competitive advantages:** a comparison table against chatbots, flashcard and note apps, with the closed learning loop and grounded accuracy as the moat
+- **Monetization:** freemium with Student Pro (~$7.99/mo), an Exam Season Pass, and a per-seat University tier; no ads, no data selling
+- Plus privacy/trust safeguards, success metrics, a 4-phase roadmap, and a risk table
+
+You can edit it directly in the canvas or export it as PDF or Markdown. Want me to turn this into a pitch deck or a one-page summary next?

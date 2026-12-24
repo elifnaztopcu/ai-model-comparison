@@ -1,0 +1,170 @@
+Platform: gemini | Helium
+Elapsed seconds: ≤34 (first observed complete)
+
+# Product Design Document: **SyllabiQ**
+
+## 1. Product Name and Tagline
+
+**SyllabiQ**
+
+*Turn cluttered lecture slides into structured mastery and calm, data-driven study plans.*
+
+---
+
+## 2. Problem Statement
+
+University students frequently juggle 4–6 concurrent courses, each distributing dense, poorly formatted slide decks (PDF/PPTX) filled with embedded equations, fragmented definitions, and uncontextualized diagrams.
+
+As a result, students face three compounding problems:
+
+1. **Synthesis Bottleneck:** Hours are wasted rewriting slides into study guides rather than actively practicing or understanding core material.
+2. **STEM Comprehension Gaps:** Formulas appear in slides without variable definitions, unit conventions, boundary conditions, or worked numerical examples, leaving students stuck when solving problem sets.
+3. **Reactive Time Management:** Without a unified view linking course difficulty, personal weak areas, and approaching deadlines, students default to last-minute cramming, driving high academic stress and inconsistent exam performance.
+
+---
+
+## 3. Target Audience and User Personas
+
+**Primary Audience:** Undergraduate and graduate students in STEM, Economics, and Quantitative Social Sciences enrolled in 4+ credit-heavy courses per semester.
+
+| Persona | Background | Core Pain Points | Primary Goal with SyllabiQ |
+| --- | --- | --- | --- |
+| **Elif (The Overloaded Sophomore)** | 2nd-year Electrical Engineering student taking 5 math-heavy courses. | Struggles to decipher complex equations on dense slides; falls behind on weekly problem sets. | Needs step-by-step formula breakdowns with units and worked examples to finish assignments faster. |
+| **Marcus (The Working Junior)** | 3rd-year Economics student working 15 hrs/week part-time. | Limited study windows; constantly guessing which subject to study next. | Needs a realistic, adaptive daily schedule that prioritizes upcoming exams and weakest topics. |
+| **Aisha (The Pre-Exam Perfectionist)** | Final-year Biochemistry student preparing for cumulative finals. | Spends too much time rereading familiar slides instead of testing weak areas. | Wants targeted, open-ended practice questions with clear answer keys tied directly to her weak spots. |
+
+---
+
+## 4. Proposed Solution
+
+**SyllabiQ** is a focused, dark-themed AI study assistant that acts as a single academic command center. Students upload their existing PDF or PowerPoint lecture decks, and the platform grounds all summaries, formula breakdowns, and practice exams strictly in those uploaded files. By combining **source-cited content extraction** with **deadline- and performance-aware scheduling**, SyllabiQ eliminates manual note-prep and replaces guesswork with a clear daily study plan.
+
+---
+
+## 5. Core Features and Functionalities
+
+### A. Intelligent Slide Analysis
+
+* **Multi-Format Ingestion:** Drag-and-drop upload for PDF and PowerPoint (`.pptx`) decks, automatically grouped by course and lecture date.
+* **Concise, Structured Summaries:** Breaks long decks into scannable bullet summaries, highlighting only high-yield takeaways, core concepts, and formal definitions.
+* **Slide-Level Citations:** Every extracted concept, definition, and summary bullet displays a clickable badge (e.g., `[Slide 14]`) that jumps directly to the original slide view for immediate verification.
+
+### B. Formula Extraction and Explanation
+
+* **Automated Equation Detection:** Extracts inline and display mathematical formulas via OCR/layout parsing into clean, selectable LaTeX.
+* **Structured Formula Cards:** Each detected formula includes:
+* **Variable & Unit Breakdown:** Symbol, meaning, and standard SI/course units.
+* **Application Conditions:** When the formula is valid and key assumptions (e.g., *"Valid only for constant acceleration"*).
+* **Worked Numerical Example:** A step-by-step solved problem clearly labeled with an **`[AI-Generated Example]`** badge to distinguish it from lecture content.
+* **Common Mistakes Alert:** Highlights typical pitfalls (e.g., sign errors, degree vs. radian mismatches, unit conversions).
+
+
+* **Confidence Flagging:** Ambiguous, handwritten, or low-resolution formulas are flagged with a **`[Needs Verification]`** badge, prompting the student to confirm or edit the parsed equation before generating examples.
+
+### C. AI-Powered Exam Preparation
+
+* **Adaptive Practice Generator:** Creates open-ended conceptual questions and calculation-based problems strictly grounded in selected lecture decks.
+* **Difficulty Scaling:** Adjustable tiers—*Foundational* (recall & direct plug-in), *Intermediate* (multi-step application), and *Exam-Level* (synthesis & edge cases).
+* **Detailed Solutions:** Collapsible step-by-step answer keys explaining *why* each step is taken, not just the final answer.
+* **Weakness Diagnosis & Targeted Revision:** Tracks graded student responses (self-scored or AI-evaluated) to map topic mastery, automatically flagging weak concepts and recommending specific slide summaries or formula cards for review.
+
+### D. Academic Management & Adaptive Scheduling
+
+* **Unified Course Tracker:** Manages courses, assignment deadlines, midterm/final exam dates, and weighted grade tracking.
+* **Dynamic Study Planner:** Automatically generates realistic daily and weekly study blocks based on available study hours, approaching deadlines, and diagnosed weak areas.
+* **Smart Prioritization:** Surfaces a "Priority Queue" ranking tasks by urgency (days until deadline) and impact (topic mastery score and grade weight).
+* **User-Controlled Notifications:** Personalized reminders for scheduled study blocks, spaced-repetition reviews of weak formulas, and approaching deadlines. Users control frequency (*Silent*, *Digest Only*, *Smart Reminders*), quiet hours, and channels (push/email).
+
+---
+
+## 6. User Journey
+
+1. **Onboarding (2 minutes):** Student creates an account, enters current courses, exam dates, and preferred daily study hours/notification frequency.
+2. **Upload & Ingestion:** Student drags a 45-slide PDF into *PHYS 201*. Within seconds, SyllabiQ parses the deck into structured notes, flagged formulas, and slide-cited definitions.
+3. **Review & Verify:** Student scans the concise summary, checks one `[Needs Verification]` formula against `[Slide 22]`, confirms it, and reviews the AI-generated worked example.
+4. **Active Practice:** Student launches a 20-minute *Intermediate* practice quiz on the lecture. After missing two calculation questions involving unit conversion, SyllabiQ updates their mastery score for that subtopic.
+5. **Adaptive Scheduling:** The dashboard automatically schedules a 15-minute targeted revision block for the weak formula two days later, balancing it against an upcoming Economics paper deadline.
+
+---
+
+## 7. Dashboard and Interface Structure
+
+SyllabiQ uses a **modern, high-contrast dark theme** designed for long, late-night study sessions without eye strain.
+
+* **Color & Accessibility System:** Deep charcoal canvas (`#0F1115`), elevated card surfaces (`#181B22`), subtle borders (`#2A2F3A`), and muted off-white text (`#E5E7EB`) meeting WCAG AA contrast ratios. Accent colors are strictly semantic: **Electric Indigo** (primary actions/AI elements), **Emerald** (mastered/completed), **Amber** (needs verification/approaching deadline), and **Coral** (weak area/urgent).
+* **Centralized Academic Dashboard (Desktop Layout):**
+* **Left Sidebar:** Course list, Upload Deck CTA, Practice Hub, Calendar, Settings.
+* **Main Workspace (Top):** *Today's Study Queue* (prioritized blocks with one-click start) and *Course Progress Rings* (completion & mastery %).
+* **Main Workspace (Bottom):** *Interactive Weekly Calendar* (drag-and-drop study blocks synced with exam/assignment dates).
+* **Right Context Panel:** Quick access to flagged formulas, weak-area alerts, and upcoming deadlines.
+
+
+* **Responsive Mobile Layout:** Collapses into a 4-tab bottom navigation bar (**Today**, **Courses**, **Practice**, **Calendar**), prioritizing quick flashcard/formula review, deadline checks, and notification triage on the go.
+
+---
+
+## 8. AI Capabilities, Guardrails, and Limitations
+
+| Area | AI Capability | Guardrails & Limitations |
+| --- | --- | --- |
+| **Grounding & Citations** | Retrieval-Augmented Generation (RAG) anchored strictly to uploaded course decks. | Never fabricates slide numbers, definitions, or citations. Explicitly states when a concept is not covered in the uploaded material. |
+| **Example Labeling** | Synthesizes numerical examples and practice questions. | Every AI-created example or problem carries a persistent **`AI-Generated`** badge separating it from original professor content. |
+| **Formula Accuracy** | OCR/math parsing + symbolic step verification. | Low-confidence parses trigger a **`Needs Verification`** state; students are prompted to double-check against the source slide. |
+| **Exam Expectations** | Generates realistic exam-style problems matching course difficulty. | Includes a clear disclaimer that practice questions are study aids and **never guaranteed** to appear on actual exams. |
+| **Privacy & Security** | Processes private academic documents and grade records. | Uploaded slides and student data are encrypted in transit and at rest, isolated per user account, and **never used to train external AI models**. One-click course/data deletion is included. |
+
+---
+
+## 9. Minimum Viable Product (MVP)
+
+To keep engineering scope realistic and ship quickly, the v1.0 MVP focuses exclusively on the core loop:
+
+* **Included in MVP:**
+* PDF & `.pptx` upload with course organization.
+* Concise, slide-cited summaries and key definition extraction.
+* Formula extraction with variable/unit cards, common mistake callouts, worked examples, and manual verification flags.
+* Open-ended and calculation practice question generator with difficulty toggles and step-by-step solutions.
+* Basic course/deadline tracker, weekly calendar, and priority-ranked daily study list.
+* Responsive dark-mode web app (desktop + mobile web) with configurable email/web push reminders.
+
+
+* **Deferred to Post-MVP (v2.0+):**
+* Native iOS/Android apps and offline mode.
+* Automated LMS integrations (Canvas/Blackboard/Moodle sync).
+* Collaborative study groups or shared deck libraries.
+* Audio/video lecture transcription.
+
+
+
+---
+
+## 10. Competitive Advantages
+
+* **Strict Grounding & Transparency:** Unlike general-purpose chatbots that hallucinate outside the syllabus, SyllabiQ cites exact slide numbers and visually separates original material from AI-generated examples.
+* **Built for Quantitative Rigor:** Formula cards with unit checks, boundary conditions, and mistake alerts solve a specific pain point ignored by generic flashcard/summary apps.
+* **Closed-Loop Planning:** Connects *what you got wrong in practice* directly to *what gets scheduled on your calendar tomorrow*.
+* **Calm, Focused UX:** Avoids bloated social feeds or gamified clutter in favor of a fast, dark-mode productivity interface built for high-stress academic periods.
+
+---
+
+## 11. Potential Revenue Model
+
+A **Freemium SaaS** model tailored to student budgets:
+
+* **Free Tier ($0/month):** Up to 2 active courses, 5 slide deck uploads/month, standard summaries, basic deadline tracking, and limited practice quizzes (5 questions/day).
+* **Pro Student Plan ($9.99/month or $79/year):** Unlimited courses and uploads, full Formula Card breakdowns with worked examples, unlimited adaptive practice exams, weakness-driven scheduling, and priority processing.
+* **Exam Season Pass ($19.99 one-time for 30 days):** Full Pro access for a single month—ideal for students who only want intensive support during midterms or finals without a recurring subscription.
+* **Institutional Licensing (Phase 2):** Bulk semester licensing sold to university learning centers and engineering/STEM departments.
+
+---
+
+## 12. Success Metrics
+
+| Category | Metric | Target (6 Months Post-Launch) |
+| --- | --- | --- |
+| **Activation** | % of new signups who upload ≥1 deck and complete ≥1 practice quiz within 48 hours. | **≥ 55%** |
+| **Engagement** | Weekly Active Users (WAU) during midterms/finals using both *Slide Analysis* and *Planner*. | **≥ 40% of MAU** |
+| **Learning Efficacy** | Average improvement in topic mastery score between first and third practice attempt. | **≥ +22%** |
+| **AI Trust & Quality** | % of extracted formulas confirmed accurate without manual edit. | **≥ 92%** |
+| **Retention** | Month-over-month retention within an active academic semester. | **≥ 65%** |
+| **Conversion** | Free-to-paid conversion rate (Pro or Exam Pass) within 90 days. | **6% – 9%** |

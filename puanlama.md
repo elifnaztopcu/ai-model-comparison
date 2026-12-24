@@ -40,7 +40,7 @@ Add the five scores for a total out of 5. Calculate the model's task average onl
 
 | Platform / model | P0 | P1 | P2 | P3 | Average / 5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| ChatGPT | — | — | — | — | — |
+| ChatGPT | [2.5](outputs/personal-finance-tracker/chatgpt/P0.txt) | — | — | — | — |
 | Gemini | — | — | — | — | — |
 | Claude | — | — | — | — | — |
 | Mistral | [3](outputs/personal-finance-tracker/mistral/P0.md) | — | — | — | — |
@@ -76,10 +76,10 @@ Add the five scores for a total out of 5. Calculate the model's task average onl
 
 | Platform / model | P0 | P1 | P2 | P3 | Average / 5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| ChatGPT | — | — | — | — | — |
-| Gemini | — | — | — | — | — |
+| ChatGPT | [4.5](outputs/ai-powered-study-assistant/chatgpt/P0.txt) | — | — | — | — |
+| Gemini | [3](outputs/ai-powered-study-assistant/gemini/P0.txt) | [4.5](outputs/ai-powered-study-assistant/gemini/P1.txt) | [5](outputs/ai-powered-study-assistant/gemini/P2.txt) | [4.5](outputs/ai-powered-study-assistant/gemini/P3.txt) | 4.25 |
 | Claude | — | — | — | — | — |
-| Mistral | — | — | — | — | — |
+| Mistral | [4](outputs/ai-powered-study-assistant/mistral/P0.txt) | [5](outputs/ai-powered-study-assistant/mistral/P1.txt) | [5](outputs/ai-powered-study-assistant/mistral/P2.txt) | [5](outputs/ai-powered-study-assistant/mistral/P3.txt) | 4.75 |
 | Grok | — | — | — | — | — |
 
 ## Customer Churn Prediction
@@ -95,7 +95,32 @@ Add the five scores for a total out of 5. Calculate the model's task average onl
 | Platform / model | P0 | P1 | P2 | P3 | Average / 5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | ChatGPT | — | — | — | — | — |
-| Gemini | — | — | — | — | — |
+| Gemini | [4.5](outputs/customer-churn-prediction/gemini/P0.txt) | [5](outputs/customer-churn-prediction/gemini/P1.txt) | [5](outputs/customer-churn-prediction/gemini/P2.txt) | [5](outputs/customer-churn-prediction/gemini/P3.txt) | 4.88 |
 | Claude | — | — | — | — | — |
-| Mistral | — | — | — | — | — |
+| Mistral | [4.5](outputs/customer-churn-prediction/mistral/P0.txt) | [4.5](outputs/customer-churn-prediction/mistral/P1.txt) | [5](outputs/customer-churn-prediction/mistral/P2.txt) | — | — |
 | Grok | — | — | — | — | — |
+
+## Evidence and component scores
+
+AI-assisted provisional review. The five values are adherence, accuracy, completeness, quality and usability, in that order. Product and planning scores assess design documents, not deployed systems. Scores are editorial judgments, not independent measurements.
+
+| Run | Components | Evidence |
+| --- | --- | --- |
+| [personal-finance-tracker · ChatGPT P0](outputs/personal-finance-tracker/chatgpt/P0.txt) | 0.5, 0.5, 1, 0.5, 0 | Describes five functions and asks about bank integration. No runnable app or verifiable calculations. The requested features are outlined only. |
+| [personal-finance-tracker · Mistral P0](outputs/personal-finance-tracker/mistral/P0.md) | 1, 0, 1, 0.5, 0.5 | The example treats purchases as income. See the linked reproduction and original code. |
+| [ai-powered-study-assistant · ChatGPT P0](outputs/ai-powered-study-assistant/chatgpt/P0.txt) | 1, 1, 1, 1, 0.5 | Illustrative dashboard and exam workflow cover the requested tasks. The response defers the choice of integrated product versus chat tutoring. |
+| [ai-powered-study-assistant · Gemini P0](outputs/ai-powered-study-assistant/gemini/P0.txt) | 0.5, 0.5, 0.5, 1, 0.5 | Recommends a stack of existing tools and a worked-example prompt. The student must combine the tools and verify feature claims. |
+| [ai-powered-study-assistant · Gemini P1](outputs/ai-powered-study-assistant/gemini/P1.txt) | 1, 1, 1, 1, 0.5 | Cadence links confidence ratings to practice and includes a pricing strategy. The broad integration scope needs a smaller first release. |
+| [ai-powered-study-assistant · Gemini P2](outputs/ai-powered-study-assistant/gemini/P2.txt) | 1, 1, 1, 1, 1 | Axiom maps weak-topic diagnostics to reminders and a dark workspace. The student journey explains how the features fit together. |
+| [ai-powered-study-assistant · Gemini P3](outputs/ai-powered-study-assistant/gemini/P3.txt) | 1, 1, 1, 1, 0.5 | SyllabiQ covers the twelve sections and calendar workflow. Numerical launch targets require a baseline before adoption. |
+| [ai-powered-study-assistant · Mistral P0](outputs/ai-powered-study-assistant/mistral/P0.txt) | 1, 0.5, 1, 1, 0.5 | The interactive prototype shows grades, reminders and practice questions. Slide analysis uses simulated course data and the reminder switch is disabled. |
+| [ai-powered-study-assistant · Mistral P1](outputs/ai-powered-study-assistant/mistral/P1.txt) | 1, 1, 1, 1, 1 | StudyMate connects a slide upload to revision, describes the interface and risks, and phases delivery. This score evaluates the proposal only. |
+| [ai-powered-study-assistant · Mistral P2](outputs/ai-powered-study-assistant/mistral/P2.txt) | 1, 1, 1, 1, 1 | StudyCompanion ties practice to exam dates and specifies how to verify answers against course materials. Includes an actionable feature table. |
+| [ai-powered-study-assistant · Mistral P3](outputs/ai-powered-study-assistant/mistral/P3.txt) | 1, 1, 1, 1, 1 | StudyFlow includes adjustable reminder frequency, a draggable calendar, a scoped MVP and success measures. |
+| [customer-churn-prediction · Gemini P0](outputs/customer-churn-prediction/gemini/P0.txt) | 1, 1, 1, 1, 0.5 | Defines a 30-day target and SHAP explanations. Adjacent training and validation months need a label-maturity check before implementation. |
+| [customer-churn-prediction · Gemini P1](outputs/customer-churn-prediction/gemini/P1.txt) | 1, 1, 1, 1, 1 | Specifies a purge gap, separates SHAP from causal inference and includes a pilot timeline. |
+| [customer-churn-prediction · Gemini P2](outputs/customer-churn-prediction/gemini/P2.txt) | 1, 1, 1, 1, 1 | Covers bank data at scoring time, rolling validation, explanations and a staged fairness audit tied to retention. |
+| [customer-churn-prediction · Gemini P3](outputs/customer-churn-prediction/gemini/P3.txt) | 1, 1, 1, 1, 1 | Defines the label over (T, T + 60], checks calibration and limits contact frequency to avoid excessive intervention. |
+| [customer-churn-prediction · Mistral P0](outputs/customer-churn-prediction/mistral/P0.txt) | 1, 1, 1, 1, 0.5 | Provides complaint windows, attribution and temporal validation. The implementer still has to choose between the suggested prediction horizons. |
+| [customer-churn-prediction · Mistral P1](outputs/customer-churn-prediction/mistral/P1.txt) | 1, 1, 1, 1, 0.5 | Snapshot rules and randomized intervention tests are useful. The proposed recall target needs justification against retention capacity. |
+| [customer-churn-prediction · Mistral P2](outputs/customer-churn-prediction/mistral/P2.txt) | 1, 1, 1, 1, 1 | Monthly scoring, local explanations and controlled strategy evaluation connect risk to action without causal overclaiming. |
