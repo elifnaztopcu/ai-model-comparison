@@ -41,7 +41,7 @@ Add the five scores for a total out of 5. Calculate the model's task average onl
 | Platform / model | P0 | P1 | P2 | P3 | Average / 5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | ChatGPT | [2.5](outputs/personal-finance-tracker/chatgpt/P0.txt) | — | — | — | — |
-| Gemini | — | — | — | — | — |
+| Gemini | [4](outputs/personal-finance-tracker/gemini/P0.html) | [4](outputs/personal-finance-tracker/gemini/P1.html) | [4](outputs/personal-finance-tracker/gemini/P2.html) | [2](outputs/personal-finance-tracker/gemini/P3.txt) | 3.50 |
 | Claude | — | — | — | — | — |
 | Mistral | [3](outputs/personal-finance-tracker/mistral/P0.md) | — | — | — | — |
 | Grok | — | — | — | — | — |
@@ -58,7 +58,7 @@ Add the five scores for a total out of 5. Calculate the model's task average onl
 
 | Image model slot | P0 | P1 | P2 | P3 | Average / 5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | — | — | — | — | — |
+| Nano Banana 3 | [4.5](outputs/futuristic-istanbul/gemini/P0.jpg) | [4](outputs/futuristic-istanbul/gemini/P1.jpg) | [4.5](outputs/futuristic-istanbul/gemini/P2.jpg) | [4](outputs/futuristic-istanbul/gemini/P3.jpg) | 4.25 |
 | 2 | — | — | — | — | — |
 | 3 | — | — | — | — | — |
 | 4 | — | — | — | — | — |
@@ -102,12 +102,20 @@ Add the five scores for a total out of 5. Calculate the model's task average onl
 
 ## Evidence and component scores
 
-AI-assisted provisional review. The five values are adherence, accuracy, completeness, quality and usability, in that order. Product and planning scores assess design documents, not deployed systems. Scores are editorial judgments, not independent measurements.
+AI-generated provisional review. For untested HTML, half credit for accuracy and usability reflects partial evidence from source inspection only. These scores require runtime verification. Image evidence consists of screenshots, so original resolution is not assessed. The five values are adherence, accuracy, completeness, quality and usability, in that order. Product and planning scores assess design documents, not deployed systems. Scores are editorial judgments, not independent measurements.
 
 | Run | Components | Evidence |
 | --- | --- | --- |
 | [personal-finance-tracker · ChatGPT P0](outputs/personal-finance-tracker/chatgpt/P0.txt) | 0.5, 0.5, 1, 0.5, 0 | Describes five functions and asks about bank integration. No runnable app or verifiable calculations. The requested features are outlined only. |
+| [personal-finance-tracker · Gemini P0](outputs/personal-finance-tracker/gemini/P0.html) | 1, 0.5, 1, 1, 0.5 | HTML includes category mapping, typed sample transactions and limits. Source review only. Browser totals and CSV execution still need verification. |
+| [personal-finance-tracker · Gemini P1](outputs/personal-finance-tracker/gemini/P1.html) | 1, 0.5, 1, 1, 0.5 | Includes separate income and expense reductions, category warnings and four sample months. External chart dependencies and browser behavior remain untested. |
+| [personal-finance-tracker · Gemini P2](outputs/personal-finance-tracker/gemini/P2.html) | 1, 0.5, 1, 1, 0.5 | TRY, USD and EUR controls, exchange settings and an 80 percent warning are present. Conversion accuracy needs runtime checks. |
+| [personal-finance-tracker · Gemini P3](outputs/personal-finance-tracker/gemini/P3.txt) | 0.5, 0, 0.5, 1, 0 | Provides the sample CSV and instructions but claims an executable canvas without an accessible HTML file. The only code block contains CSV. |
 | [personal-finance-tracker · Mistral P0](outputs/personal-finance-tracker/mistral/P0.md) | 1, 0, 1, 0.5, 0.5 | The example treats purchases as income. See the linked reproduction and original code. |
+| [futuristic-istanbul · Gemini P0](outputs/futuristic-istanbul/gemini/P0.jpg) | 1, 0.5, 1, 1, 1 | Mosques, waterfront and sky vehicles contrast clearly. The tower cluster behind the historic peninsula makes the geography doubtful. |
+| [futuristic-istanbul · Gemini P1](outputs/futuristic-istanbul/gemini/P1.jpg) | 1, 0.5, 0.5, 1, 1 | Warm light and recognizable monuments, but the island tower appears in the wrong waterway and autonomous transport is hard to identify. |
+| [futuristic-istanbul · Gemini P2](outputs/futuristic-istanbul/gemini/P2.jpg) | 1, 0.5, 1, 1, 1 | A sloping street frames wooden houses, a rail vehicle, aircraft and the bridge. The skyline compresses landmark distances. |
+| [futuristic-istanbul · Gemini P3](outputs/futuristic-istanbul/gemini/P3.jpg) | 0.5, 0.5, 1, 1, 1 | Strong waterfront composition, heritage facades and future transit. Elevated viewpoint and compressed geography weaken the requested street-level realism. |
 | [ai-powered-study-assistant · ChatGPT P0](outputs/ai-powered-study-assistant/chatgpt/P0.txt) | 1, 1, 1, 1, 0.5 | Illustrative dashboard and exam workflow cover the requested tasks. The response defers the choice of integrated product versus chat tutoring. |
 | [ai-powered-study-assistant · Gemini P0](outputs/ai-powered-study-assistant/gemini/P0.txt) | 0.5, 0.5, 0.5, 1, 0.5 | Recommends a stack of existing tools and a worked-example prompt. The student must combine the tools and verify feature claims. |
 | [ai-powered-study-assistant · Gemini P1](outputs/ai-powered-study-assistant/gemini/P1.txt) | 1, 1, 1, 1, 0.5 | Cadence links confidence ratings to practice and includes a pricing strategy. The broad integration scope needs a smaller first release. |

@@ -23,5 +23,6 @@ GenEval is the additional reference selected beyond the assignment list. The Ist
 - For product design, the P0 wording allowed different interpretations. Gemini recommended existing tools, while Mistral simulated slide analysis. P1 explicitly asked for a proposal and both responses delivered one. Changes in the deliverable and prompt length are confounded.
 - Churn P0 and P1 concern general subscriptions. P2 and P3 narrow the task to banking and 60 days. The scores cannot isolate prompt structure from the extra context.
 
-See the [component scores and outputs](puanlama.md#evidence-and-component-scores). Image comparisons remain pending until the relevant model outputs are reviewed.
+See the [component scores and outputs](puanlama.md#evidence-and-component-scores). Nano Banana 3 produced four screenshots. P2 shows the requested street, aircraft and bridge, while P3 shifts to an elevated viewpoint. GenEval-style object checks help identify omissions but cannot verify local geography. A single image model cannot support an Arena ranking comparison.
+
 

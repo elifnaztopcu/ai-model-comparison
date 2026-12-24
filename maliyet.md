@@ -30,6 +30,13 @@ An upper bound measures submission to a later observation of completion, includi
 | customer-churn-prediction | mistral | [P0](outputs/customer-churn-prediction/mistral/P0.txt) | ≤18 (first observed complete) |
 | customer-churn-prediction | mistral | [P1](outputs/customer-churn-prediction/mistral/P1.txt) | ≤39 (first observed complete) |
 | customer-churn-prediction | mistral | [P2](outputs/customer-churn-prediction/mistral/P2.txt) | ≤39 (first observed complete) |
+| futuristic-istanbul | gemini | [P0](outputs/futuristic-istanbul/gemini/P0.jpg) | Not measured |
+| futuristic-istanbul | gemini | [P1](outputs/futuristic-istanbul/gemini/P1.jpg) | Not measured |
+| futuristic-istanbul | gemini | [P2](outputs/futuristic-istanbul/gemini/P2.jpg) | Not measured |
+| futuristic-istanbul | gemini | [P3](outputs/futuristic-istanbul/gemini/P3.jpg) | Not measured |
 | personal-finance-tracker | chatgpt | [P0](outputs/personal-finance-tracker/chatgpt/P0.txt) | Not measured |
 | personal-finance-tracker | gemini | [P0](outputs/personal-finance-tracker/gemini/P0.html) | Not measured |
+| personal-finance-tracker | gemini | [P1](outputs/personal-finance-tracker/gemini/P1.html) | ≤187 (export check) |
+| personal-finance-tracker | gemini | [P2](outputs/personal-finance-tracker/gemini/P2.html) | ≤108 (export check) |
+| personal-finance-tracker | gemini | [P3](outputs/personal-finance-tracker/gemini/P3.txt) | ≤239 (first observed complete) |
 | personal-finance-tracker | mistral | [P0](outputs/personal-finance-tracker/mistral/P0.tsx) | Not measured |
