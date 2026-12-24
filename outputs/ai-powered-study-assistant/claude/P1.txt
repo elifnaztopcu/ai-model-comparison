@@ -1,0 +1,691 @@
+Platform: claude | Sonnet 5.6 Medium
+Elapsed seconds: < 86
+
+Margin: an AI study assistant that shows its sources
+
+Product proposal · December 2026 · “Margin” is a working name and has not been trademark-checked
+
+Summary
+
+Margin turns a student’s lecture slides into summaries, formula guides and practice exams, then uses the results and the student’s deadlines to decide what to study next. Its promise is simple: open the app and know what to do today, with every answer traceable to a slide.
+
+Summaries and quizzes are already common in study tools. Margin’s bet is on connecting them to a plan, checking accuracy visibly and keeping student data private.
+
+Target audience
+
+The first users are undergraduates in formula-heavy and lecture-heavy courses: engineering, economics, statistics, the natural sciences and health sciences. They take four to six courses, receive slides as PDF or PowerPoint, and face clustered exams.
+
+Persona
+
+	
+
+Situation
+
+	
+
+What they need
+
+
+
+
+Elif, 2nd-year engineering
+
+	
+
+Three midterms in one week
+
+	
+
+A realistic plan and worked calculation practice
+
+
+
+
+Daniel, 1st-year economics
+
+	
+
+Studies by rereading slides
+
+	
+
+Active practice and honest feedback
+
+
+
+
+Amara, final-year nursing, works part time
+
+	
+
+Has short, irregular study windows
+
+	
+
+15-minute sessions that fit around shifts
+
+
+
+
+Jonas, has ADHD
+
+	
+
+Finds large tasks hard to start
+
+	
+
+One clear next step and gentle reminders
+
+
+
+
+Students studying in a second language are an important secondary group. Essay-based disciplines can follow once open-answer feedback has proven reliable.
+
+User problems
+
+Problem
+
+	
+
+Product response
+
+
+
+
+Hundreds of slides, unclear priorities
+
+	
+
+Topic map ranked by evidence from the course
+
+
+
+
+Formulas memorised without understanding
+
+	
+
+Variable explanations and worked examples
+
+
+
+
+Rereading feels like learning
+
+	
+
+Practice questions from the first session
+
+
+
+
+Deadlines spread across portals and notes
+
+	
+
+One academic calendar
+
+
+
+
+Plans collapse after a missed day
+
+	
+
+Automatic, guilt-free rescheduling
+
+
+
+
+AI answers that sound right but are wrong
+
+	
+
+Slide citations, calculation checks and error reporting
+
+
+
+
+Worry about where uploads go
+
+	
+
+Private by default, with one-tap deletion
+
+
+
+
+These are working hypotheses. They should be tested in 20 to 30 student interviews before the build begins.
+
+Core features
+1. Lecture slide analysis
+
+Students upload PDF or PPTX files. Margin reads text, speaker notes, tables, equations and diagrams, using optical character recognition for scanned pages. It produces three levels of summary: a one-minute overview, a structured outline and a detailed explanation. Each statement links to its source slide. Anything added from general knowledge is labelled “Not from your slides”.
+
+2. Formula extraction
+
+Each formula becomes a card with its meaning, variables, units, conditions for use, common mistakes and a worked example. Unreadable or ambiguous symbols are flagged for the student to confirm.
+
+Standard error of the mean: SE = s / √n
+
+s is the sample standard deviation and n is the sample size. It estimates how much the sample mean would vary between samples, assuming independent observations.
+
+Example: with s = 12 and n = 36, √36 = 6, so SE = 12 / 6 = 2.
+
+3. Practice exam generation
+
+Students choose topics, length, difficulty and question types.
+
+Multiple choice: wrong options reflect real misconceptions, and each is explained.
+
+Open-ended: feedback follows a visible rubric. The score is an estimate the student can dispute.
+
+Calculation: numeric answers and units are checked by running code, not by the language model alone. Numbers can be varied for repeat practice.
+
+Every question has an answer key, an explanation and a slide reference.
+
+4. Key topic identification
+
+Topics are ranked using signals the student can inspect: how often they recur, appearance in learning objectives or summary slides, instructor cues, the syllabus and past papers the student is allowed to share. Difficulty is estimated from prerequisite chains and the student’s own results. Margin says “emphasised in your materials”, never “will be on the exam”.
+
+5. Academic tracking
+
+One place for exams, assignments, grades and deadlines. Dates found in a syllabus are suggested for confirmation, and calendar import and export are supported. A grade calculator answers questions such as “What do I need on the final to reach 75?”
+
+6. Personalised reminders
+
+Reminders are based on exam dates, unfinished sessions and topics due for review. A typical one reads: “Your statistics exam is in 5 days. A 12-minute review of confidence intervals is ready.” By default there is at most one study nudge a day, with quiet hours and per-course controls. Deadline alerts are set separately, and lock-screen messages never show grades.
+
+7. Performance analysis
+
+Results are tracked by topic and by error type: concept, method, arithmetic or misreading. Each topic shows Not yet tested, Needs work, Developing or Secure. Margin waits for enough answers before judging a topic and gives the next action alongside every weak area.
+
+8. Adaptive study planning
+
+The student sets available hours, exam dates and days off. The planner ranks topics by exam proximity, course weight, mastery gap and time needed, then schedules short sessions with spaced review and mixed practice. Missed work is redistributed. If everything cannot fit, Margin says so and offers a prioritised plan instead of an impossible one. Students can move or lock any session.
+
+User journey
+
+Set up (about 3 minutes). Add courses, exam dates and weekly availability. No university login is required.
+
+Upload. Add a lecture deck and see processing progress. Low-confidence pages are flagged.
+
+First value. Read the overview, then take a five-question diagnostic.
+
+Plan. Review the proposed week and adjust it.
+
+Study. Open Today, start a session, learn a concept, practise and check the source.
+
+Adapt. Results update the topic map and future sessions.
+
+Exam week. Take a timed mock, then review weak topics and a formula sheet.
+
+After the exam. Record the grade, note what helped, and archive or delete the course.
+
+Interface design
+
+Four destinations keep navigation small: Today, Courses, Practice and Progress. Upload is always one tap away, and deadlines appear in Today and within each course.
+
+otomatik
+┌──────────────────────────────────┐
+│ Today                  + Upload  │
+│ Statistics exam in 5 days        │
+├──────────────────────────────────┤
+│ NEXT · 12 min                    │
+│ Confidence intervals             │
+│ Why: missed 3 of 5 last time     │
+│ [ Start session ]   [ Not now ]  │
+├──────────────────────────────────┤
+│ Later today                      │
+│ ○ Circuits: 5 questions          │
+│ ○ Lab report due 23:59           │
+├──────────────────────────────────┤
+│ Today  Courses  Practice Progress│
+└──────────────────────────────────┘
+
+Screen
+
+	
+
+Design
+
+
+
+
+Course
+
+	
+
+Lectures, topic map, formula library and deadlines
+
+
+
+
+Study view
+
+	
+
+Slide beside explanation on desktop, tabs on mobile
+
+
+
+
+Practice
+
+	
+
+One question at a time, hints on request, optional timer
+
+
+
+
+Progress
+
+	
+
+Plain labels and next steps, with no peer rankings
+
+
+
+
+The visual style is calm: generous spacing, one accent colour, light and dark modes, and no streak penalties or countdown animations.
+
+Accessibility targets WCAG 2.2 AA: keyboard and screen-reader support, scalable text, sufficient contrast, status shown in words as well as colour, reduced motion, readable equations, a dyslexia-friendly reading option and extra-time settings for mocks. Downloadable summaries and formula sheets support offline study.
+
+Accuracy and academic integrity
+
+Generation is limited to retrieved course material wherever possible. A second pass checks that each cited slide supports the claim, and unsupported content is removed or labelled. If the slides do not answer a question, Margin says so. A “Report a problem” button sits on every output.
+
+Slides can contain errors too, so apparent contradictions are flagged rather than silently repeated or corrected. Before launch, subject tutors should score a test set of summaries, formulas and answer keys in each supported discipline.
+
+Margin is for learning and practice. It will not offer live exam help or write assessed work for submission.
+
+Student privacy
+
+Uploads, grades and results are private by default and encrypted in transit and at rest.
+
+Student content is not used to train models, sold or used for advertising. AI providers must be contractually bound to the same limits.
+
+Students can export or delete everything, including derived data, with a stated deadline for removal from backups.
+
+Only necessary data is collected. Calendar and notification permissions are optional.
+
+Universities see no individual data. Any aggregate reporting uses a minimum group size.
+
+Uploads stay in the owner’s account, with no public sharing of course files in the first release.
+
+Legal review should cover the GDPR, Türkiye’s KVKK, FERPA for relevant US institutional contracts, age rules and lecturers’ rights in their slides.
+
+Competitive landscape and advantages
+
+The basics are crowded. Gemini Notebook, formerly NotebookLM, answers from uploaded sources and builds study guides and quizzes. StudyFetch turns slides into study sets and has a study calendar. Quizlet offers adaptive practice and practice tests. These descriptions come from third-party reviews and should be confirmed through hands-on testing.
+
+Margin therefore cannot win on “upload slides, get a quiz”. It aims to win on the combination below.
+
+Advantage
+
+	
+
+Why it matters
+
+
+
+
+One daily plan across all courses
+
+	
+
+Reduces the effort of deciding what to do
+
+
+
+
+Code-checked calculations
+
+	
+
+Builds trust in quantitative subjects
+
+
+
+
+Visible evidence for topic priority
+
+	
+
+Students can judge the recommendation
+
+
+
+
+Error-type analysis
+
+	
+
+Gives more useful advice than a score
+
+
+
+
+Recovery after missed sessions
+
+	
+
+Keeps students going when plans slip
+
+
+
+
+Privacy on every tier
+
+	
+
+Protection is not a paid upgrade
+
+
+
+
+These are intended advantages, not proven ones. Competitors could copy individual features, so durable value depends on measured quality and student trust.
+
+Monetisation
+
+A freemium subscription fits best. Proposed prices are starting points to test.
+
+Plan
+
+	
+
+Price (USD)
+
+	
+
+Includes
+
+
+
+
+Free
+
+	
+
+$0
+
+	
+
+2 courses, limited monthly uploads and practice exams, full tracking and deadline reminders
+
+
+
+
+Plus
+
+	
+
+$7.99 a month or $49 a year
+
+	
+
+All courses, higher limits, full mock exams, advanced analysis and adaptive planning
+
+
+
+
+Exam pass
+
+	
+
+$12 for 6 weeks
+
+	
+
+Plus features without renewal
+
+
+
+
+Campus licence
+
+	
+
+Quoted per student
+
+	
+
+Plus access, accessibility support and institutional agreements
+
+
+
+
+For comparison, third-party December 2026 listings put StudyFetch Premium at $96 a year, and a review lists Quizlet Plus at $35.99 a year. Regional pricing should reflect local student budgets.
+
+As an illustration only, 10,000 monthly active users with 5% on the annual plan would give 500 subscribers and $24,500 in yearly bookings before store fees, taxes and refunds. AI processing cost per active student must be measured in the pilot before limits and prices are fixed. Margin will carry no ads and sell no data.
+
+Delivery plan
+
+Phase
+
+	
+
+Indicative duration
+
+	
+
+Scope
+
+
+
+
+Discovery
+
+	
+
+6 weeks
+
+	
+
+Interviews, clickable prototype, accuracy test set
+
+
+
+
+First release
+
+	
+
+4 months
+
+	
+
+Web app, PDF and PPTX upload, cited summaries, formulas, quizzes, deadlines, simple plan and reminders
+
+
+
+
+Pilot
+
+	
+
+1 semester
+
+	
+
+100 to 300 students in three or four quantitative courses
+
+
+
+
+Expansion
+
+	
+
+After the pilot
+
+	
+
+Adaptive planning, full mocks, open-answer feedback, mobile apps and campus licences
+
+
+
+
+The durations assume a small team of about five: product and design, two or three engineers and part-time subject reviewers.
+
+Success measures
+
+Goal
+
+	
+
+Measure
+
+	
+
+Pilot target
+
+
+
+
+Accuracy
+
+	
+
+Sampled claims supported by the cited slide
+
+	
+
+At least 97%
+
+
+
+
+Accuracy
+
+	
+
+Calculation answer keys judged correct by tutors
+
+	
+
+At least 99%
+
+
+
+
+Activation
+
+	
+
+New users completing a diagnostic on day one
+
+	
+
+50%
+
+
+
+
+Retention
+
+	
+
+Activated users still studying in week 4
+
+	
+
+35%
+
+
+
+
+Learning
+
+	
+
+Gain on unseen questions after one week
+
+	
+
+Better than a rereading comparison group
+
+
+
+
+Wellbeing
+
+	
+
+Students reporting they feel more in control
+
+	
+
+60%
+
+
+
+Main risks
+
+Risk
+
+	
+
+Mitigation
+
+
+
+
+Wrong explanations or answers
+
+	
+
+Citations, code checks, tutor review and fast correction
+
+
+
+
+Over-reliance on summaries
+
+	
+
+Lead sessions with recall and practice
+
+
+
+
+Poor slide quality or image-only equations
+
+	
+
+Confidence flags and student confirmation
+
+
+
+
+Copyright complaints
+
+	
+
+Private storage, clear upload terms and takedown process
+
+
+
+
+Reminders adding stress
+
+	
+
+Daily cap, easy pause and neutral wording
+
+
+
+
+Seasonal revenue
+
+	
+
+Annual plan, exam pass and campus licences
+
+
+
+Recommended next step
+
+Run the six-week discovery phase. Proceed to the build if students repeatedly describe planning and trust as serious problems, and if the prototype meets the accuracy targets on real course slides.

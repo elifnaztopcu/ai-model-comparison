@@ -1,0 +1,1263 @@
+Platform: claude | Sonnet 5.6 Medium
+Elapsed seconds: < 108
+
+Customer Churn Prediction and Retention: Project Plan
+
+Draft for review · 24 December 2026
+
+1. Summary and problem statement
+
+The company loses subscribers and has no reliable way to see which ones are at risk early enough to act. This project will build a monthly model that estimates each active customer’s probability of requesting cancellation in the next 60 days, explains what drives each score, and feeds a tested retention program.
+
+The model answers who is at risk and what the model is relying on. It does not show why a customer will leave or what would keep them. Controlled experiments answer that second question.
+
+Assumptions to confirm in week 1
+
+The business is a monthly or annual subscription service with identifiable accounts.
+
+At least 36 months of history exist (January 2024 to December 2026), including dated cancellation requests.
+
+A retention team can act on a ranked list each month.
+
+Proposed success criteria (agree these before modeling)
+
+Area
+
+	
+
+Target
+
+
+
+
+Ranking
+
+	
+
+The top 10% of scores contains at least 3 times the average churn rate
+
+
+
+
+Baseline
+
+	
+
+Clearly beats the current business rules on the untouched test period
+
+
+
+
+Probabilities
+
+	
+
+Predicted and observed churn differ by no more than 2 percentage points on average across score bands
+
+
+
+
+Business
+
+	
+
+A randomized pilot shows positive net value after offer and contact costs
+
+
+
+2. Prediction design
+
+Element
+
+	
+
+Definition
+
+
+
+
+Prediction date (T)
+
+	
+
+The 1st of each month
+
+
+
+
+Who is scored
+
+	
+
+Customers active at T with no cancellation already pending
+
+
+
+
+Features
+
+	
+
+Only information recorded and available before T
+
+
+
+
+Positive label
+
+	
+
+A voluntary cancellation request or non-renewal notice from T up to T + 60 days
+
+
+
+
+Output
+
+	
+
+Calibrated probability, risk tier and top reasons
+
+
+
+
+Involuntary churn (failed payments) is tracked separately, because it needs a billing fix more than a retention offer.
+
+Annual contracts are reported as their own segment. Most can only leave at renewal, so days to renewal is a key feature. If non-renewal is only known at expiry, date the label at expiry.
+
+Lead time matters. Report how many churners were flagged at least 7 days before they cancelled.
+
+Later extension: survival analysis can estimate when customers are likely to leave.
+
+3. Data requirements
+
+Source
+
+	
+
+Example fields
+
+	
+
+Checks
+
+
+
+
+Accounts and CRM
+
+	
+
+Pseudonymous ID, signup date, acquisition channel, region
+
+	
+
+One record per customer
+
+
+
+
+Subscription history
+
+	
+
+Plan, contract type, start, renewal, pauses, upgrades, downgrades
+
+	
+
+Dated history, not just current status
+
+
+
+
+Billing
+
+	
+
+Monthly charge, discounts and expiry dates, payment method, failures, refunds
+
+	
+
+Currency and tax treatment consistent
+
+
+
+
+Product usage
+
+	
+
+Logins, active days, session length, key feature use, limits reached
+
+	
+
+Tracking changes and outages logged
+
+
+
+
+Support and complaints
+
+	
+
+Ticket date, category, severity, channel, resolution time, reopen flag
+
+	
+
+Creation and resolution times kept separately
+
+
+
+
+Marketing and retention
+
+	
+
+Offers, campaigns, contact dates, responses, consent
+
+	
+
+Needed to separate model effects from past interventions
+
+
+
+
+Outcomes
+
+	
+
+Cancellation request date, effective date, type, reason
+
+	
+
+Reason is used for analysis only, never as a feature
+
+
+
+
+External (optional)
+
+	
+
+Price changes, service incidents
+
+	
+
+Dated as they were known at the time
+
+
+
+
+The modeling table has one row per customer per prediction date. Every source needs an event time and, where possible, the time the record became available. A data dictionary records owner, meaning, refresh frequency and permitted use for each field.
+
+4. Data preprocessing
+
+Missing values. First find out why a value is missing. No usage events can mean zero use or broken tracking, and these must be treated differently. Use zero only where absence truly means none. Otherwise use median or “Unknown” imputation with a missing-value indicator, fitted on training data only. Gradient boosting libraries can also handle missing values directly.
+
+Duplicate records. Remove exact duplicates from repeated loads. Resolve multiple customer IDs using documented matching rules, with manual review of uncertain matches. Keep legitimate repeats such as two complaints on one day. Confirm the modeling table is unique on customer ID and T.
+
+Outliers. Separate errors (negative tenure, impossible dates) from genuine extremes (heavy users). Correct or null the errors. Keep real extremes, using log transforms or percentile caps learned from training data where a model is sensitive to them.
+
+Data types and consistency. Enforce a schema for dates, numbers and categories. Standardize time zones, currencies, units and category labels. Group rare categories and allow for unseen ones at scoring time.
+
+Automation. Run all steps in one versioned pipeline, used for both training and scoring. Validation checks stop the run when row counts, null rates or value ranges break agreed limits.
+
+5. Exploratory data analysis
+
+Explore the development period only (prediction dates July 2024 to December 2025), so that test data does not shape decisions. Because customers appear in many months, run statistical tests on one randomly chosen row per customer.
+
+Question
+
+	
+
+Method
+
+	
+
+Visualization
+
+
+
+
+How does churn change with tenure?
+
+	
+
+Kaplan–Meier curves, log-rank test
+
+	
+
+Survival curves by plan and signup cohort
+
+
+
+
+Do categories differ in churn rate?
+
+	
+
+Chi-square or Fisher’s exact test, Cramér’s V
+
+	
+
+Churn rate bars with confidence intervals
+
+
+
+
+Do numeric behaviors differ?
+
+	
+
+Mann–Whitney U, Cliff’s delta
+
+	
+
+Box or density plots
+
+
+
+
+Are relationships nonlinear?
+
+	
+
+Binned churn rates, splines
+
+	
+
+Risk curves for charges, usage, complaints
+
+
+
+
+Are features redundant?
+
+	
+
+Spearman correlation, variance inflation factor
+
+	
+
+Correlation heatmap
+
+
+
+
+Are there interactions?
+
+	
+
+Stratified analysis
+
+	
+
+Two-way heatmap, such as tenure by complaints
+
+
+
+
+Is behavior stable over time?
+
+	
+
+Monthly rates and distribution comparison
+
+	
+
+Trend lines annotated with price changes and incidents
+
+
+
+
+Report effect sizes alongside p-values, since large samples make trivial differences significant. Correct for multiple comparisons. Treat every finding as an association.
+
+6. Feature engineering
+
+All windows end before T.
+
+Group
+
+	
+
+Example features
+
+
+
+
+Complaints
+
+	
+
+Count in last 30, 90 and 180 days; complaints per 100 active days; unresolved count; days since last complaint; repeat issues
+
+
+
+
+Payments and price
+
+	
+
+Change in charge over 3 and 6 months; price increase flag; days until discount expires; failed payments in 90 days
+
+
+
+
+Usage
+
+	
+
+Active days; days since last use; last 30 days divided by the previous 90-day monthly average; number of key features used
+
+
+
+
+Loyalty
+
+	
+
+Tenure; completed renewals; upgrade and downgrade history; autopay; add-on count
+
+
+
+
+Contract
+
+	
+
+Contract type; days to renewal; pauses
+
+
+
+
+Value for money
+
+	
+
+Charge per active day; share of plan allowance used
+
+
+
+
+Avoid a single hand-weighted “loyalty score”, which hides what is going on. Keep its components as separate features. Guard ratios against zero denominators, and drop features that cannot be reproduced reliably at scoring time.
+
+7. Model development
+
+Model
+
+	
+
+Role
+
+	
+
+Strengths
+
+	
+
+Limitations
+
+
+
+
+Current business rules
+
+	
+
+Benchmark
+
+	
+
+Familiar
+
+	
+
+Usually coarse
+
+
+
+
+Logistic Regression
+
+	
+
+Interpretable baseline
+
+	
+
+Transparent, stable, often well calibrated
+
+	
+
+Needs engineered nonlinearities and interactions
+
+
+
+
+Decision Tree
+
+	
+
+Readable segments
+
+	
+
+Easy to explain
+
+	
+
+Unstable, weaker accuracy
+
+
+
+
+Random Forest
+
+	
+
+Nonlinear benchmark
+
+	
+
+Robust with little tuning
+
+	
+
+Larger, probabilities may need calibration
+
+
+
+
+Gradient Boosting (LightGBM or XGBoost)
+
+	
+
+Main candidate
+
+	
+
+Often strong on tabular data
+
+	
+
+Needs careful tuning and monitoring
+
+
+
+
+Selection rule: choose the simplest model whose performance is close to the best. For example, keep Logistic Regression if gradient boosting improves average precision by less than 0.02 across validation folds. Tune with a limited, logged search (Optuna), using the same folds and features for every candidate.
+
+Class imbalance. Keep validation and test data at their natural churn rate. Start with no rebalancing or with class weights, and compare undersampling or SMOTE inside training folds only. Any rebalancing distorts probabilities, so recalibrate afterwards. Choose the contact threshold from capacity and value, not the default of 0.5.
+
+8. Validation and evaluation
+Time-based split
+
+Stage
+
+	
+
+Train on
+
+	
+
+Evaluate on
+
+
+
+
+Tuning fold 1
+
+	
+
+Jul–Dec 2024
+
+	
+
+Feb–Apr 2025
+
+
+
+
+Tuning fold 2
+
+	
+
+Jul 2024–Apr 2025
+
+	
+
+Jun–Aug 2025
+
+
+
+
+Tuning fold 3
+
+	
+
+Jul 2024–Aug 2025
+
+	
+
+Oct–Dec 2025
+
+
+
+
+Calibration and threshold
+
+	
+
+Jul 2024–Dec 2025
+
+	
+
+Feb–Apr 2026
+
+
+
+
+Final test, used once
+
+	
+
+Model and calibrator frozen
+
+	
+
+Jun–Nov 2026
+
+
+
+
+Months refer to prediction dates. The skipped month between stages lets the 60-day labels finish before the next period starts. The last test date, 1 November 2026, has a complete outcome window by 31 December 2026.
+
+Leakage prevention
+
+Rebuild features as they stood at T. Never use overwritten “current” fields.
+
+Exclude cancellation reasons, exit surveys, final invoices, closure refunds and retention-desk contacts triggered by the cancellation.
+
+Fit imputation, scaling, encoding, resampling, feature selection and calibration on past data only.
+
+Investigate any feature that is suspiciously predictive.
+
+Metrics
+
+Metric
+
+	
+
+What it tells the business
+
+
+
+
+Precision
+
+	
+
+Share of flagged customers who do cancel
+
+
+
+
+Recall
+
+	
+
+Share of cancellations that were flagged
+
+
+
+
+F1-score
+
+	
+
+Balance of precision and recall at one threshold
+
+
+
+
+ROC-AUC
+
+	
+
+Overall ranking ability
+
+
+
+
+PR-AUC (average precision)
+
+	
+
+Ranking quality for the rarer churn class
+
+
+
+
+Precision, recall and lift in the top 10%
+
+	
+
+Performance at real contact capacity
+
+
+
+
+Brier score and calibration curve
+
+	
+
+Whether probabilities can be trusted
+
+
+
+
+Confusion matrix
+
+	
+
+Counts of correct and wrong decisions
+
+
+
+
+Illustrative confusion matrix (hypothetical numbers, not results): 10,000 customers, 6% churn, top 1,000 flagged.
+
+
+
+
+	
+
+Predicted to cancel
+
+	
+
+Predicted to stay
+
+
+
+
+Cancelled
+
+	
+
+300
+
+	
+
+300
+
+
+
+
+Stayed
+
+	
+
+700
+
+	
+
+8,700
+
+
+
+
+This gives 30% precision, 50% recall, an F1-score of 0.375 and 5 times lift. Accuracy would be 90%, lower than the 94% from predicting that nobody cancels, which is why accuracy is not a target.
+
+Report results by month, tenure, plan and region, with confidence intervals resampled by customer. Past retention offers may have saved some high-risk customers, so flag them and check performance with and without them.
+
+9. Explainable AI
+
+Use SHAP (TreeSHAP for tree models, LinearSHAP for Logistic Regression).
+
+Global: importance and beeswarm plots show which features the model relies on and in which direction.
+
+Individual: each customer gets the main factors pushing the score up or down relative to a baseline.
+
+Stability: check that explanations stay consistent across months and retrained models.
+
+Example customer card (illustrative)
+
+Item
+
+	
+
+Value
+
+
+
+
+60-day risk
+
+	
+
+34%, high tier
+
+
+
+
+Raises predicted risk
+
+	
+
+Usage down 60%; two unresolved complaints; discount ends in 18 days
+
+
+
+
+Lowers predicted risk
+
+	
+
+26 months’ tenure; autopay enabled
+
+
+
+
+Suggested action
+
+	
+
+Resolve complaints first, then review plan fit
+
+
+
+
+Limits to tell users. SHAP explains the model, not the real-world cause. Correlated features can split credit between them. Values are usually on the model’s raw scale (log-odds for boosting), so they should not be read as percentage points of the calibrated probability. Turning autopay on for a customer will not necessarily lower their risk.
+
+10. Retention strategy
+
+Risk signal
+
+	
+
+Action to test
+
+	
+
+Outcome measure
+
+
+
+
+Unresolved or repeat complaints
+
+	
+
+Priority resolution with a named owner
+
+	
+
+60-day retention, resolution time
+
+
+
+
+Falling usage
+
+	
+
+Onboarding refresher, feature guidance
+
+	
+
+Reactivation, retention
+
+
+
+
+Recent price rise or ending discount
+
+	
+
+Plan right-sizing, clear advance notice, targeted offer
+
+	
+
+Retention and margin
+
+
+
+
+Failed payments
+
+	
+
+Reminders, easy payment update, retry schedule
+
+	
+
+Payment recovery
+
+
+
+
+New customer with low adoption
+
+	
+
+Guided setup in the first 90 days
+
+	
+
+Feature adoption, 90-day retention
+
+
+
+
+Renewal approaching
+
+	
+
+Early value summary and flexible options
+
+	
+
+Renewal rate
+
+
+
+
+Prioritize by value, not risk alone. Some high-risk customers will leave whatever you do, and some would stay without help. An action pays off only if the churn it prevents, multiplied by the customer’s future margin, exceeds its cost. For example, a 10-unit offer to a customer worth 200 units must cut churn probability by more than 5 percentage points.
+
+Test causally. Randomly assign eligible high-risk customers to the action or to usual service. Always keep normal complaint handling and easy cancellation for both groups. To detect a drop in churn from 30% to 25% with 80% power at the 5% significance level, plan for about 1,250 customers per group. Smaller customer bases need several monthly cohorts.
+
+Once enough experimental data exists, consider uplift modeling to target the customers most likely to respond.
+
+11. Privacy, fairness and reliability
+
+Lawful use: confirm the legal basis, notices, consent for marketing and profiling obligations under GDPR, KVKK or other applicable law. Complete a privacy impact assessment before modeling.
+
+Minimization: use pseudonymous IDs, exclude names and contact details from modeling, and do not use sensitive attributes as features. Treat free-text complaints as out of scope until reviewed.
+
+Security: role-based access, encryption, audit logs and defined retention and deletion periods.
+
+Fairness: compare error rates, calibration and offer allocation across relevant groups and proxies such as region. Do not give worse service or prices to low-scoring customers.
+
+Human oversight: staff can override recommendations and record why.
+
+Monitoring: check data quality and score drift monthly, and performance once labels mature, two months later. Retrain quarterly or when agreed limits are breached.
+
+Fallback: if a run fails its checks, hold the scores and use the business rules. Keep the previous model ready for rollback.
+
+12. Recommended tools
+
+Purpose
+
+	
+
+Tools
+
+
+
+
+Data access and storage
+
+	
+
+SQL with the existing warehouse; DuckDB for local work
+
+
+
+
+Preparation and analysis
+
+	
+
+Python, pandas, SciPy, statsmodels, lifelines
+
+
+
+
+Visualization
+
+	
+
+matplotlib, seaborn
+
+
+
+
+Modeling
+
+	
+
+scikit-learn, LightGBM or XGBoost, Optuna, imbalanced-learn
+
+
+
+
+Explainability
+
+	
+
+SHAP
+
+
+
+
+Data validation
+
+	
+
+pandera or Great Expectations
+
+
+
+
+Tracking and versioning
+
+	
+
+Git, MLflow
+
+
+
+
+Scheduling and monitoring
+
+	
+
+Airflow or Prefect, Evidently
+
+
+
+
+Business delivery
+
+	
+
+Existing CRM, Power BI or Tableau
+
+
+
+
+Batch scoring once a month is enough to start. Real-time infrastructure is not needed.
+
+13. Timeline and deliverables
+
+The plan assumes a start on 4 January 2027 with one data scientist, one data engineer, a part-time analyst, a retention lead and part-time privacy support.
+
+Weeks
+
+	
+
+Stage
+
+	
+
+Deliverables
+
+	
+
+Gate to continue
+
+
+
+
+1–2
+
+	
+
+Scoping and privacy
+
+	
+
+Churn definition, success criteria, impact assessment
+
+	
+
+Sponsor and privacy sign-off
+
+
+
+
+3–5
+
+	
+
+Data collection and audit
+
+	
+
+Data dictionary, quality report
+
+	
+
+History and labels are usable
+
+
+
+
+6–7
+
+	
+
+Pipeline and preprocessing
+
+	
+
+Point-in-time dataset, automated checks
+
+	
+
+Leakage review passed
+
+
+
+
+8–9
+
+	
+
+EDA and features
+
+	
+
+EDA report, feature catalogue
+
+	
+
+Business review of features
+
+
+
+
+10–12
+
+	
+
+Modeling and evaluation
+
+	
+
+Model comparison, calibrated model, test report
+
+	
+
+Success criteria met
+
+
+
+
+13–14
+
+	
+
+Explainability and fairness
+
+	
+
+SHAP views, model card, retention playbook
+
+	
+
+Users understand the explanations
+
+
+
+
+15–16
+
+	
+
+Deployment and shadow run
+
+	
+
+Scoring job, dashboard, monitoring, runbook
+
+	
+
+Stable run, no customer actions yet
+
+
+
+
+17–28
+
+	
+
+Randomized pilot
+
+	
+
+Experiment results, value analysis, scale or stop decision
+
+	
+
+Positive net value
+
+
+
+
+The working system is ready around late April 2027, and the pilot readout around mid-July. Allow 2 to 4 extra weeks if historical records are fragmented. A single shadow run checks operations only; live accuracy is confirmed after 60 days.
+
+14. Risks and next steps
+
+Risk
+
+	
+
+Mitigation
+
+
+
+
+History was overwritten, so past states cannot be rebuilt
+
+	
+
+Start daily snapshots immediately; shorten scope if needed
+
+
+
+
+Too few cancellations in some segments
+
+	
+
+Pool segments or lengthen the horizon, then revalidate
+
+
+
+
+Price or product changes shift behavior
+
+	
+
+Monitor drift, retrain, annotate reporting
+
+
+
+
+Team does not act on scores
+
+	
+
+Involve the retention lead from week 1; deliver lists in the CRM
+
+
+
+
+Pilot is too small to show an effect
+
+	
+
+Size it early and combine monthly cohorts
+
+
+
+
+Next steps
+
+Name the sponsor, retention lead and data owners.
+
+Agree the churn definition, horizon and contact capacity.
+
+Pull a sample of historical records to confirm that point-in-time reconstruction is possible.

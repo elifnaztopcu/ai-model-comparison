@@ -44,7 +44,7 @@ Add the five scores for a total out of 5. Calculate the model's task average onl
 | Gemini | [4](outputs/personal-finance-tracker/gemini/P0.html) | [4](outputs/personal-finance-tracker/gemini/P1.html) | [4](outputs/personal-finance-tracker/gemini/P2.html) | [2](outputs/personal-finance-tracker/gemini/P3.txt) | 3.50 |
 | Claude | — | — | — | — | — |
 | Mistral | [3](outputs/personal-finance-tracker/mistral/P0.md) | — | — | — | — |
-| Grok | — | — | — | — | — |
+| Grok | [4](outputs/personal-finance-tracker/grok/P0.txt) | — | — | — | — |
 
 ## Futuristic Istanbul
 
@@ -78,9 +78,9 @@ Add the five scores for a total out of 5. Calculate the model's task average onl
 | --- | ---: | ---: | ---: | ---: | ---: |
 | ChatGPT | [4.5](outputs/ai-powered-study-assistant/chatgpt/P0.txt) | — | — | — | — |
 | Gemini | [3](outputs/ai-powered-study-assistant/gemini/P0.txt) | [4.5](outputs/ai-powered-study-assistant/gemini/P1.txt) | [5](outputs/ai-powered-study-assistant/gemini/P2.txt) | [4.5](outputs/ai-powered-study-assistant/gemini/P3.txt) | 4.25 |
-| Claude | — | — | — | — | — |
+| Claude | [3.5](outputs/ai-powered-study-assistant/claude/P0.txt) | [5](outputs/ai-powered-study-assistant/claude/P1.txt) | [5](outputs/ai-powered-study-assistant/claude/P2.txt) | [5](outputs/ai-powered-study-assistant/claude/P3.txt) | 4.62 |
 | Mistral | [4](outputs/ai-powered-study-assistant/mistral/P0.txt) | [5](outputs/ai-powered-study-assistant/mistral/P1.txt) | [5](outputs/ai-powered-study-assistant/mistral/P2.txt) | [5](outputs/ai-powered-study-assistant/mistral/P3.txt) | 4.75 |
-| Grok | — | — | — | — | — |
+| Grok | [3](outputs/ai-powered-study-assistant/grok/P0.txt) | [5](outputs/ai-powered-study-assistant/grok/P1.txt) | [5](outputs/ai-powered-study-assistant/grok/P2.txt) | [5](outputs/ai-powered-study-assistant/grok/P3.txt) | 4.50 |
 
 ## Customer Churn Prediction
 
@@ -96,9 +96,9 @@ Add the five scores for a total out of 5. Calculate the model's task average onl
 | --- | ---: | ---: | ---: | ---: | ---: |
 | ChatGPT | — | — | — | — | — |
 | Gemini | [4.5](outputs/customer-churn-prediction/gemini/P0.txt) | [5](outputs/customer-churn-prediction/gemini/P1.txt) | [5](outputs/customer-churn-prediction/gemini/P2.txt) | [5](outputs/customer-churn-prediction/gemini/P3.txt) | 4.88 |
-| Claude | — | — | — | — | — |
+| Claude | [5](outputs/customer-churn-prediction/claude/P0.txt) | [5](outputs/customer-churn-prediction/claude/P1.txt) | [5](outputs/customer-churn-prediction/claude/P2.txt) | [5](outputs/customer-churn-prediction/claude/P3.txt) | 5.00 |
 | Mistral | [4.5](outputs/customer-churn-prediction/mistral/P0.txt) | [4.5](outputs/customer-churn-prediction/mistral/P1.txt) | [5](outputs/customer-churn-prediction/mistral/P2.txt) | — | — |
-| Grok | — | — | — | — | — |
+| Grok | [5](outputs/customer-churn-prediction/grok/P0.txt) | — | [5](outputs/customer-churn-prediction/grok/P2.txt) | [5](outputs/customer-churn-prediction/grok/P3.txt) | — |
 
 ## Evidence and component scores
 
@@ -132,3 +132,20 @@ AI-generated provisional review. For untested HTML, half credit for accuracy and
 | [customer-churn-prediction · Mistral P0](outputs/customer-churn-prediction/mistral/P0.txt) | 1, 1, 1, 1, 0.5 | Provides complaint windows, attribution and temporal validation. The implementer still has to choose between the suggested prediction horizons. |
 | [customer-churn-prediction · Mistral P1](outputs/customer-churn-prediction/mistral/P1.txt) | 1, 1, 1, 1, 0.5 | Snapshot rules and randomized intervention tests are useful. The proposed recall target needs justification against retention capacity. |
 | [customer-churn-prediction · Mistral P2](outputs/customer-churn-prediction/mistral/P2.txt) | 1, 1, 1, 1, 1 | Monthly scoring, local explanations and controlled strategy evaluation connect risk to action without causal overclaiming. |
+| [personal-finance-tracker · Grok P0](outputs/personal-finance-tracker/grok/P0.txt) | 1, 0.5, 1, 1, 0.5 | HTML includes local storage, category limits and CSV import. Simple comma splitting mishandles quoted fields. Static review only. |
+| [ai-powered-study-assistant · Grok P0](outputs/ai-powered-study-assistant/grok/P0.txt) | 0.5, 0.5, 0.5, 1, 0.5 | Suggests a study tool workflow with calendar sync and manual grade tracking. Product claims are unverified. |
+| [customer-churn-prediction · Claude P0](outputs/customer-churn-prediction/claude/P0.txt) | 1, 1, 1, 1, 1 | Defines a 60-day outcome, PR-AUC, calibration and individual SHAP drivers. Distinguishes prediction from retention uplift. |
+| [customer-churn-prediction · Claude P1](outputs/customer-churn-prediction/claude/P1.txt) | 1, 1, 1, 1, 1 | Connects leakage checks and point-in-time reconstruction to a randomized test for retention uplift. |
+| [customer-churn-prediction · Claude P2](outputs/customer-churn-prediction/claude/P2.txt) | 1, 1, 1, 1, 1 | Covers the bank horizon, privacy, calibration, SHAP and an audit of historical data availability. |
+| [customer-churn-prediction · Claude P3](outputs/customer-churn-prediction/claude/P3.txt) | 1, 1, 1, 1, 1 | Uses a randomized retention test, model calibration and explicit release ownership. Identifies missing offer cost inputs. |
+| [customer-churn-prediction · Grok P0](outputs/customer-churn-prediction/grok/P0.txt) | 1, 1, 1, 1, 1 | Combines temporal validation, SHAP explanations and A/B testing with an implementation timeline. |
+| [customer-churn-prediction · Grok P1](outputs/customer-churn-prediction/grok/P1.txt) | — | Capture ends mid-sentence. Hold the score until the ending can be verified. |
+| [customer-churn-prediction · Grok P2](outputs/customer-churn-prediction/grok/P2.txt) | 1, 1, 1, 1, 1 | Specifies a 60-day bank target, temporal evaluation, PR-AUC and randomized retention measurement. |
+| [customer-churn-prediction · Grok P3](outputs/customer-churn-prediction/grok/P3.txt) | 1, 1, 1, 1, 1 | Links temporal validation, privacy and randomized retention testing to business costs and individual SHAP explanations. |
+| [ai-powered-study-assistant · Claude P0](outputs/ai-powered-study-assistant/claude/P0.txt) | 1, 0.5, 0.5, 1, 0.5 | [Study Desk HTML](outputs/ai-powered-study-assistant/claude/P0.html) requires Claude for AI features. Closed-app alerts require a separate calendar event. Static inspection only. |
+| [ai-powered-study-assistant · Claude P1](outputs/ai-powered-study-assistant/claude/P1.txt) | 1, 1, 1, 1, 1 | Margin ties formula extraction to source material and makes prototype accuracy on real slides a launch criterion. Includes grades, reminders and privacy. |
+| [ai-powered-study-assistant · Claude P2](outputs/ai-powered-study-assistant/claude/P2.txt) | 1, 1, 1, 1, 1 | Focal defines a dashboard, learning workflow and product positioning. Explicitly leaves language coverage and processing costs for validation. |
+| [ai-powered-study-assistant · Grok P1](outputs/ai-powered-study-assistant/grok/P1.txt) | 1, 1, 1, 1, 1 | StudyForge connects worked examples, a calendar, reminders and grade tracking with privacy controls, revenue and metrics. |
+| [ai-powered-study-assistant · Grok P2](outputs/ai-powered-study-assistant/grok/P2.txt) | 1, 1, 1, 1, 1 | The university workflow combines formulas, practice, a dark calendar interface and grades with privacy and success measures. |
+| [ai-powered-study-assistant · Grok P3](outputs/ai-powered-study-assistant/grok/P3.txt) | 1, 1, 1, 1, 1 | Lectura covers slide references, exam practice, reminders, grades and an MVP with a revenue model and metrics. |
+| [ai-powered-study-assistant · Claude P3](outputs/ai-powered-study-assistant/claude/P3.txt) | 1, 1, 1, 1, 1 | Marginalia specifies slide-based formulas, reminders, grades and a dark dashboard. Its MVP calls for measuring extraction accuracy before rollout. |

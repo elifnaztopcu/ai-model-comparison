@@ -1,0 +1,495 @@
+Platform: claude | Sonnet 5.6 Medium
+Elapsed seconds: < 48
+
+Focal: AI Study Assistant Product Concept
+
+Product concept · 24 December 2026 · “Focal” is a working name
+
+Overview
+
+Focal turns a student’s own course materials into summaries, formula sheets, practice exams and a realistic study plan. It is built around one loop: upload, understand, practise, find gaps, reschedule.
+
+Primary user: a university student taking 4–6 courses, especially formula-heavy or concept-heavy ones, who has plenty of material and too little structure.
+
+Core promise: every time you open it, you know what to study next, why, and where it comes from in your course.
+
+Design principles
+
+Source first. Every claim about the course links back to a specific slide or page.
+
+Honest about uncertainty. The app says when something is inferred, added from general knowledge or unreadable.
+
+One clear next action. Screens lead with a task, not a wall of statistics.
+
+Short by default. Detail opens on request.
+
+The student stays in control. Schedules, topics and grades are all editable.
+
+Main features
+1. Course library
+
+Upload PDF and PowerPoint files into a course, including speaker notes. Scanned pages go through text and formula recognition.
+
+Each file is split into topics, which the student can rename, merge or exclude (“not on the midterm”).
+
+A newer version of a lecture replaces the old one, and the app lists what changed.
+
+2. Summaries and concept maps
+
+Three depths: a 5-line recap, a one-page summary and a detailed walkthrough.
+
+Each topic shows essential concepts, common mistakes and needs extra attention.
+
+Common mistakes are labelled by origin: stated in the lecture, typical for this subject, or seen in the student’s own answers.
+
+Any sentence can be tapped to open the original slide beside it.
+
+3. Formula bank
+
+Each extracted formula has a card with:
+
+the formula, typeset, and its source slide
+
+every variable with its meaning and unit
+
+when it applies and when it does not
+
+a worked example, marked from lecture or generated
+
+a “practise this” button that creates a similar problem
+
+A student can flag a wrongly read formula and correct it against the slide image. The corrected version is used everywhere.
+
+4. Practice exams
+
+The student picks topics, length, difficulty, time limit and question mix: open-ended, calculation or both.
+
+Exam mode hides notes and solutions until submission. Answers can be typed, built with an equation editor or photographed from paper.
+
+Feedback gives a step-by-step solution, shows where the student’s reasoning first went wrong and awards partial credit.
+
+Open-ended answers are marked against a visible rubric. The score is labelled an estimate, and the student can challenge it.
+
+5. Source practice and exam predictions
+
+These two are never mixed in one unlabelled set.
+
+
+
+
+	
+
+Source-based practice
+
+	
+
+Likely-topic predictions
+
+
+
+
+Purpose
+
+	
+
+Test what the materials teach
+
+	
+
+Suggest where to put extra effort
+
+
+
+
+Evidence
+
+	
+
+Specific slides
+
+	
+
+Emphasis in slides, stated learning goals, past papers or instructor hints the student uploads
+
+
+
+
+Label
+
+	
+
+Slide reference
+
+	
+
+“Prediction” with its reasons and low, medium or high confidence
+
+
+
+
+Promise
+
+	
+
+Answerable from the material
+
+	
+
+No claim about the actual exam
+
+
+
+
+Without past papers or instructor hints, predictions are marked low confidence.
+
+6. Academic planner
+
+Courses, exams, assignments, deadlines and grades in one place, with calendar import.
+
+A grade calculator shows the current weighted standing and the score needed on remaining work to reach a target.
+
+Daily and weekly schedules built from exam dates, deadlines and available hours.
+
+7. Reminders and alerts
+
+Exam countdowns (default: 14, 7, 3 and 1 days before) and deadline warnings.
+
+One daily study-goal reminder at a time the student chooses.
+
+Weak-topic alerts, bundled into the daily reminder.
+
+Quiet hours, per-course muting and no guilt-based wording.
+
+User journey
+
+First session, target under 10 minutes to first value
+
+Sign up and add courses and exam dates.
+
+Set weekly availability and preferred session length.
+
+Upload one lecture and receive its summary and formula cards.
+
+Take a 5-question diagnostic.
+
+See the first week’s plan and adjust it.
+
+A normal day
+
+A reminder names today’s goal, for example “45 min: entropy, then 3 problems”.
+
+The student starts a focus session, which hides navigation and notifications inside the app.
+
+They review the summary, then answer a short recall check.
+
+The topic’s mastery updates and tomorrow’s plan adjusts.
+
+Exam period
+
+Two weeks out, the plan shifts from learning to practice.
+
+One week out, the student sits a full timed mock exam.
+
+The results produce a ranked revision list.
+
+The day before, a one-page sheet collects key formulas and personal mistakes.
+
+After the exam, the student records the grade and what actually came up.
+
+Falling behind: missed tasks are redistributed, not stacked. If the remaining work no longer fits, the app says so and offers choices: add time, or concentrate on high-priority topics.
+
+Dashboard and navigation
+Desktop
+
+A slim left rail holds five destinations: Today, Courses, Practice, Planner, Progress.
+
+Area
+
+	
+
+Content
+
+
+
+
+Top, full width
+
+	
+
+Today’s focus: the next task, its reason, time needed and a Start button
+
+
+
+
+Main column
+
+	
+
+Daily task list, then a compact week view
+
+
+
+
+Right column
+
+	
+
+Upcoming exams with countdown and readiness, then deadlines
+
+
+
+
+Lower row
+
+	
+
+Up to 3 weak topics and a course progress overview
+
+
+
+Mobile
+
+A bottom bar carries the same five destinations.
+
+Cards stack in this order: today’s focus, tasks, next exam, weak topics.
+
+Mobile favours short activities such as recall cards, formula review and photographing handwritten answers.
+
+Today’s plan and saved summaries work offline.
+
+Visual system
+
+Element
+
+	
+
+Choice
+
+
+
+
+Background
+
+	
+
+Deep slate #0F1217, not pure black, to reduce glare
+
+
+
+
+Surfaces
+
+	
+
+#181D25 with thin borders, little shadow
+
+
+
+
+Text
+
+	
+
+Off-white #E6E9EF, secondary #9AA4B5
+
+
+
+
+Accent
+
+	
+
+Calm indigo #8B93FF, used mainly for the next action
+
+
+
+
+Status
+
+	
+
+Green, amber and coral, always paired with a text label or icon
+
+
+
+
+Type
+
+	
+
+A clear sans-serif, generous line spacing, proper maths rendering
+
+
+
+
+The interface targets WCAG AA contrast, full keyboard use, screen reader support and reduced motion. It has no feeds, ads or leaderboards.
+
+AI capabilities and accuracy
+How it works
+
+Parsing: extract text, tables, diagrams, equations and slide numbers.
+
+Course index: link concepts, formulas and prerequisites to their sources.
+
+Grounded generation: retrieve relevant passages before writing summaries, questions or explanations.
+
+Verification: check calculations by running code or symbolic maths, check units, and have a second pass compare claims with sources.
+
+Learner model: estimate mastery per topic from answers over time.
+
+Planner: rank topics and fit them into available time.
+
+Accuracy rules
+
+A generated question is shown only if its solution passes the checks. Otherwise it is regenerated or dropped.
+
+Content beyond the uploaded material is marked “general knowledge”.
+
+If slides are ambiguous or appear wrong, the app flags the conflict instead of silently choosing.
+
+Poor scans and low-confidence formulas are marked for review.
+
+Every output has a report button. Errors can still occur, so students should check important points against the source.
+
+Personalisation
+
+Topic priority combines four signals: weakness, exam urgency, exam weight and time since last review. Each recommendation states its reason, such as “missed 2 of 3 questions, exam in 6 days”.
+
+Mastery shows as not tested, weak, developing or secure. Reading a summary does not raise it; only answering questions does. Reviews are spaced out so secure topics come back before they fade.
+
+The planner keeps a buffer of about 20% of available time, mixes courses across the week and never schedules outside the hours the student gave.
+
+Competitive advantages
+
+The comparison below is with broad categories of tools, not a tested review of specific products. Many of them overlap with parts of Focal, so a market review should come before launch.
+
+Alternative
+
+	
+
+Typical gap
+
+	
+
+Focal’s answer
+
+
+
+
+General AI chatbots
+
+	
+
+Student has to organise material and track progress
+
+	
+
+Persistent course index and learner model
+
+
+
+
+Flashcard apps
+
+	
+
+Strong on recall, weaker on multi-step problems
+
+	
+
+Calculation and open-ended exams with step feedback
+
+
+
+
+Planners and calendars
+
+	
+
+Do not know what the student understands
+
+	
+
+Plans that respond to practice results
+
+
+
+
+Note summarisers
+
+	
+
+Stop at the summary
+
+	
+
+Summary leads to practice and revision
+
+
+
+
+The real advantage is the closed loop: results change the plan, and every item traces to the course. Summaries alone are easy to copy, so trust and verification quality matter most.
+
+Trust, privacy and academic integrity
+
+Uploads are private by default, not used to train models without opt-in, and deletable at any time.
+
+Students confirm they may upload the material. Course files are not shared publicly.
+
+Data handling follows the law where students are, such as GDPR in the EU or KVKK in Türkiye.
+
+The app is for preparation. It is not designed for use during live assessments, and it helps with assignments through hints and explanation rather than finished submissions.
+
+Roadmap and success measures
+
+Phase
+
+	
+
+Scope
+
+
+
+
+1. Core
+
+	
+
+PDF and PowerPoint upload, summaries, formula bank, basic practice exams, deadline tracker, responsive web app
+
+
+
+
+2. Adaptive
+
+	
+
+Learner model, automatic scheduling, weak-topic alerts, handwritten answers, grade calculator
+
+
+
+
+3. Expansion
+
+	
+
+Likely-topic predictions, offline mobile apps, calendar and learning platform integrations
+
+
+
+
+Predictions come last on purpose: they need reliable practice data and carry the highest risk of misleading students.
+
+Measures of success
+
+share of new users who finish a diagnostic in the first session
+
+weekly study sessions completed against those planned
+
+improvement between first and later attempts on a topic
+
+verified error rate in formulas and solutions
+
+student-reported confidence and stress before exams
+
+Main open questions: which subjects to support first (quantitative STEM courses are a sensible start), what the free tier includes given AI processing costs, and which languages to offer at launch.

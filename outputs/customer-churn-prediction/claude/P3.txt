@@ -1,0 +1,1299 @@
+Platform: claude | Sonnet 5.6 Medium
+Elapsed seconds: < 110
+
+Bank Customer Churn Prediction: Project Plan
+
+Project plan for technical and business stakeholders · 24 December 2026 · Draft for review
+
+1. Project Title and Executive Summary
+
+Early Warning: 60-day churn prediction and retention for retail banking
+
+Each month the system estimates, for every eligible customer, the probability of churning in the next 60 days. It shows the main factors behind each score and helps authorized retention teams act on them.
+
+Build: a Python pipeline, four compared model families, explanations for each prediction and an interactive dashboard.
+
+Prove: a 12-week prototype on synthetic data, then a pilot on governed bank data with a randomized control group.
+
+Protect: pseudonymized data, fairness testing and a strict ban on using scores for credit or lending decisions.
+
+This plan contains no performance results. Numbers marked as examples or proposed targets are assumptions for stakeholders to confirm.
+
+2. Business Problem and Objectives
+
+The bank often learns that a customer is leaving only when the account is closed or has gone quiet. The goal is to identify risk early enough to fix the underlying problem.
+
+Objective
+
+	
+
+Measure
+
+	
+
+Proposed target
+
+
+
+
+Rank at-risk customers well
+
+	
+
+PR-AUC and recall at team capacity
+
+	
+
+Clearly better than the rule-based baseline
+
+
+
+
+Give trustworthy probabilities
+
+	
+
+Calibration curve, Brier score
+
+	
+
+Observed churn close to predicted in each risk band
+
+
+
+
+Reduce churn through action
+
+	
+
+Churn difference, treated vs. control
+
+	
+
+At least 4 percentage points among high-risk customers
+
+
+
+
+Create net value
+
+	
+
+Retained value minus contact and offer costs
+
+	
+
+Positive in the pilot
+
+
+
+
+Treat groups fairly
+
+	
+
+Recall, precision and calibration by group
+
+	
+
+No unexplained material gaps
+
+
+
+
+Assumptions: retail customers only, monthly batch scoring and a retention team with limited contact capacity.
+
+3. Customer Churn Definition
+
+For a customer scored on prediction date T, the target churn_60d equals 1 if either event occurs in the window after T up to and including T + 60 days:
+
+Explicit churn: the customer closes their last active deposit or current account, ending the relationship.
+
+Silent churn: the customer makes no customer-initiated transaction during the whole 60 days and the total balance falls by at least 80% from its average over the 90 days before T.
+
+Otherwise the target is 0. The silent-churn thresholds are starting points. Check them against historical reactivation rates, and report the two churn types separately.
+
+Eligibility at T: open relationship, at least 90 days of tenure, and at least one customer-initiated transaction in the previous 90 days. Exclude deceased customers, bank-initiated closures and customers who have already asked to close. Customers with less than 90 days of tenure need a separate onboarding approach.
+
+Timing: features use only information recorded and available on or before T. A label is final only after day 60 plus any data delay. Also track how many churners leave within 7 days of T, since there may be too little time to act.
+
+4. Dataset and Feature Requirements
+
+The unit of analysis is one row per customer per monthly prediction date.
+
+Source table
+
+	
+
+Key fields
+
+	
+
+Example features at T
+
+
+
+
+Customer
+
+	
+
+Pseudonymous ID, start date, segment, region
+
+	
+
+Relationship duration, segment
+
+
+
+
+Accounts and products
+
+	
+
+Open and close dates, product type, monthly balance
+
+	
+
+Product count, balance level and trend
+
+
+
+
+Transactions
+
+	
+
+Timestamp, type, amount, channel, initiator
+
+	
+
+Frequency, recency, salary deposit present
+
+
+
+
+Payments and fees
+
+	
+
+Monthly payments, direct debits, fees
+
+	
+
+Average monthly payments, cancelled direct debits, fee changes
+
+
+
+
+Digital activity
+
+	
+
+Login and session dates
+
+	
+
+Logins in last 30 days, change from prior 90 days
+
+
+
+
+Complaints
+
+	
+
+Opened and resolved times, category, status
+
+	
+
+Open complaints, age of oldest, repeat complaints
+
+
+
+
+Campaign history
+
+	
+
+Offer, contact date, response, control flag
+
+	
+
+Contacts in last 90 days
+
+
+
+
+Minimum history: 48 months is preferred, giving 12 months of look-back plus enough periods for separate training, tuning, calibration and testing.
+
+Prototype data: generate synthetic, timestamped records for about 50,000 customers. Include seasonality, missing values, duplicates and a gradual behavior shift, so the pipeline can be stress-tested. Many public bank churn datasets are single snapshots without event dates, so check for dates before relying on one. Results on synthetic data show that the pipeline works, not how accurate it will be at the bank.
+
+5. Data Preprocessing Strategy
+
+Issue
+
+	
+
+Approach
+
+	
+
+Reason
+
+
+
+
+Missing values
+
+	
+
+Zero only where absence means no event; otherwise median or “Unknown”, plus a missing indicator
+
+	
+
+“No complaint” differs from “not recorded”
+
+
+
+
+Duplicates
+
+	
+
+Remove on event ID; review near-duplicates on customer, time and amount
+
+	
+
+Avoids inflating activity without deleting real repeat payments
+
+
+
+
+Outliers
+
+	
+
+Correct impossible values; keep genuine extremes; log-transform or cap for linear models
+
+	
+
+Large movements can signal churn
+
+
+
+
+Categorical variables
+
+	
+
+One-hot encoding, grouping rare levels; native handling for boosting where suitable
+
+	
+
+Avoids inventing an order
+
+
+
+
+Scaling
+
+	
+
+Standardize for Logistic Regression only
+
+	
+
+Tree models do not need it
+
+
+
+
+Class imbalance
+
+	
+
+Compare unweighted and class-weighted training; try resampling only inside training folds
+
+	
+
+Resampling and weighting distort probabilities, so calibrate afterwards
+
+
+
+
+Leakage controls
+
+Join data by the time it became available, not only the time the event happened.
+
+Fit imputers, encoders, scalers and caps on training data only, inside a scikit-learn pipeline.
+
+Exclude closure requests, closure fees, exit surveys, later complaint outcomes and current-state fields that overwrite history.
+
+Keep a 60-day label gap between periods (Section 9).
+
+Add automated tests that fail if any feature uses a record dated after T.
+
+Investigate any single feature that predicts suspiciously well.
+
+6. Exploratory Data Analysis
+
+Explore only the training period, so that the test set does not influence design choices.
+
+Question
+
+	
+
+Visualization
+
+
+
+
+How common is churn, and is it seasonal?
+
+	
+
+Monthly churn-rate line chart
+
+
+
+
+Who leaves?
+
+	
+
+Churn rate by tenure band, segment and product count, with counts
+
+
+
+
+What changes before churn?
+
+	
+
+Trends in balance, logins and transactions for churners and non-churners
+
+
+
+
+Do complaints matter?
+
+	
+
+Churn rate by complaint status and age
+
+
+
+
+Where is data weak?
+
+	
+
+Missing-value heatmap over time
+
+
+
+
+Which features overlap?
+
+	
+
+Correlation heatmap
+
+
+
+
+Are there extreme values?
+
+	
+
+Histograms and box plots
+
+
+
+7. Feature Engineering
+
+Level: balance, monthly payments and transaction count over 30, 90 and 180 days.
+
+Change: last 30 days compared with the previous 90-day monthly average.
+
+Recency: days since last login, payment and customer-initiated transaction.
+
+Relationship: tenure, product count and recently closed products.
+
+Friction: unresolved complaints, complaint age, repeat complaints, failed payments and fee increases.
+
+Disengagement: stopped salary deposits and cancelled direct debits.
+
+Store each definition as versioned code, used identically for training and scoring. Remove unstable or redundant features using training and validation data only.
+
+8. Model Selection and Comparison
+
+Two baselines come first: the overall churn rate for every customer, and a simple rule such as “activity down more than 50% or an unresolved complaint”. Logistic Regression is the baseline machine learning model.
+
+Algorithm
+
+	
+
+Strengths
+
+	
+
+Limitations
+
+	
+
+Interpretability
+
+	
+
+Compute
+
+	
+
+Main settings to tune
+
+
+
+
+Logistic Regression
+
+	
+
+Stable, fast, often well calibrated without class weighting
+
+	
+
+Needs engineered interactions
+
+	
+
+High
+
+	
+
+Low
+
+	
+
+Regularization type and strength, class weight
+
+
+
+
+Decision Tree
+
+	
+
+Readable rules, captures interactions
+
+	
+
+Unstable, overfits, coarse probabilities
+
+	
+
+High if shallow
+
+	
+
+Low
+
+	
+
+Depth, minimum leaf size, pruning
+
+
+
+
+Random Forest
+
+	
+
+Robust, handles non-linear patterns
+
+	
+
+Larger model, probabilities may need calibration
+
+	
+
+Medium, with SHAP
+
+	
+
+Medium
+
+	
+
+Tree count, depth, leaf size, features per split
+
+
+
+
+Gradient Boosting (LightGBM)
+
+	
+
+Usually strong on tabular data
+
+	
+
+More sensitive to tuning
+
+	
+
+Medium, with SHAP
+
+	
+
+Low to medium
+
+	
+
+Learning rate, leaves, leaf size, rounds, regularization
+
+
+
+
+Optimization: use Optuna with expanding-window, time-ordered validation and a 60-day gap. Give each model a fixed budget, for example up to 50 trials, with early stopping for boosting. Optimize mean PR-AUC and check variation across folds.
+
+Selection rule: choose the simplest model whose PR-AUC is within an agreed margin (for example 0.02) of the best, provided its calibration, stability and fairness are acceptable.
+
+Tools: pandas or DuckDB, scikit-learn, LightGBM, Optuna, SHAP, Fairlearn, MLflow, Evidently and Streamlit. A standard multi-core computer should be enough for the prototype; no GPU is planned.
+
+9. Evaluation Metrics and Validation
+Chronological split
+
+Example for data from January 2022 to December 2025, with month-end prediction dates:
+
+Set
+
+	
+
+Prediction dates
+
+	
+
+Labels complete by
+
+	
+
+Use
+
+
+
+
+Training
+
+	
+
+Jan 2023 to Jun 2024
+
+	
+
+29 Aug 2024
+
+	
+
+Fit candidate models
+
+
+
+
+Tuning
+
+	
+
+Sep 2024 to Dec 2024
+
+	
+
+1 Mar 2025
+
+	
+
+Compare and tune
+
+
+
+
+Calibration and threshold
+
+	
+
+Mar 2025 to May 2025
+
+	
+
+30 Jul 2025
+
+	
+
+Calibrate and set policy
+
+
+
+
+Test
+
+	
+
+Aug 2025 to Oct 2025
+
+	
+
+30 Dec 2025
+
+	
+
+One final evaluation
+
+
+
+
+After choosing the model, refit it on all prediction dates from January 2023 to December 2024. Then calibrate on the next period and leave the test set untouched until the end.
+
+Metrics
+
+PR-AUC (primary): quality of ranking the minority class. Compare it with the churn rate, which is what random ranking would achieve.
+
+ROC-AUC: general ability to separate churners from non-churners.
+
+Precision: share of flagged customers who churn.
+
+Recall: share of churners who are flagged.
+
+F1-score: balance of precision and recall; reported, but not used alone to set policy.
+
+Precision, recall and lift at capacity: performance on the customers the team can actually contact.
+
+Calibration: reliability diagram and Brier score, before and after sigmoid or isotonic calibration.
+
+Report uncertainty using bootstrap intervals that resample whole customers, and show results by month.
+
+Confusion matrix (filled in after testing)
+
+
+
+
+	
+
+Predicted churn
+
+	
+
+Predicted stay
+
+
+
+
+Actually churned
+
+	
+
+True positives: saves possible
+
+	
+
+False negatives: missed customers
+
+
+
+
+Actually stayed
+
+	
+
+False positives: unnecessary cost
+
+	
+
+True negatives: correctly left alone
+
+
+
+Decision threshold
+
+If contacting a customer costs C, the value of keeping them is V, and an offer saves a share s of would-be churners, contact is worthwhile when probability × s × V exceeds C. The break-even probability is therefore C / (s × V).
+
+Example only: C = 20, V = 600 and s = 15% give a threshold of about 0.22. If capacity is smaller than the number above the threshold, contact those with the highest expected value first. Test a range of assumptions, and replace s with pilot evidence.
+
+10. Explainable AI Strategy
+
+Global: SHAP summary and mean absolute value plots, checked against permutation importance on validation data.
+
+Individual: a SHAP waterfall showing factors that raise or lower the score, translated into plain language.
+
+Consistency: SHAP values explain the underlying model output (often log-odds). After calibration they do not add up to the displayed probability, and the dashboard should say so.
+
+Correlation: related features can share or shift credit, so group them where helpful.
+
+Illustrative wording, not a real prediction: “Higher risk: logins have fallen and a complaint is still open. Lower risk: salary deposits continue.”
+
+SHAP shows why the model produced a score, not why the customer may leave. A fall in logins can be associated with churn without causing it, and prompting more logins may not help. Only controlled experiments can support claims that an action reduces churn.
+
+11. Dashboard Design
+
+A Streamlit prototype with these views:
+
+View
+
+	
+
+Contents
+
+	
+
+Main users
+
+
+
+
+Portfolio overview
+
+	
+
+Risk distribution, expected churners, trend by month
+
+	
+
+Managers
+
+
+
+
+Segments
+
+	
+
+Risk by tenure, product and value segment
+
+	
+
+Managers, analysts
+
+
+
+
+Behavior trends
+
+	
+
+Balances, transactions, logins and complaints over time
+
+	
+
+Analysts
+
+
+
+
+Work queue
+
+	
+
+Probability, risk band, top factors, suggested action, filters
+
+	
+
+Retention team
+
+
+
+
+Customer detail
+
+	
+
+Score history, individual explanation, complaint status, contact history
+
+	
+
+Authorized agents
+
+
+
+
+Model health
+
+	
+
+Performance, calibration, drift, fairness
+
+	
+
+Data science, risk
+
+
+
+
+Agents record the action taken, the outcome and any reason for overriding a suggestion. Every page shows the scoring date and model version. Role-based access, masked identifiers, export limits and access logs apply. Protected attributes do not appear in agent views.
+
+12. Customer Retention Recommendations
+
+Suggestions come from agreed business rules applied to the customer’s actual records, with SHAP factors as supporting context. An agent makes the final choice.
+
+Observed signal
+
+	
+
+Suggested action
+
+	
+
+Measure
+
+
+
+
+Unresolved complaint
+
+	
+
+Assign an owner, give a resolution date, follow up
+
+	
+
+Time to resolution, repeat complaints, churn
+
+
+
+
+Declining digital use
+
+	
+
+Ask about access or usability problems, offer help
+
+	
+
+Reactivation within 30 days
+
+
+
+
+Falling transactions or salary deposit stopped
+
+	
+
+Needs review call; check whether service or products still fit
+
+	
+
+Activity recovery, balance retention
+
+
+
+
+Fee increase or repeated charges
+
+	
+
+Explain fees, move to a more suitable plan where eligible under existing rules
+
+	
+
+Fee complaints, churn
+
+
+
+
+Failed payments
+
+	
+
+Proactive service support
+
+	
+
+Repeat failures
+
+
+
+
+New customer not engaging
+
+	
+
+Onboarding guidance
+
+	
+
+Product and feature use
+
+
+
+
+Respect marketing consent, contact preferences and frequency limits.
+
+Proposed pilot objectives: cut 60-day churn among high-risk customers by at least 4 percentage points against control, resolve 90% of flagged complaints within the bank’s service target, and achieve positive net value.
+
+Experiment design
+
+Randomly assign eligible high-risk customers to the new approach or usual service, balanced by risk band and segment.
+
+Fix the main outcome (churn_60d from assignment), sample size and analysis before starting.
+
+Analyze everyone as assigned, including those who could not be reached.
+
+Track cost, complaints and opt-outs as safeguards.
+
+Never withhold complaint resolution or required service from the control group.
+
+For example, detecting a fall from 20% to 16% churn needs about 1,450 customers per group (80% power, two-sided 5% significance). Once enough data exists, consider uplift modeling to target customers whose behavior the action is likely to change.
+
+13. Data Privacy and Ethical Considerations
+
+Minimize: collect only what has a documented purpose. Exclude names, contact details and complaint free text from modeling.
+
+Secure: use keyed pseudonymous IDs, encryption, least-privilege access and audit logs. Pseudonymized data is still personal data.
+
+Govern: have privacy and legal teams confirm the lawful basis, retention periods, profiling obligations and data location under applicable law.
+
+Limit purpose: scores are for retention service only. They must not feed credit eligibility, lending, pricing penalties or reduced service, and access controls should enforce this.
+
+Test fairness: keep protected attributes in a restricted audit dataset, not as model inputs, where law permits. Review proxies such as postcode, and decide explicitly on age.
+
+Compare groups: check recall, precision, calibration, selection rate and offer quality, including group sizes and uncertainty.
+
+Act on gaps: investigate data quality and features, adjust the model or policy, document the decision and retest. Removing protected fields alone does not guarantee fairness.
+
+14. Deployment and Monitoring Plan
+
+Flow: data checks → feature build → monthly batch scoring → calibration and explanations → dashboard → agent action → outcome capture.
+
+Release in stages: shadow scoring with no action, then a controlled pilot, then wider rollout after approval. Version data, code, features, model and threshold, fix random seeds, lock package versions and keep a rollback model.
+
+Monitor
+
+	
+
+When
+
+	
+
+Starting trigger for review
+
+
+
+
+Schema, freshness, missing values
+
+	
+
+Every run
+
+	
+
+Failed check stops publication
+
+
+
+
+Feature and score drift
+
+	
+
+Monthly
+
+	
+
+Population Stability Index above 0.10: watch; above 0.25: investigate
+
+
+
+
+PR-AUC, recall, calibration
+
+	
+
+Monthly, once labels mature
+
+	
+
+Agreed drop from the test baseline
+
+
+
+
+Fairness measures
+
+	
+
+Quarterly
+
+	
+
+Material or widening gap
+
+
+
+
+Business results
+
+	
+
+Monthly
+
+	
+
+Lower effect or negative net value
+
+
+
+
+Review retraining quarterly and after major product or policy changes. A new model replaces the old one only after passing the same checks. Retention actions change future outcomes, so record every contact and keep a small random control group, subject to ethical approval, to measure ongoing effect and support retraining.
+
+15. Project Timeline and Expected Deliverables
+
+Assumes one data scientist, one data or ML engineer, and part-time help from retention, privacy and risk staff.
+
+Weeks
+
+	
+
+Phase
+
+	
+
+Deliverable
+
+	
+
+Exit check
+
+
+
+
+1–2
+
+	
+
+Scope and governance
+
+	
+
+Churn definition, success measures, data dictionary, privacy review
+
+	
+
+Stakeholder sign-off
+
+
+
+
+3–4
+
+	
+
+Data
+
+	
+
+Synthetic data generator, quality tests, labeled snapshots
+
+	
+
+Leakage tests pass
+
+
+
+
+5
+
+	
+
+Exploration and features
+
+	
+
+EDA report, feature pipeline
+
+	
+
+Features reviewed
+
+
+
+
+6–7
+
+	
+
+Modeling
+
+	
+
+Baselines, four tuned models
+
+	
+
+Comparison recorded
+
+
+
+
+8
+
+	
+
+Evaluation
+
+	
+
+Calibration, threshold, test report, fairness audit
+
+	
+
+Model selected
+
+
+
+
+9–10
+
+	
+
+Explanation and dashboard
+
+	
+
+SHAP reports, dashboard prototype
+
+	
+
+Retention users can complete key tasks
+
+
+
+
+11–12
+
+	
+
+Handover
+
+	
+
+Monitoring jobs, model card, run guide, pilot protocol
+
+	
+
+Prototype acceptance
+
+
+
+
+After the prototype (indicative, about 8 to 12 months, subject to approvals and data access):
+
+Secure data integration and retraining on bank data: 2 to 3 months.
+
+Shadow scoring until the first labels mature: about 3 months.
+
+Randomized pilot: enrollment over 2 or more months, then 60 days of follow-up and analysis.
+
+Enrollment may take longer if too few high-risk customers are available to reach the sample size.
+
+16. Potential Risks and Limitations
+
+Risk or limitation
+
+	
+
+Mitigation
+
+
+
+
+Synthetic data does not reflect real behavior
+
+	
+
+Treat prototype results as pipeline tests; revalidate on bank data
+
+
+
+
+Unclear or noisy silent churn
+
+	
+
+Test thresholds and report churn types separately
+
+
+
+
+Hidden leakage
+
+	
+
+Point-in-time joins, automated tests, later-period testing
+
+
+
+
+Few churn events
+
+	
+
+Longer history, simpler models, wider uncertainty intervals
+
+
+
+
+Monthly scoring misses sudden exits
+
+	
+
+Measure the miss rate; consider weekly scoring
+
+
+
+
+Economic or competitor changes
+
+	
+
+Monitor drift and recalibrate or retrain
+
+
+
+
+Misleading explanations
+
+	
+
+Plain-language caveats and agent training
+
+
+
+
+Unfair targeting or intrusive contact
+
+	
+
+Fairness audits, contact limits, opt-outs
+
+
+
+
+Offers reward customers who would have stayed
+
+	
+
+Randomized testing and later uplift modeling
+
+
+
+
+Low adoption by agents
+
+	
+
+Involve them in design and review overrides
+
+
+
+
+Decisions needed to start: confirm the churn definition, retention capacity, customer value and offer cost estimates, data owners, and who approves release.

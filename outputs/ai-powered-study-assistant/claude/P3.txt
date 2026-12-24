@@ -1,0 +1,970 @@
+Platform: claude | Sonnet 5.6 Medium
+Elapsed seconds: < 58
+
+Marginalia: AI Study Assistant Product Proposal
+
+Product design document · Draft for review · 24 December 2026
+
+1. Product Name and Tagline
+
+Marginalia (working name, not yet trademark-checked)
+
+Know what your lectures say, and what to study next.
+
+2. Problem Statement
+
+Students juggling several courses face four linked problems:
+
+Dense material. Slides are often terse, formula-heavy and hard to follow after the lecture.
+
+Scattered planning. Deadlines, exam dates and grade weights sit in syllabi, portals and personal notes.
+
+Poor prioritization. Students tend to work on what is most urgent or comfortable, not where study would help most.
+
+Late feedback. Gaps in understanding often surface only in the exam.
+
+The product connects understanding, practice and planning, so that a weak quiz result changes what appears in tomorrow’s study plan. These needs are working assumptions, to be tested in interviews with 15–20 students before development.
+
+3. Target Audience and User Personas
+
+The first audience is undergraduates in formula-based courses (engineering, science, economics) taking four or more courses.
+
+Persona
+
+	
+
+Situation
+
+	
+
+Main need
+
+	
+
+What success looks like
+
+
+
+
+Deniz, 2nd-year engineering
+
+	
+
+Six courses, many formulas, falls behind after midterms
+
+	
+
+Understand formulas and know when to use them
+
+	
+
+Solves new problems without copying an example
+
+
+
+
+Maya, 1st-year economics
+
+	
+
+New to university, underestimates workload
+
+	
+
+A realistic weekly plan
+
+	
+
+No missed deadlines, less last-minute cramming
+
+
+
+
+Omar, 3rd-year, works part-time
+
+	
+
+About 10 study hours a week
+
+	
+
+Spend limited time where it counts
+
+	
+
+Short daily sessions that fit around shifts
+
+
+
+4. Proposed Solution
+
+A responsive web app built around one loop:
+
+Upload lecture slides.
+
+Understand them through cited summaries and formula cards.
+
+Practice with generated questions and worked solutions.
+
+Plan the next sessions from deadlines, grades and practice results.
+
+Design principles:
+
+Every academic claim links to its source slide.
+
+AI-generated content is always labeled.
+
+The student can edit any output and override any plan.
+
+Each screen offers one clear next action.
+
+5. Core Features and Functionalities
+A. Slide analysis
+
+Accepts PDF and PowerPoint (.pptx) files. Scanned pages go through text recognition with a quality warning.
+
+Produces an overview of up to five bullets, then short sections by topic.
+
+Lists key concepts and definitions, each with a slide reference such as [L4, slide 12]. PDF references use page numbers.
+
+Opens the original slide beside the summary when a reference is tapped.
+
+Says “not covered in this file” instead of filling gaps from outside knowledge.
+
+B. Formula cards
+
+Formulas are detected automatically. Each card contains:
+
+Field
+
+	
+
+Example
+
+
+
+
+Formula (From lecture)
+
+	
+
+F = ma
+
+
+
+
+Variables and units
+
+	
+
+F: net force (N); m: mass (kg); a: acceleration (m/s²)
+
+
+
+
+Conditions
+
+	
+
+Constant mass, inertial reference frame
+
+
+
+
+Worked example (AI-generated)
+
+	
+
+m = 4 kg, a = 2.5 m/s². F = 4 × 2.5 = 10 N
+
+
+
+
+Common mistake (AI-generated)
+
+	
+
+Using one applied force instead of the net force, or entering mass in grams
+
+
+
+
+Source
+
+	
+
+Slide number and image crop of the original
+
+
+
+
+This example is illustrative and not taken from uploaded material. On a real card, a unit or condition that the slides do not state is shown as Not stated in slides.
+
+Unreadable or ambiguous formulas are marked Needs your check. The student compares the image crop with the transcription, then confirms or corrects it. Unconfirmed formulas are never used in examples or questions.
+
+C. Exam preparation
+
+Question types: open-ended and calculation-based.
+
+Difficulty: Foundation (recall and direct use), Standard (multi-step) and Challenge (combining concepts or unfamiliar contexts).
+
+Answer keys: worked solutions for calculations; marking points for open answers, each tied to slides.
+
+Feedback: numeric answers are checked with units and tolerance. Open-answer scoring is advisory, and students can dispute it.
+
+Weak areas: tracked per topic as Not enough data, Needs work, Developing or Secure. A label needs at least three attempts.
+
+Revision: recommends specific slides, formula cards and a short retry set.
+
+Every practice set states: “Practice material based on your uploads. It does not predict your exam.”
+
+D. Academic management
+
+Courses, assignments, exam dates, grades and grade weights, entered manually or imported from a calendar file (.ics).
+
+Daily and weekly plans based on the student’s available hours, in 25–50 minute blocks.
+
+Missed sessions are redistributed without guilt messaging. If the work cannot fit, the app says so and asks what to reduce.
+
+Priority is transparent and adjustable. Each factor is scored from 0 to 1:
+
+Priority = 40% deadline urgency + 25% grade weight + 25% weakness + 10% remaining workload
+
+Weakness combines practice results and recorded grades. Missing data counts as a neutral 0.5. Each task shows why it ranks where it does, for example “Exam in 6 days, Kinematics needs work.” The weights are a starting point to tune with pilot users.
+
+Notifications
+
+Type
+
+	
+
+Trigger
+
+	
+
+Default
+
+
+
+
+Daily plan
+
+	
+
+Chosen study time
+
+	
+
+On
+
+
+
+
+Deadline
+
+	
+
+7 days and 1 day before
+
+	
+
+On
+
+
+
+
+Revision
+
+	
+
+Weak topic due for review
+
+	
+
+Up to 3 a week
+
+
+
+
+Weekly review
+
+	
+
+Sunday evening
+
+	
+
+On
+
+
+
+
+Students can choose Minimal, Standard or Custom, set quiet hours, mute a course or switch everything off. Non-deadline messages are capped at one a day. Lock-screen text never shows grades.
+
+6. User Journey
+
+Stage
+
+	
+
+Student action
+
+	
+
+Product response
+
+
+
+
+Set up (about 5 minutes)
+
+	
+
+Adds courses, exam dates and free hours
+
+	
+
+Builds a first weekly plan
+
+
+
+
+First upload
+
+	
+
+Adds a lecture deck
+
+	
+
+Shows processing progress, then summary and formula cards
+
+
+
+
+Verify
+
+	
+
+Checks flagged formulas
+
+	
+
+Saves corrections and unlocks them for practice
+
+
+
+
+Practice
+
+	
+
+Takes a five-question set
+
+	
+
+Marks answers, explains errors, updates topic status
+
+
+
+
+Daily use
+
+	
+
+Opens the dashboard
+
+	
+
+Shows today’s tasks with reasons
+
+
+
+
+Exam week
+
+	
+
+Reviews weak topics
+
+	
+
+Proposes a focused revision plan
+
+
+
+
+After the exam
+
+	
+
+Records the grade
+
+	
+
+Adjusts course priorities
+
+
+
+
+If an upload fails, the app names the affected pages and offers retry or manual skip. Planning works even before any file is uploaded.
+
+7. Dashboard and Interface Structure
+
+Navigation: Today · Courses · Practice · Calendar · Settings. Desktop uses a sidebar; mobile uses a bottom bar.
+
+Today dashboard, in order of importance:
+
+Next study task, with a Start button and the reason for it.
+
+Today’s plan.
+
+Deadlines in the next 14 days.
+
+Course progress: topics reviewed and topics secure, shown separately.
+
+Items needing attention, such as unverified formulas.
+
+Course page: tabs for Materials, Summary, Formulas, Practice and Grades. On desktop the source slide sits beside the content; on mobile it opens as a full-screen sheet.
+
+Calendar: week and month views. Study blocks can be dragged or moved through a menu, and fixed classes and exams are visually distinct.
+
+Dark theme
+
+Use
+
+	
+
+Color
+
+
+
+
+Background
+
+	
+
+#0F1218
+
+
+
+
+Card surface
+
+	
+
+#181D26
+
+
+
+
+Primary text
+
+	
+
+#E8EBF1
+
+
+
+
+Secondary text
+
+	
+
+#A7B0C0
+
+
+
+
+Accent (dark text on buttons)
+
+	
+
+#8AB4FF
+
+
+
+
+Success / warning / error
+
+	
+
+#6FD3A0 / #F2C46D / #FF8F8F
+
+
+
+
+Accessibility targets: WCAG 2.2 AA, text contrast of at least 4.5:1, keyboard navigation, visible focus, screen-reader support for formulas, reduced-motion option, and status shown by icon and label as well as color.
+
+8. AI Capabilities and Limitations
+
+AI can
+
+	
+
+Main risk
+
+	
+
+Safeguard
+
+
+
+
+Summarize slides
+
+	
+
+Omits or distorts a point
+
+	
+
+Slide citations, side-by-side view, report button
+
+
+
+
+Extract formulas
+
+	
+
+Misreads symbols or subscripts
+
+	
+
+Confidence check, image crop, human verification
+
+
+
+
+Create examples
+
+	
+
+Arithmetic or unit errors
+
+	
+
+Calculations run in code; unit checks
+
+
+
+
+Generate questions
+
+	
+
+Ambiguous or out of scope
+
+	
+
+Source check before display; student reporting
+
+
+
+
+Mark open answers
+
+	
+
+Rejects a valid alternative
+
+	
+
+Marking points shown, advisory score, dispute option
+
+
+
+
+Grounding rules
+
+Explanations of course content use only the student’s uploads. If support is missing, the app says so.
+
+Slide references come from the file’s own page data, and are checked to exist before display.
+
+Content is labeled From lecture or AI-generated. Examples, mistake tips and questions are always the latter.
+
+These safeguards reduce errors but cannot remove them. Slides themselves may be incomplete or wrong.
+
+Scheduling uses the rule-based priority score above, not a language model, so it stays predictable.
+
+Privacy
+
+Collect only what features need; no contacts or location.
+
+Encrypt data in transit and at rest, and keep each student’s files isolated.
+
+Do not use uploads or grades to train models, and require the same of AI providers by contract.
+
+No advertising or sale of data.
+
+Students can export or delete their data at any time; deletion completes within 30 days, including backups.
+
+Universities see no individual data without explicit opt-in.
+
+Ask users to upload only material they are allowed to use; files are private and not shareable in the MVP.
+
+Complete a legal review for GDPR and other applicable local laws before launch.
+
+9. Minimum Viable Product (MVP)
+
+In the MVP
+
+	
+
+Later
+
+
+
+
+Responsive web app
+
+	
+
+Native mobile apps
+
+
+
+
+PDF and .pptx upload, English first
+
+	
+
+More languages, legacy .ppt, handwriting
+
+
+
+
+Cited summaries and formula cards with verification
+
+	
+
+Diagram explanations, flashcards
+
+
+
+
+Both question types, three difficulty levels
+
+	
+
+Full timed mock exams
+
+
+
+
+Manual academic tracking and .ics import
+
+	
+
+Learning management system sync
+
+
+
+
+Rule-based planner
+
+	
+
+Learned study-time estimates
+
+
+
+
+Email and web push reminders
+
+	
+
+SMS, smartwatch
+
+
+
+
+Basic topic status
+
+	
+
+Detailed analytics, study groups
+
+
+
+
+All functional requirements are represented in the first release, in a basic form.
+
+Estimated delivery: 14–16 weeks with two full-stack engineers, one AI engineer, one designer and a part-time product manager. This is a planning estimate, not a quote.
+
+Weeks
+
+	
+
+Milestone
+
+
+
+
+1–3
+
+	
+
+Interviews, prototype, test set of real slide decks
+
+
+
+
+4–8
+
+	
+
+Upload, summaries, formula verification
+
+
+
+
+9–11
+
+	
+
+Practice, tracking, planner, reminders
+
+
+
+
+12–16
+
+	
+
+Accuracy, accessibility and security testing; pilot with 50–100 students
+
+
+
+
+Release gates: on a human-reviewed test set, at least 98% of citations support their claim, at least 95% of unflagged formulas are exactly right, and at least 95% of worked solutions are correct. If formula accuracy falls short, every formula requires confirmation.
+
+10. Competitive Advantages
+
+The alternatives are general AI chatbots, document summarizers, flashcard apps and planners. Some overlap with individual features, and a named competitor review is still needed. The intended advantages are:
+
+One loop: practice results directly change the study plan.
+
+Verifiable content: citations and source crops make checking quick.
+
+Care with formulas: uncertain extraction is shown, not hidden.
+
+Explainable priorities: students see why and can override.
+
+Focus: no social feed, streak pressure or general-purpose chat in the MVP.
+
+These are not yet proven, and features alone are easy to copy. Accuracy and trust will have to carry the difference.
+
+11. Potential Revenue Model
+
+Tier
+
+	
+
+Price hypothesis
+
+	
+
+Includes
+
+
+
+
+Free
+
+	
+
+$0
+
+	
+
+Planner and reminders for all courses; 5 decks and 30 questions a month
+
+
+
+
+Plus
+
+	
+
+$7 a month or $29 a semester
+
+	
+
+Higher fair-use limits for uploads and practice
+
+
+
+
+Campus (later)
+
+	
+
+Annual license
+
+	
+
+Student access, with privacy and procurement terms
+
+
+
+
+Citations, verification, privacy controls and data export are never paywalled. Test regional and student pricing, and measure AI processing cost per active user before fixing limits.
+
+12. Success Metrics
+
+Targets are initial hypotheses for a one-semester pilot.
+
+Goal
+
+	
+
+Metric
+
+	
+
+Target
+
+
+
+
+Activation
+
+	
+
+New users who upload a deck and finish a practice set within 7 days
+
+	
+
+50%
+
+
+
+
+Retention
+
+	
+
+Activated users active in week 4
+
+	
+
+35%
+
+
+
+
+Learning
+
+	
+
+Score change on matched topic questions, first attempt vs. 7+ days later
+
+	
+
++15 percentage points
+
+
+
+
+Time management
+
+	
+
+Planned sessions completed
+
+	
+
+60%
+
+
+
+
+Deadlines
+
+	
+
+Tracked assignments submitted on time (self-reported)
+
+	
+
+90%
+
+
+
+
+Stress
+
+	
+
+Change in a 1–5 study-stress rating, start vs. end of pilot
+
+	
+
+0.5 points lower
+
+
+
+
+Efficiency
+
+	
+
+Users reporting that they find and understand material faster
+
+	
+
+70%
+
+
+
+
+Trust
+
+	
+
+Generated items reported and confirmed wrong
+
+	
+
+Below 2%
+
+
+
+
+Notifications
+
+	
+
+Users turning all notifications off
+
+	
+
+Below 15%
+
+
+
+
+Business
+
+	
+
+Activated users converting to Plus
+
+	
+
+5%
+
+
+
+
+Learning and stress results from a pilot without a comparison group show association, not proof of effect. Exam periods also affect stress, so compare at similar points in the term.
+
+Next Steps
+
+Interview students and test a clickable prototype.
+
+Collect 30–50 permitted slide decks and measure extraction accuracy early.
+
+Decide whether to proceed based on those results.

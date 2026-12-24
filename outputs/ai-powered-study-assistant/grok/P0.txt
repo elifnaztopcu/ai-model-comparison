@@ -1,0 +1,52 @@
+Platform: grok | Fast
+Elapsed seconds: < 41
+
+4sn saniye düşündü
+
+Your description matches several strong existing AI study platforms (and combinations of them). No single free tool does everything perfectly yet, but a few come very close in late 2026, and you can cover the full set of features with one primary app + calendar/grade tools.
+
+Closest all-in-one matches
+
+These tools already handle uploading lecture slides/PDFs/notes, extracting/highlighting key formulas & concepts, generating related examples/explanations, creating practice exams in exam-like styles, identifying important topics, and (to varying degrees) planning around exam dates:
+
+Tool	Highlights formulas/key points + examples	Practice exams from your material	Important topics / weak spots	Exam/grade tracking + reminders	Notes
+Akono	Strong (notes + examples from slides)	Realistic practice exams marked like the real one	Yes, via study plan & performance	Exam-date driven daily plan	Excellent for university; builds day-by-day plan to your exam date
+StudyEdge AI	Yes (from slides, syllabus, notes)	Timed practice exams + “Exam Rescue” for weak topics	Yes	Tracks grades, what-if scenarios, GPA; pulls dates from syllabus	Strong on academic tracking + planning
+Studley AI	Yes (notes, lessons, flashcards from uploads)	Timed mock exams in Exam Prep mode	Mastery tracking on cards/topics	Day-by-day plan to exam date	High-ranked for full prep chain
+Penseum	Formulas, reactions, concepts with examples	Personalized practice exams weighted to weak areas	Tracks mastered vs needs-work	Basic progress	Good free tier; strong quiz → exam flow
+acemate / Medly / Astra AI / Qstudy	Key points, formulas, step-by-step examples	Custom/timed practice or mock exams	Performance analysis & focus recommendations	Varies (some have progress dashboards)	Solid alternatives depending on subject
+
+Other solid options for the core “upload slides → formulas + examples + quizzes/exams” part: Scholarly, Knowt, Gemini Notebook (formerly NotebookLM — free and citation-grounded), Quizgecko, and ExamFlow.
+
+Formulas specifically: Most of these extract and surface key equations, then generate related worked examples or step-by-step explanations. For math/science-heavy courses, tools that draw diagrams or show step-by-step solutions (Penseum, Astra, some Medly features) are especially useful.
+
+Tracking exams, grades, notifications & reminders
+Built-in: StudyEdge and Akono are strongest here (syllabus date extraction, grade/what-if calculators, adaptive plans).
+Supplement:
+Google Calendar / Apple Calendar / Outlook — set recurring reminders and share with study partners.
+Notion or Obsidian with AI plugins — custom academic dashboard (upcoming exams, grade trackers, topic mastery).
+Student AI or similar “operating system for students” style apps for calendar + grade averaging + weekly progress emails.
+Phone native reminders or apps like Todoist/Google Tasks linked to calendar events.
+
+True push notifications for “study this weak topic today” or “exam in 3 days” are best handled by the study app’s own plan + your phone calendar.
+
+Practical way to get the full experience right now
+Pick one primary tool (try Akono or StudyEdge first if you want the planning/grade layer; Penseum or Studley if you want strong free tiers and practice exams).
+Upload lecture slides (PDF or PPTX), syllabus, and any past papers/notes.
+Let it generate summaries with highlighted formulas + examples, then generate practice exams.
+Manually or via the tool’s planner add exam dates and target grades.
+Sync important dates to your phone calendar for notifications.
+Review AI-generated questions against your actual materials — AI is very good but not perfect, especially on nuanced exam styles.
+If you want to build or customize one
+
+A full custom system would typically use:
+
+Document parsing (PDF/PPTX → text + structure, e.g. via LlamaParse, Unstructured, or Adobe/PDF APIs).
+LLM (Claude, GPT-4o, Gemini) with retrieval-augmented generation over your slides for formula extraction, example generation, and question writing.
+Spaced-repetition / mastery tracking (Anki-style or custom).
+Calendar integration (Google Calendar API) + push notifications (Firebase, OneSignal, or native mobile).
+Simple grade tracker (spreadsheet or lightweight DB).
+
+Many of the commercial tools above already solve the hard parts (reliable extraction of formulas from slides, realistic exam-style question generation, and adaptive planning).
+
+Would you like recommendations tailored to a specific subject (e.g., STEM formulas vs. humanities), platform (web/mobile), budget (free vs. paid), or help setting up a workflow with one of the tools above? Or are you looking more for architecture ideas to build your own?

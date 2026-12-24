@@ -1,0 +1,135 @@
+Platform: grok | Fast
+Elapsed seconds: < 55
+
+Project Plan: 60-Day Customer Churn Prediction for a Banking Institution
+
+1. Problem Definition
+Develop a supervised binary classification model that estimates, for each active customer, the probability of account closure or significant product attrition within the next 60 days.
+
+Primary goals:
+
+High predictive performance so the bank can prioritize high-risk customers.
+Strong interpretability so relationship managers understand why a customer is flagged and can design targeted retention actions.
+Strict prevention of data leakage (only features known before the prediction date).
+Compliance with data-privacy regulations (GDPR, CCPA, local banking secrecy rules), fairness monitoring, and clear separation of predictive associations from causal claims.
+
+Success metrics (business): reduction in voluntary churn rate among contacted high-risk customers, lift in retention ROI, and measurable improvement in customer lifetime value for the intervened cohort.
+
+2. Data Requirements
+Core historical features (all computed with a strict “as-of” cutoff before the prediction date):
+
+Relationship duration (tenure in months/years).
+Monthly payment / product usage aggregates (average balances, number of products, fee income, credit utilization).
+Transaction activity (frequency, volume, channel mix – branch, online, mobile, ATM – over rolling windows of 30/60/90 days).
+Complaint history (number, type, severity, resolution status and time-to-resolution in the prior 6–12 months).
+Behavioral change indicators (delta in transaction frequency, balance decline, product dormancy, login frequency drop).
+Demographic and account static attributes (age band, product portfolio, geographic region, segment) – used carefully for fairness audits.
+
+Labels: Binary churn indicator defined as account closure or primary product attrition occurring in the 60-day window after the prediction date.
+
+Volume & quality expectations: Multi-year history (ideally ≥ 3 years) covering a representative customer base. Minimum viable set: tens of thousands of customers with sufficient positive churn events for reliable estimation.
+
+Privacy & security: Pseudonymization or tokenization of direct identifiers; access restricted to authorized analytics environment; differential-privacy or aggregation techniques considered for highly sensitive fields; data-retention and purpose-limitation policies enforced.
+
+3. Implementation Stages
+
+Stage 1 – Data Collection & Exploratory Analysis (2–4 weeks)
+
+Extract customer snapshots at multiple historical prediction dates (time-series of “as-of” views).
+Compute rolling behavioral features and complaint aggregates strictly prior to each snapshot.
+Analyze distributions of tenure, payment behavior, transaction intensity, and complaint volume.
+Quantify associations between dissatisfaction signals (unresolved complaints, declining engagement) and subsequent churn.
+Document data lineage and feature availability windows to guarantee no leakage.
+
+Stage 2 – Data Preprocessing (2–3 weeks)
+
+Missing-value strategy: domain-informed imputation (median/mode for sparse numeric/categorical) or indicator variables; avoid using future information.
+Duplicate and outlier handling: deterministic de-duplication; robust scaling or winsorization for extreme transaction values.
+Encoding: one-hot or target encoding for low-cardinality categoricals; ordinal encoding where natural order exists.
+Normalization/standardization applied only to models that require it (e.g., logistic regression).
+Class imbalance: evaluate cost-sensitive learning, class weights, or carefully validated oversampling (SMOTE variants) restricted to the training folds.
+Privacy: remove or hash residual PII; apply access controls and audit logging.
+
+Stage 3 – Model Development & Selection (3–5 weeks)
+Candidate algorithms chosen for the performance–interpretability trade-off:
+
+Logistic Regression (highly interpretable baseline, coefficients + odds ratios).
+Decision Tree (fully transparent rules).
+Random Forest (strong performance, feature-importance views).
+Gradient Boosting (XGBoost / LightGBM / CatBoost – typically highest predictive power; still explainable via SHAP).
+
+Training protocol:
+
+Time-based cross-validation / walk-forward validation that respects the temporal order of prediction dates (simulates real deployment).
+Hyper-parameter search inside the temporal folds only.
+Primary ranking metrics: Precision, Recall, F1-score (at operating thresholds chosen by business cost), ROC-AUC, and especially PR-AUC (given class imbalance).
+Secondary checks: calibration (reliability diagrams), fairness metrics across protected segments (demographic parity, equalized odds where applicable).
+
+Selection rule: Prefer the simplest model that meets or exceeds a pre-defined performance floor (e.g., PR-AUC ≥ X) while remaining fully explainable. In practice this often results in a well-tuned Gradient Boosting model accompanied by SHAP explanations, or a calibrated Logistic Regression if regulatory transparency is paramount.
+
+Stage 4 – Explainable AI Layer (1–2 weeks)
+
+Global feature importance and dependence plots.
+Individual prediction explanations via SHAP (TreeSHAP for tree ensembles, KernelSHAP or LinearSHAP for logistic regression).
+For every flagged customer: ranked list of the top contributing risk factors (e.g., “unresolved complaint in last 45 days + 35 % drop in mobile logins + rising credit utilization”).
+Explicit documentation that all statements are predictive associations, not proven causal effects. Causal claims require separate experimental design.
+
+Stage 5 – Interactive Dashboard & Operationalization (3–4 weeks)
+
+Web-based dashboard (Streamlit / Dash / Power BI / Tableau + backend API) showing:
+– Ranked list of customers with churn probability and risk tier (High / Medium / Low).
+– Distribution charts of risk scores and key behavioral trends.
+– Per-customer SHAP waterfall or force plot highlighting the main drivers.
+– Filters by risk level, segment, product, region, tenure band.
+Batch scoring pipeline (daily or weekly) that materializes probabilities and explanations into a secure CRM-accessible table.
+Role-based access control and audit logging.
+
+Stage 6 – Retention Strategy Framework & Evaluation (ongoing)
+
+Rule- or model-driven playbooks that map dominant risk factors to actions:
+– Unresolved complaint → priority escalation + goodwill gesture.
+– Declining engagement / balance runoff → personalized product review or rate review.
+– High utilization + fee complaints → fee waiver or alternative product offer.
+Experimental evaluation: randomized controlled trials or carefully matched quasi-experiments that measure incremental retention lift, cost per retained customer, and net ROI.
+Continuous monitoring of model performance drift, fairness metrics, and strategy effectiveness; scheduled re-training cadence (quarterly or triggered by performance degradation).
+
+4. Tools & Technology Stack (realistic, production-oriented)
+
+Data processing & modeling: Python (pandas, scikit-learn, XGBoost/LightGBM, SHAP, imbalanced-learn).
+Experiment tracking: MLflow or equivalent.
+Feature store / pipeline orchestration: Feast or internal bank platform + Airflow/Prefect.
+Serving: containerized batch jobs + low-latency API if real-time scoring is required.
+Dashboard: Streamlit/Dash for rapid internal MVP; enterprise BI tool for broader distribution.
+Governance: model registry, data catalog, privacy-preserving computation libraries as needed.
+
+5. Model Evaluation Protocol
+
+Temporal train/validation/test splits that never allow future information.
+Operating-point selection based on business costs (cost of false positive contact vs. cost of missed churn).
+Full suite of classification metrics plus calibration and fairness audits.
+Human-in-the-loop review of explanation quality on a sample of high-risk cases before go-live.
+
+6. Dashboard Design Highlights
+
+Landing page: portfolio risk distribution + trend of predicted vs. actual churn.
+Customer detail view: probability, top SHAP drivers, recent behavioral time series, recommended action.
+Segment explorer: filterable heat-maps of risk by product × tenure × complaint status.
+Export / CRM integration for action lists.
+
+7. Expected Business Benefits
+
+Proactive identification of at-risk customers 30–60 days before attrition.
+Higher conversion of retention offers because actions are personalized to the actual risk drivers.
+Measurable reduction in voluntary churn and improvement in customer lifetime value.
+Regulatory-ready explainability and fairness documentation.
+Foundation for continuous improvement via closed-loop experimentation on retention tactics.
+
+8. Risk Mitigation & Governance
+
+Data leakage prevention enforced by feature-store “as-of” logic and temporal validation.
+Privacy: minimization, purpose limitation, encryption, access controls.
+Fairness: regular disparate-impact testing; mitigation via constrained optimization or post-processing if required.
+Model risk management: independent validation, challenger models, performance monitoring, and documented limitations (associations ≠ causation).
+Change management: training for relationship managers on interpreting probabilities and explanations.
+
+This plan prioritizes a realistic, privacy-conscious, explainable system that can be implemented in phases, delivers actionable insights, and supports continuous measurement of retention effectiveness.

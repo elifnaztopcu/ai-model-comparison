@@ -1,0 +1,388 @@
+Platform: claude | Sonnet 5.6 Medium
+Elapsed seconds: Not measured
+
+Customer Churn Prediction: ML Project Plan
+
+Project plan · Draft, December 2026
+
+Goal and scope
+
+Predict which active subscribers are likely to cancel, and show the main factors behind each prediction, so the retention team can act in time.
+
+The working definition is: a customer churns if they cancel within 60 days after the scoring date. Adjust the window to match how long the team needs to step in. Decide separately whether failed payments and downgrades count; this plan assumes voluntary cancellations only.
+
+Proposed success criteria, to agree before modeling:
+
+The top 10% highest-risk customers contain at least 3 times as many churners as a random 10%.
+
+Predicted probabilities roughly match observed churn rates.
+
+Every flagged customer has up to three readable reasons.
+
+A controlled test shows that acting on the scores improves retention.
+
+Data
+
+Source
+
+	
+
+Fields needed
+
+
+
+
+Subscriptions
+
+	
+
+customer ID, start date, plan, contract type, cancellation date and reason
+
+
+
+
+Billing
+
+	
+
+monthly charge, price changes, discounts, late or failed payments
+
+
+
+
+Complaints
+
+	
+
+date, category, channel, text, resolution date, outcome
+
+
+
+
+Usage data such as logins is worth adding if it exists, since falling activity is often an early warning.
+
+Build one row per customer per monthly snapshot date. Features use only information available on that date, and the label records whether the customer cancelled in the following 60 days. This prevents data leakage: for example, a complaint logged during the cancellation call must not appear as a predictor.
+
+Before modeling, check for duplicate customers, missing cancellation dates, inconsistent complaint categories and changes in how data was recorded. Keep customers who are still active; dropping them would bias the results.
+
+Features
+
+Group
+
+	
+
+Example features
+
+
+
+
+Duration
+
+	
+
+tenure in months, days until contract renewal, number of past re-subscriptions
+
+
+
+
+Payments
+
+	
+
+current monthly charge, change over 3 and 6 months, charge relative to plan average, failed payments in 90 days
+
+
+
+
+Complaints
+
+	
+
+count in 30, 90 and 180 days, days since last complaint, unresolved count, average resolution time, repeat issue flag
+
+
+
+
+Complaint text
+
+	
+
+topic (billing, quality, support) and sentiment
+
+
+
+
+Start with complaint categories and counts. Add text analysis only if it measurably improves results.
+
+Modeling
+
+Simple rule baseline. For example, flag new customers with an unresolved complaint. Any model must beat this.
+
+Logistic regression. A transparent benchmark that is easy to explain.
+
+Gradient-boosted trees (LightGBM or XGBoost). The likely main model, since it handles non-linear patterns and interactions well.
+
+Survival analysis (optional). Useful if the business also needs to know when a customer is likely to leave.
+
+Split by time: train on older snapshots, tune on later ones and test once on the most recent. Leave a 60-day gap between periods so label windows do not overlap. A random split would overstate performance.
+
+If churners are rare, try class weights before synthetic oversampling, and calibrate the probabilities afterwards.
+
+Evaluation
+
+Metric
+
+	
+
+Question it answers
+
+
+
+
+Precision and lift in the top 10%
+
+	
+
+Are the customers we contact really at risk?
+
+
+
+
+Recall
+
+	
+
+What share of churners do we catch?
+
+
+
+
+PR-AUC
+
+	
+
+How good is the ranking when churn is rare?
+
+
+
+
+Calibration curve and Brier score
+
+	
+
+Can the probabilities be trusted?
+
+
+
+
+Accuracy alone is misleading: if 5% of customers churn, predicting that nobody leaves is 95% accurate. Set the contact threshold from the retention offer’s cost, the customer’s value and the team’s capacity. Also compare performance across plans, tenure bands and regions.
+
+Explaining predictions
+
+Use SHAP values to measure how much each feature pushed a prediction up or down.
+
+Overall: which factors matter most across all customers.
+
+Per customer: the top three factors raising that customer’s risk, translated into plain language.
+
+An illustrative output:
+
+Customer
+
+	
+
+Churn risk
+
+	
+
+Main reasons
+
+	
+
+Suggested action
+
+
+
+
+C-1042
+
+	
+
+78%
+
+	
+
+Two unresolved complaints; price up 20%; 4 months tenure
+
+	
+
+Resolve complaints first, then review pricing
+
+
+
+
+These explanations show why the model scored a customer as risky, not proven causes of cancellation. A discount will not necessarily keep someone just because price ranked highly. Check reasons against recorded cancellation reasons and customer interviews, and test actions experimentally.
+
+Deployment and follow-up
+
+Score active customers weekly and send the ranked list, with reasons, to the CRM or a dashboard.
+
+Randomly hold out some high-risk customers from the retention campaign to measure its real effect. With enough results, consider uplift modeling to target customers who can actually be persuaded.
+
+Monitor data drift, missing values, calibration and lift. Outcomes arrive 60 days late, so watch input changes in the meantime.
+
+Retrain quarterly, or sooner after major pricing or product changes.
+
+Limit access to personal data, remove identifiers from complaint text and follow applicable data protection law. Do not use sensitive attributes as features.
+
+Timeline and deliverables
+
+An estimate for one or two people with accessible data:
+
+Weeks
+
+	
+
+Work
+
+	
+
+Deliverable
+
+
+
+
+1
+
+	
+
+Agree churn definition, success criteria and data access
+
+	
+
+Project brief
+
+
+
+
+2–3
+
+	
+
+Audit, clean and join data; explore patterns
+
+	
+
+Data quality report and snapshot table
+
+
+
+
+4
+
+	
+
+Build features and baselines
+
+	
+
+Benchmark results
+
+
+
+
+5–6
+
+	
+
+Train, tune, calibrate and explain
+
+	
+
+Model and evaluation report
+
+
+
+
+7
+
+	
+
+Build the scoring pipeline and dashboard
+
+	
+
+Weekly risk list
+
+
+
+
+8
+
+	
+
+Launch a pilot with a holdout group
+
+	
+
+Pilot design and monitoring plan
+
+
+
+
+The retention results will only be known at least 60 days after the pilot starts.
+
+Suggested tools: Python, pandas, scikit-learn, LightGBM, SHAP, MLflow for experiment tracking and a BI tool or Streamlit for the dashboard.
+
+Main risks
+
+Risk
+
+	
+
+Response
+
+
+
+
+Too few cancellations to learn from
+
+	
+
+Use a longer history and simpler models
+
+
+
+
+Leakage makes results look too good
+
+	
+
+Point-in-time features and time-based testing
+
+
+
+
+Unhappy customers never file a complaint
+
+	
+
+Add usage, payment and support signals
+
+
+
+
+Past retention offers distort the labels
+
+	
+
+Record who received offers and account for it
+
+
+
+
+Scores are not used
+
+	
+
+Design the output with the retention team from week 1

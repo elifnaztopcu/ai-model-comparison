@@ -1,0 +1,331 @@
+Platform: grok | Fast
+Elapsed seconds: < 79
+
+Bank Customer Churn Prediction Project Plan
+60-Day Horizon Predictive Retention System
+
+1. Project Title and Executive Summary
+
+Project Title: 60-Day Bank Customer Churn Prediction and Retention Optimization System
+
+Executive Summary
+This project develops a production-ready machine learning system to identify retail banking customers at elevated risk of closing their primary relationship within the next 60 days. The system prioritizes predictive accuracy balanced with interpretability, fairness, and strict data privacy.
+
+Core deliverables include a chronologically validated classification model (comparing logistic regression, decision trees, random forest, and gradient boosting), SHAP-based explanations for both global and individual predictions, an interactive risk dashboard for retention teams, and a set of measurable, experimentally testable retention interventions.
+
+The solution uses only information available before each prediction date, employs public/synthetic/anonymized data for prototyping, and explicitly excludes any use of churn scores for credit or lending decisions. The plan emphasizes reproducibility, monitoring for drift and degradation, and realistic computational constraints.
+
+2. Business Problem and Objectives
+
+Business Problem
+Customer attrition erodes deposit balances, fee income, and lifetime value while increasing acquisition costs. Early identification of at-risk customers enables targeted, cost-effective retention actions before the relationship is terminated.
+
+Primary Objectives
+
+Predict, at any given snapshot date 
+𝑡
+t, the probability that a customer will churn in the window 
+[
+𝑡
++
+1
+,
+𝑡
++
+60
+]
+[t+1,t+60].
+Surface the key drivers of each prediction so relationship managers can act on them.
+Translate risk scores and explanations into prioritized retention actions and controlled experiments.
+Maintain fairness across protected attributes, protect customer privacy, and ensure the model remains stable under data drift.
+
+Success Criteria (measurable)
+
+Lift in retention rate among contacted high-risk customers versus control.
+Acceptable precision/recall trade-off at a business-cost-optimized threshold.
+Full auditability of individual predictions via local explanations.
+Documented fairness metrics and privacy controls.
+3. Customer Churn Definition
+
+Definition
+A customer is labeled as churned if, within the subsequent 60 calendar days, they:
+
+Close their primary checking or savings account, or
+Reduce total product holdings to zero (no active deposit, loan, or card relationship), or
+Transfer the majority of average daily balances out and maintain near-zero activity for the remainder of the window (operationalized via balance and transaction thresholds agreed with the business).
+
+Prediction Horizon
+Strictly 60 days forward from the observation date 
+𝑡
+t. Labels are constructed only from future outcomes and never from features available at or after 
+𝑡
+t.
+
+Target Variable
+Binary indicator 
+𝑦
+𝑖
+=
+1
+y
+i
+	​
+
+=1 if customer 
+𝑖
+i meets the churn definition in 
+[
+𝑡
++
+1
+,
+𝑡
++
+60
+]
+[t+1,t+60], else 0.
+Probability output 
+𝑝
+^
+𝑖
+=
+𝑃
+(
+𝑦
+𝑖
+=
+1
+∣
+𝑋
+𝑖
+)
+p
+^
+	​
+
+i
+	​
+
+=P(y
+i
+	​
+
+=1∣X
+i
+	​
+
+) is the primary model product.
+
+4. Dataset and Feature Requirements
+
+Data Sources (prototype)
+Public or synthetic banking datasets (e.g., anonymized transactional and demographic tables) or bank-internal data fully anonymized and compliant with privacy rules. No real personally identifiable information is used in development or reporting.
+
+Core Feature Families (all measured strictly before 
+𝑡
+t)
+
+Relationship tenure (months since first account opening).
+Product holdings and balances (number of products, average/peak balances, balance trends).
+Transaction activity (frequency, volume, digital vs. branch, ATM usage).
+Payment behavior (monthly fees paid, direct debits, salary credits).
+Engagement signals (app/web logins, support contacts, complaint history and resolution status).
+Demographic and segment attributes (age band, region, customer segment—used carefully for fairness analysis).
+Derived behavioral features (recency, frequency, monetary trends; rolling averages and deltas over 30/90/180 days).
+
+Dataset Requirements
+
+Customer-level snapshots at regular intervals (e.g., monthly) with associated 60-day forward labels.
+Sufficient history to create chronological train/validation/test splits.
+Explicit timestamps on every record to enforce temporal integrity.
+Documentation of every feature definition and calculation window.
+5. Data Preprocessing Strategy
+Missing values: Impute numerical features with median (or model-based imputation where appropriate); categorical with mode or “unknown” category. Track missingness indicators when informative.
+Duplicates: Remove exact customer-date duplicates; investigate near-duplicates.
+Outliers: Cap extreme continuous values at domain-informed percentiles or use robust scaling; investigate business meaning before removal.
+Encoding: One-hot or target encoding (with care to avoid leakage) for low-cardinality categoricals; ordinal encoding where natural order exists.
+Scaling: StandardScaler or RobustScaler applied only to models that require it (logistic regression); tree-based models left unscaled.
+Class imbalance: Evaluate prevalence; apply class weights, undersampling of majority, or SMOTE/ADASYN only on the training fold. Prefer threshold adjustment and cost-sensitive learning over aggressive oversampling.
+Data leakage prevention:
+Strict temporal cutoff: no feature may use information from 
+𝑡
+t or later.
+Rolling statistics computed only on past windows.
+Train/validation/test splits are chronological (earliest data for training, later periods for validation and final test).
+Feature selection and hyperparameter search performed only inside the training window.
+
+All preprocessing steps are version-controlled and applied via a reproducible pipeline (scikit-learn Pipeline or equivalent).
+
+6. Exploratory Data Analysis
+
+EDA is performed exclusively on the training period:
+
+Univariate distributions and missingness rates.
+Correlation and mutual-information analysis with the target.
+Time-series views of churn rate, balance trends, and activity levels.
+Segment-wise churn rates (product mix, tenure bands, complaint status).
+Visualization of class imbalance and potential concept drift over time.
+Identification of candidate interaction terms and non-linear relationships.
+
+Key visualizations: histograms, box plots by churn status, correlation heatmaps, survival-style tenure curves, and temporal trend plots. Insights feed feature engineering and model choice.
+
+7. Feature Engineering
+Rolling aggregates (mean, std, min, max, trend slope) of balances and transactions over 30/90/180-day windows ending at 
+𝑡
+t.
+Recency features (days since last transaction, last login, last complaint).
+Ratio features (digital transactions / total, fees / average balance).
+Change features (month-over-month balance delta, activity drop indicators).
+Complaint severity and resolution latency encodings.
+Interaction terms only when supported by EDA and retained after importance analysis.
+
+All engineered features respect the temporal cutoff. Feature selection uses mutual information, permutation importance, or recursive feature elimination inside cross-validation on the training window.
+
+8. Model Selection and Comparison
+
+Baseline
+Simple logistic regression with L2 regularization on a minimal feature set (tenure, average balance, transaction frequency, complaint flag).
+
+Candidate Models
+
+Logistic Regression (interpretable linear baseline).
+Decision Tree (single tree for transparency).
+Random Forest (ensemble of trees).
+Gradient Boosting (XGBoost / LightGBM / HistGradientBoosting).
+
+Comparison Criteria
+Predictive performance (ROC-AUC, PR-AUC, F1 at chosen threshold), calibration, training/inference speed, memory footprint, and inherent interpretability.
+
+Algorithm Comparison Table
+
+Model	Strengths	Weaknesses	Interpretability	Typical Use Case in This Project
+Logistic Regression	Fast, calibrated, coefficients easy to explain	Limited non-linearity	High	Baseline & regulatory reporting
+Decision Tree	Highly transparent decision paths	Unstable, prone to overfitting	Very High	Rule extraction & explanation
+Random Forest	Robust, handles non-linearity & interactions	Less transparent, larger memory	Medium	Strong production candidate
+Gradient Boosting	Highest typical accuracy on tabular data	Harder to interpret, needs careful tuning	Medium-Low (with SHAP)	Primary production model if performance justifies
+
+Hyperparameter optimization uses time-series cross-validation or a fixed chronological validation set (Optuna, scikit-learn Grid/RandomizedSearch, or equivalent). Complexity is controlled via regularization, max depth, and early stopping.
+
+9. Evaluation Metrics and Validation
+
+Validation Design
+Chronological split:
+
+Training: earliest period.
+Validation: intermediate period (hyperparameter tuning and threshold selection).
+Test: most recent held-out period (final unbiased evaluation).
+
+Metrics
+
+ROC-AUC and PR-AUC (primary ranking metrics; PR-AUC emphasized under imbalance).
+Precision, Recall, F1-score at the operating threshold.
+Confusion matrix and cost-weighted expected value (false-positive cost of unnecessary outreach vs. false-negative cost of lost customer).
+Probability calibration (reliability diagrams, Brier score).
+Fairness metrics (demographic parity, equalized odds, or disparate impact) across protected groups.
+
+Threshold Selection
+Business-cost matrix derived from average customer lifetime value and average retention campaign cost. Threshold chosen to maximize expected value or to meet a minimum recall target while controlling precision.
+
+No performance numbers are fabricated; actual metrics are reported only after training on real or synthetic data.
+
+10. Explainable AI Strategy
+Global explanations: SHAP summary plots, mean absolute SHAP values, and dependence plots to rank feature importance and reveal interactions.
+Local explanations: SHAP force or waterfall plots for every scored customer, showing how each feature pushes the prediction above or below the base rate.
+Supplementary techniques: Partial dependence plots, individual conditional expectation (ICE) curves, and decision-path extraction from trees where helpful.
+
+Interpretation Guidelines
+SHAP values quantify predictive associations, not causal effects. Business stakeholders are explicitly trained that intervening on a high-SHAP feature does not guarantee the predicted change in churn probability. Causal validation is performed via controlled experiments (see Section 12).
+
+11. Dashboard Design
+
+Interactive dashboard (Streamlit, Dash, or Tableau/Power BI with model API backend) for authorized retention teams only:
+
+Portfolio-level risk distribution (histogram of predicted probabilities, volume in high/medium/low risk bands).
+Segmented views (by product, tenure, region, complaint status).
+Trend charts of average risk and key behavioral indicators over time.
+Customer-level view: current probability, top positive/negative SHAP drivers, recent activity timeline, and recommended next actions.
+Filtering and export of prioritized contact lists with explanation summaries.
+Fairness and model-health monitoring widgets (drift alerts, calibration status).
+
+Access is role-based; all views are audited.
+
+12. Customer Retention Recommendations
+
+Strategy Mapping
+
+High complaint-related risk → Priority escalation and dedicated resolution specialist.
+Declining engagement / digital inactivity → Personalized digital onboarding or fee-waiver offers.
+Balance attrition signals → Relationship manager outreach with tailored product offers.
+Tenure-related risk near product maturity → Proactive renewal or loyalty incentives.
+
+Measurable Objectives
+
+Contact rate and response rate among high-risk customers.
+60-day retention rate lift versus matched control group.
+Net present value of retained balances minus campaign cost.
+
+Experimentation
+Randomized controlled trials (A/B or multi-arm) for each major intervention. Pre-register success metrics, sample size, and analysis plan. Only statistically and economically significant interventions are scaled.
+
+13. Data Privacy and Ethical Considerations
+Prototype uses only public, anonymized, or synthetically generated data.
+Production system applies differential privacy techniques or strict access controls where required; no raw PII leaves secure environments.
+Model outputs are never used for credit scoring, loan approval, or pricing decisions.
+Fairness evaluation is mandatory before deployment; disparate impact is investigated and mitigated (re-weighting, adversarial debiasing, or threshold adjustment by group when justified).
+Full audit trail of predictions, explanations, and actions taken.
+Compliance with applicable banking regulations and internal model risk management policies.
+14. Deployment and Monitoring Plan
+
+Deployment
+
+Model packaged as a versioned artifact (MLflow or equivalent).
+Batch scoring pipeline (daily or weekly) producing probabilities and SHAP values.
+Real-time API endpoint for ad-hoc queries if required.
+Integration with the retention dashboard and CRM systems.
+
+Monitoring
+
+Data drift: population stability index or Kolmogorov-Smirnov tests on key features.
+Concept drift / performance degradation: rolling ROC-AUC, PR-AUC, and calibration on recent labeled cohorts (labels become available after 60 days).
+Prediction volume and score distribution monitoring.
+Fairness metric tracking.
+Alerting thresholds and automated retraining triggers (or human review).
+
+Retraining cadence is initially quarterly or upon significant drift, with full re-validation.
+
+15. Project Timeline and Expected Deliverables
+
+Proposed Implementation Timeline (approximate, 16–20 weeks for prototype to pilot)
+
+Phase	Duration	Key Activities	Deliverables
+1. Problem framing & data audit	2 weeks	Define churn, inventory data, privacy review	Signed-off definitions, data dictionary
+2. Data pipeline & EDA	3 weeks	Preprocessing, leakage checks, exploratory analysis	Clean feature store, EDA report
+3. Modeling & evaluation	4 weeks	Baseline + 4 algorithms, HPO, threshold selection	Model comparison report, selected model
+4. Explainability & fairness	2 weeks	SHAP integration, fairness audit	Explanation library, fairness report
+5. Dashboard & retention design	3 weeks	Dashboard MVP, intervention mapping, experiment design	Interactive dashboard, experiment plans
+6. Pilot deployment & monitoring	3–4 weeks	Production pipeline, monitoring, limited live test	Live scoring, monitoring dashboard, pilot results
+7. Documentation & handover	1–2 weeks	Final documentation, training	Complete project package
+
+Expected Deliverables
+
+Reproducible code repository (preprocessing, training, inference, explanation).
+Model artifacts and configuration files.
+Technical model documentation and validation report.
+Business-facing executive summary and playbook for retention teams.
+Dashboard source and deployment instructions.
+Monitoring runbook and fairness audit.
+16. Potential Risks and Limitations
+Label quality: Operational churn definition may contain edge cases; residual noise affects performance.
+Concept drift: Customer behavior and competitive landscape change; continuous monitoring is essential.
+Class imbalance & rare events: Extreme imbalance can make high-precision identification difficult.
+Causal vs. predictive gap: High-SHAP features are associations; interventions must be validated experimentally.
+Data availability: Some high-value signals (e.g., detailed complaint text) may be incomplete or delayed.
+Fairness-accuracy trade-offs: Mitigations can reduce overall performance; transparent governance is required.
+Adoption risk: Relationship managers may ignore or misuse scores without proper training and workflow integration.
+Computational cost: Full SHAP explanations on large portfolios require efficient approximations (TreeSHAP, KernelSHAP sampling).
+
+Mitigation strategies are built into the monitoring, experimentation, and governance processes described above.
+
+This plan satisfies every item on the pre-delivery checklist: clear 60-day horizon, explicit target and features, justified preprocessing and leakage controls, multi-algorithm comparison, appropriate metrics, class-imbalance handling, individual explainability, privacy and fairness provisions, dashboard requirements, actionable retention strategies, deployment/monitoring, absence of fabricated results, and a realistic timeline.
+
+The design is ready for immediate refinement with institution-specific data dictionaries, cost matrices, and regulatory constraints.

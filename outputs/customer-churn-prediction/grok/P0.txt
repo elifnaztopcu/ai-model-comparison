@@ -1,0 +1,128 @@
+Platform: grok | Fast
+Elapsed seconds: < 50
+
+Machine Learning Project Plan: Customer Churn Prediction with Explainability
+
+Project Goal
+Build a supervised classification model that predicts the probability a customer will cancel (churn) their subscription, using features derived from subscription duration, monthly payments, and complaints. The model must also provide clear, actionable explanations for each prediction so that retention teams can understand why a customer is at risk and intervene effectively.
+
+1. Business Objectives & Success Metrics
+Primary objective: Identify customers at high risk of churn (e.g., top 10–20% risk scores) with sufficient lead time for intervention.
+Secondary objective: Generate human-interpretable reasons (feature contributions, rule-based insights, or natural-language explanations).
+Key metrics:
+Predictive: AUC-ROC ≥ 0.80, Precision@K (for the top-risk cohort), Recall of churners, F1-score, and calibration (Brier score / reliability diagram).
+Business: Lift in retention rate among contacted high-risk customers, reduction in overall churn rate, ROI of retention campaigns.
+Explainability: Stakeholder comprehension score (survey) and stability of top drivers across time periods.
+2. Data Requirements & Sources
+
+Core features (minimum viable set)
+
+Subscription duration (tenure in months or days; start date → current/cancellation date).
+Monthly payment / recurring revenue (amount, changes over time, discount history, payment method).
+Complaints (count, type/category, severity, resolution time, channel, recency).
+
+Recommended additional features (strongly improve performance and explanations)
+
+Usage / engagement metrics (logins, feature usage, session frequency).
+Support interactions beyond formal complaints (tickets, chat volume).
+Contract / plan type, auto-renewal status, payment failures.
+Demographic or firmographic data (if available and privacy-compliant).
+Temporal aggregates: rolling averages, trends, seasonality indicators.
+
+Data sources
+
+CRM / subscription management system
+Billing / payment gateway
+Customer support / ticketing system
+Product analytics / event logs
+(Optional) Survey or NPS data
+
+Target variable
+Binary churn label: 1 if customer cancelled within a defined prediction window (e.g., next 30/60/90 days), 0 otherwise. Define the observation window carefully to avoid leakage.
+
+Volume & quality targets
+
+Aim for ≥ 10k–50k historical customers with complete histories (depending on business size).
+Ensure sufficient positive (churn) examples; address class imbalance if churn rate is low (< 5–10%).
+3. Project Phases & Timeline (Typical 8–12 week plan)
+
+Phase 0 – Discovery & Alignment (1 week)
+
+Stakeholder interviews (product, retention, finance, support).
+Define churn definition, prediction horizon, intervention constraints, and privacy/compliance requirements (GDPR/CCPA).
+Inventory data sources and access.
+
+Phase 1 – Data Collection & Exploration (1.5–2 weeks)
+
+Extract historical snapshots or event-level data.
+Exploratory data analysis (EDA): distributions of tenure, payments, complaint counts; correlation with churn; missingness patterns; outliers.
+Survival analysis (Kaplan–Meier) on tenure to understand baseline churn curves.
+Document data quality issues and create a data dictionary.
+
+Phase 2 – Feature Engineering & Preprocessing (1.5–2 weeks)
+
+Tenure features: current tenure, tenure buckets, time-since-last-change.
+Payment features: current amount, average/median over last N months, trend (slope), volatility, number of price increases, discount flags.
+Complaint features: total count, count in last 30/90 days, categories (one-hot or embeddings), average resolution time, unresolved flags, recency of last complaint.
+Aggregations at customer level for the prediction point-in-time.
+Handle missing values, encode categoricals, scale numerics where needed.
+Create train/validation/test splits with temporal awareness (no future leakage). Use time-based or group-based cross-validation.
+
+Phase 3 – Modeling (2–3 weeks)
+
+Baseline models: Logistic Regression, Decision Tree / Random Forest.
+Stronger models: Gradient Boosting (XGBoost, LightGBM, CatBoost) — usually best for tabular churn data.
+Optional: Neural nets or survival models (Cox PH, Random Survival Forests) if time-to-event is preferred over binary classification.
+Address imbalance: class weights, SMOTE/ADASYN (carefully), or threshold tuning.
+Hyperparameter tuning (Bayesian optimization or grid/random search) with proper cross-validation.
+Calibration (Platt scaling or isotonic regression) so probabilities are reliable for ranking and thresholding.
+
+Phase 4 – Explainability (1–1.5 weeks, parallel with modeling)
+
+Global explanations: Feature importance (gain/split), SHAP summary plots, partial dependence plots.
+Local explanations: SHAP values or LIME for individual predictions.
+Rule extraction or surrogate models for high-level business rules (“Customers with >2 unresolved complaints in last 60 days + tenure < 6 months…”).
+Optionally generate natural-language explanations via templates or a small LLM prompted with SHAP values + feature descriptions.
+Validate explanation stability and fidelity.
+
+Phase 5 – Evaluation, Validation & Business Testing (1.5–2 weeks)
+
+Offline metrics on held-out test set + temporal backtesting.
+Segment analysis (by tenure, plan, complaint volume).
+Cost-sensitive evaluation (false positive vs. false negative costs of intervention).
+A/B or shadow deployment plan with retention team.
+Documentation of model card (limitations, intended use, fairness checks).
+
+Phase 6 – Deployment, Monitoring & Iteration (ongoing)
+
+Serving: batch scoring (daily/weekly) or real-time API.
+Monitoring: data drift, prediction drift, performance degradation, explanation consistency.
+Feedback loop: track actual interventions and outcomes to retrain.
+Retraining cadence (monthly/quarterly) with champion-challenger setup.
+4. Technical Stack Recommendations
+Data: SQL / Spark / Pandas / Polars
+Modeling: scikit-learn, XGBoost/LightGBM/CatBoost, Optuna
+Explainability: SHAP, Lime, ELI5, or Captum
+Experiment tracking: MLflow or Weights & Biases
+Serving: FastAPI + Docker, or cloud ML platforms (SageMaker, Vertex, Azure ML)
+Visualization & reporting: Streamlit/Dash dashboard for stakeholders + Jupyter notebooks for data scientists
+5. Risks & Mitigations
+Data leakage: Strict point-in-time feature construction and temporal splits.
+Concept drift: Continuous monitoring + scheduled retraining.
+Class imbalance / rare events: Careful sampling + appropriate metrics (not just accuracy).
+Privacy: Anonymization, differential privacy if needed, access controls.
+Over-reliance on explanations: Combine statistical explanations with domain-expert review.
+Actionability gap: Involve retention teams early to ensure features and explanations map to feasible interventions.
+6. Deliverables
+Cleaned, versioned dataset + feature store documentation.
+Trained and calibrated model (with model card).
+Explainability toolkit / dashboard (global + local SHAP views).
+Evaluation report with business metrics and recommended risk thresholds.
+Deployment package + monitoring dashboard.
+Runbook for retraining and incident response.
+7. Next Immediate Steps
+Confirm exact churn definition and prediction horizon with stakeholders.
+Audit available data sources for the three core feature families + any high-value extras.
+Produce an initial EDA notebook and baseline logistic regression model within the first 2 weeks.
+
+This plan is modular: you can start with a minimal viable model using only the three requested feature groups and iteratively add richer signals and more sophisticated explainability. The combination of gradient-boosted trees + SHAP typically delivers both strong predictive performance and the transparent “why” that retention teams need.

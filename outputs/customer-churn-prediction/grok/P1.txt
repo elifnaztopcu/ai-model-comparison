@@ -1,0 +1,163 @@
+Platform: grok | Fast
+Elapsed seconds: < 59
+
+Project Plan: Customer Churn Prediction & Retention Optimization
+
+1. Problem Statement
+
+A subscription-based company needs to proactively identify customers at elevated risk of canceling their subscriptions and understand the key drivers of individual cancellation risk. The goal is to enable targeted, cost-effective retention interventions that reduce churn while respecting data privacy, model reliability, and the distinction between predictive associations and causal effects.
+
+Prediction Objective
+Predict the binary outcome “will the customer churn within the next H months?” (recommended default horizon H = 3 months) using only information available up to a defined prediction date T.
+
+Business Value Focus
+
+Rank customers by predicted risk for prioritization.
+Surface the top risk factors for each customer (via explainable AI) so retention teams can design personalized offers or interventions.
+Avoid over-reliance on any single model by emphasizing interpretability, calibration, and business-metric evaluation (e.g., lift, expected value of intervention).
+2. Dataset Requirements
+
+Collect longitudinal customer data that is available before the prediction date T. Core data domains:
+
+Domain	Example Features	Notes
+Subscription & Tenure	Start date, current plan, tenure (months), contract type, auto-renew status	Calculate tenure relative to T
+Payment Behavior	Monthly amount, payment method, billing frequency, number of failed payments, recent price changes	Derive deltas and volatility
+Usage Patterns	Login frequency, feature adoption, session duration, API calls, content consumption	Aggregate over rolling windows ending at T
+Support & Complaints	Number of tickets, resolution time, complaint categories, NPS/CSAT scores	Frequency and recency
+Engagement & Loyalty	Referral activity, upgrade/downgrade history, loyalty-program status, days since last activity	Construct loyalty indicators
+Demographics / Account	Age band, region, acquisition channel (if privacy-compliant)	Avoid sensitive attributes unless justified and audited
+Churn Label	Binary indicator: canceled within [T, T+H]	Derived from future cancellation events; never used as a feature
+
+Privacy & Compliance Constraints
+
+Minimize personally identifiable information (PII); prefer hashed or aggregated identifiers.
+Document lawful basis for processing (e.g., legitimate interest for retention).
+Implement data retention limits and access controls.
+Conduct privacy impact assessment before model deployment.
+
+Data Volume Guidance
+Aim for at least several tens of thousands of customers with sufficient positive churn events (ideally >1,000) to support reliable evaluation, especially under class imbalance.
+
+3. Development Stages
+Stage 1: Data Collection & Ingestion
+Define the observation window and prediction dates (multiple snapshots if possible to increase sample size).
+Extract snapshots of customer state as of each prediction date T.
+Store raw extracts in a versioned data lake or warehouse with lineage tracking.
+Establish a data dictionary and data-quality rules.
+Stage 2: Data Preprocessing
+Missing values: Impute numeric features with median/mean (or model-based imputation); create “missing” indicator flags for categorical/important numeric fields; drop features with excessive missingness after investigation.
+Duplicates: Deduplicate on customer ID + prediction date.
+Outliers: Cap extreme continuous values at percentiles (e.g., 1st/99th) or use robust scaling; investigate business meaning before removal.
+Inconsistent types & formats: Standardize dates, currencies, categorical encodings; enforce schema validation.
+Temporal consistency: Ensure every feature is computed using only data ≤ T (strict point-in-time correctness to prevent leakage).
+Class imbalance awareness: Record the churn rate; plan stratified or time-aware sampling strategies later.
+Stage 3: Exploratory Data Analysis (EDA)
+Univariate distributions of key features and the churn rate.
+Bivariate relationships: churn rate by tenure bands, payment amount quantiles, complaint frequency, usage intensity.
+Correlation analysis (Pearson/Spearman for numeric; Cramér’s V or mutual information for categorical).
+Survival-style views (e.g., Kaplan–Meier curves of time-to-churn) to understand baseline hazard.
+Visualizations: histograms, box plots by churn status, heatmaps, parallel-coordinate or radar plots for high-risk cohorts.
+Statistical tests (chi-square, Mann–Whitney, logistic univariate) to flag candidate predictors while remaining cautious about multiple testing.
+Stage 4: Feature Engineering
+
+Create business-meaningful, leakage-free features:
+
+Complaint frequency / intensity: tickets in last 30/90 days, ratio of unresolved tickets.
+Payment dynamics: month-over-month payment change, number of failed payments, days since last successful payment.
+Loyalty / engagement indicators: tenure normalized by plan type, activity decay (days since last login / last purchase), upgrade propensity score, referral count.
+Usage ratios: active days / total days, feature adoption breadth, deviation from personal historical baseline.
+Interaction terms (sparingly): e.g., high complaints × short tenure.
+Aggregations over multiple time windows ending at T (7/30/90 days).
+Document every engineered feature’s definition and computation window.
+Stage 5: Model Selection & Training
+
+Compare a suite of classification algorithms chosen for a balance of performance and interpretability:
+
+Logistic Regression (with L1/L2 or elastic-net) – strong baseline, highly interpretable coefficients.
+Decision Tree – transparent rules, easy to visualize.
+Random Forest – robust ensemble, feature-importance rankings.
+Gradient Boosting (XGBoost, LightGBM, or CatBoost) – typically highest predictive power; still amenable to SHAP explanations.
+
+Training Protocol
+
+Use only features available at T.
+Time-based split (see Evaluation).
+Address class imbalance via class weights, undersampling of majority class on the training set only, or focal loss / calibrated probability adjustments.
+Hyperparameter tuning via time-series cross-validation or nested validation to avoid leakage.
+Prefer models that produce well-calibrated probabilities (apply isotonic or Platt scaling if needed).
+Stage 6: Model Evaluation
+
+Metrics (primary focus on the minority class and ranking quality)
+
+Precision, Recall, F1-score (at multiple decision thresholds).
+ROC-AUC and Precision-Recall AUC.
+Confusion matrix and cost-sensitive metrics (false-positive cost of unnecessary retention offers vs. false-negative cost of lost customers).
+Calibration plots and Brier score.
+Lift / gain charts and expected value of intervention under assumed retention success rates and offer costs.
+
+Validation Design (Critical)
+
+Time-based split: Train on prediction dates ≤ T_train, validate on a later contiguous period, test on the most recent held-out period. Never randomly shuffle across time.
+Multiple rolling-origin evaluations if data volume permits.
+Explicit leakage checks: verify no future information appears in features; audit feature computation code.
+Stability analysis: monitor performance degradation over successive time windows.
+Stage 7: Explainable AI
+Apply SHAP (TreeSHAP for tree ensembles, KernelSHAP or LinearSHAP for logistic regression) to obtain:
+Global feature importance and dependence plots.
+Local explanations for individual customers (which factors push risk up or down).
+Supplement with partial-dependence plots, ICE plots, and (for trees) decision-path inspection.
+Present explanations in business language (“High recent complaint volume (+0.18 risk) combined with declining usage (−0.09) …”).
+Emphasize that identified associations are predictive, not necessarily causal; causal claims require separate experimental or quasi-experimental designs.
+Stage 8: Customer Retention Strategy Recommendations
+
+Translate model outputs into actionable playbooks without claiming causation:
+
+Segment high-risk customers by dominant risk drivers (e.g., “complaint-driven”, “usage-decline”, “price-sensitivity”).
+Design tailored interventions matched to the driver (proactive support outreach, usage-education campaigns, targeted discounts or plan adjustments, loyalty rewards).
+Prioritize outreach by predicted risk × estimated lifetime value × estimated intervention success probability.
+A/B or multi-armed bandit testing of interventions to measure true incremental retention lift.
+Feedback loop: log intervention outcomes and periodically retrain the model.
+4. Recommended Tools & Stack
+Data processing: Python (pandas, polars), SQL, dbt for transformation pipelines.
+EDA & visualization: matplotlib, seaborn, plotly, or dedicated BI tools.
+Modeling: scikit-learn, XGBoost / LightGBM / CatBoost, imbalanced-learn.
+Explainability: SHAP, ELI5, or InterpretML.
+Experiment tracking: MLflow or Weights & Biases.
+Orchestration & serving: Airflow / Prefect, FastAPI or cloud model endpoints, feature store (optional but valuable for production).
+Privacy & governance: data catalog, access logging, differential-privacy techniques if required.
+5. Evaluation Methodology Summary
+Strict temporal train/validation/test split.
+Primary metrics: PR-AUC, recall at fixed precision operating points, business lift.
+Secondary: calibration, stability across time, fairness checks on protected attributes (if used).
+Continuous monitoring post-deployment: data drift, prediction drift, performance decay, and intervention effectiveness.
+6. Expected Deliverables
+Documented data dictionary and feature computation code (version-controlled).
+EDA report with key visualizations and statistical findings.
+Trained and calibrated models with performance comparison tables.
+SHAP-based global and local explanation artifacts / dashboards.
+Ranked customer risk lists and segment definitions for the retention team.
+Playbook of recommended retention actions mapped to risk-factor clusters.
+Monitoring and retraining plan.
+Executive summary highlighting expected business impact, limitations, and next experimental steps.
+7. Realistic Implementation Timeline (assuming a mid-sized data science team and reasonably clean existing data)
+Phase	Duration	Key Activities
+Data discovery, collection & privacy review	2–3 weeks	Stakeholder alignment, data extraction, dictionary
+Preprocessing & feature store setup	2–3 weeks	Cleaning, point-in-time feature engineering
+EDA & initial feature selection	1–2 weeks	Statistical analysis, visualization
+Model development & comparison	3–4 weeks	Baseline → advanced models, tuning, leakage audits
+Explainability & business translation	1–2 weeks	SHAP, segment definitions, playbook draft
+Validation, calibration & documentation	1–2 weeks	Time-based evaluation, final reports
+Pilot deployment & A/B test design	2–3 weeks	Scoring pipeline, intervention tracking
+Total (MVP to pilot)	≈ 12–18 weeks	Iterative; parallelize where possible
+
+Longer timelines apply if data quality is poor, privacy reviews are extensive, or production MLOps maturity is low.
+
+8. Guiding Principles
+Interpretability first: Prefer or always accompany black-box models with transparent explanations.
+No leakage: Enforce temporal integrity at every step.
+Privacy by design: Minimize data, audit access, document purpose.
+Reliability: Time-based validation, calibration, monitoring.
+Practical value: Optimize for actionable segments and measurable retention lift rather than pure accuracy.
+Causation caution: Predictive insights guide hypothesis generation; causal confirmation requires experiments.
+
+This plan provides a complete, production-oriented roadmap from problem definition through measurable business impact while maintaining rigorous methodological

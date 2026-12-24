@@ -1,0 +1,412 @@
+Platform: grok | Fast
+Elapsed seconds: Not measured
+
+Here’s a simple, self-contained personal finance tracker you can use immediately.
+
+What it does
+Add income & expenses manually
+Import basic CSV bank/card statements
+Categorize transactions
+Set monthly spending limits per category
+See totals, remaining budget, and spending breakdown by category
+All data stays in your browser (localStorage) — nothing is uploaded anywhere
+How to use
+Copy the entire code below
+Paste it into a text editor
+Save as finance-tracker.html
+Open the file in any browser (Chrome, Firefox, Safari, Edge)
+HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Finance Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen">
+  <div class="max-w-5xl mx-auto p-4 md:p-6">
+    <header class="mb-6">
+      <h1 class="text-2xl font-bold">💰 Finance Tracker</h1>
+      <p class="text-sm text-gray-500">Income, expenses, categories & limits — all in your browser</p>
+    </header>
+
+    <!-- Summary -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+      <div class="bg-white rounded-xl p-4 shadow-sm">
+        <div class="text-xs text-gray-500">Income</div>
+        <div id="totalIncome" class="text-xl font-semibold text-green-600">$0.00</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm">
+        <div class="text-xs text-gray-500">Expenses</div>
+        <div id="totalExpenses" class="text-xl font-semibold text-red-600">$0.00</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm">
+        <div class="text-xs text-gray-500">Net</div>
+        <div id="netBalance" class="text-xl font-semibold">$0.00</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm">
+        <div class="text-xs text-gray-500">This Month</div>
+        <div id="monthNet" class="text-xl font-semibold">$0.00</div>
+      </div>
+    </div>
+
+    <!-- Add Transaction -->
+    <div class="bg-white rounded-xl p-4 shadow-sm mb-6">
+      <h2 class="font-semibold mb-3">Add Transaction</h2>
+      <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+        <input type="date" id="txDate" class="border rounded-lg px-3 py-2 text-sm">
+        <select id="txType" class="border rounded-lg px-3 py-2 text-sm">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+        <input type="number" id="txAmount" placeholder="Amount" step="0.01" min="0" class="border rounded-lg px-3 py-2 text-sm">
+        <select id="txCategory" class="border rounded-lg px-3 py-2 text-sm"></select>
+        <input type="text" id="txDesc" placeholder="Description" class="border rounded-lg px-3 py-2 text-sm">
+        <button onclick="addTransaction()" class="bg-blue-600 text-white rounded-lg px-4 py-2 text-sm font-medium hover:bg-blue-700">Add</button>
+      </div>
+    </div>
+
+    <!-- Import CSV -->
+    <div class="bg-white rounded-xl p-4 shadow-sm mb-6">
+      <h2 class="font-semibold mb-2">Import Bank / Card Statement (CSV)</h2>
+      <p class="text-xs text-gray-500 mb-2">Expected columns (any order): Date, Description, Amount. Negative = expense, positive = income (or use Type column).</p>
+      <input type="file" id="csvFile" accept=".csv" class="text-sm" onchange="importCSV(event)">
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 mb-6">
+      <!-- Categories & Limits -->
+      <div class="bg-white rounded-xl p-4 shadow-sm">
+        <h2 class="font-semibold mb-3">Categories & Monthly Limits</h2>
+        <div class="flex gap-2 mb-3">
+          <input type="text" id="newCatName" placeholder="New category" class="border rounded-lg px-3 py-2 text-sm flex-1">
+          <input type="number" id="newCatLimit" placeholder="Limit ($)" step="1" min="0" class="border rounded-lg px-3 py-2 text-sm w-24">
+          <button onclick="addCategory()" class="bg-gray-800 text-white rounded-lg px-3 py-2 text-sm">Add</button>
+        </div>
+        <div id="categoryList" class="space-y-2 max-h-64 overflow-y-auto text-sm"></div>
+      </div>
+
+      <!-- Category Spending Chart -->
+      <div class="bg-white rounded-xl p-4 shadow-sm">
+        <h2 class="font-semibold mb-3">Spending by Category (This Month)</h2>
+        <canvas id="categoryChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- Transactions -->
+    <div class="bg-white rounded-xl p-4 shadow-sm">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="font-semibold">Transactions</h2>
+        <button onclick="clearAll()" class="text-xs text-red-500 hover:underline">Clear all data</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-gray-500 border-b">
+              <th class="py-2">Date</th>
+              <th>Type</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th class="text-right">Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="txTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default categories
+    const DEFAULT_CATS = [
+      { name: "Food", limit: 400 },
+      { name: "Transport", limit: 150 },
+      { name: "Housing", limit: 1200 },
+      { name: "Entertainment", limit: 100 },
+      { name: "Shopping", limit: 200 },
+      { name: "Utilities", limit: 150 },
+      { name: "Health", limit: 100 },
+      { name: "Salary", limit: 0 },
+      { name: "Other", limit: 0 }
+    ];
+
+    let data = JSON.parse(localStorage.getItem("financeData")) || {
+      transactions: [],
+      categories: DEFAULT_CATS
+    };
+
+    let chart = null;
+
+    function save() {
+      localStorage.setItem("financeData", JSON.stringify(data));
+      render();
+    }
+
+    function formatMoney(n) {
+      return "$" + Number(n).toFixed(2);
+    }
+
+    function currentMonth() {
+      const now = new Date();
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    }
+
+    function addTransaction() {
+      const date = document.getElementById("txDate").value;
+      const type = document.getElementById("txType").value;
+      const amount = parseFloat(document.getElementById("txAmount").value);
+      const category = document.getElementById("txCategory").value;
+      const desc = document.getElementById("txDesc").value.trim();
+
+      if (!date || isNaN(amount) || amount <= 0 || !category) {
+        alert("Please fill date, amount and category");
+        return;
+      }
+
+      data.transactions.push({
+        id: Date.now(),
+        date,
+        type,
+        amount,
+        category,
+        desc: desc || category
+      });
+
+      // Clear form
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txDesc").value = "";
+      save();
+    }
+
+    function deleteTransaction(id) {
+      data.transactions = data.transactions.filter(t => t.id !== id);
+      save();
+    }
+
+    function addCategory() {
+      const name = document.getElementById("newCatName").value.trim();
+      const limit = parseFloat(document.getElementById("newCatLimit").value) || 0;
+      if (!name) return;
+      if (data.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        alert("Category already exists");
+        return;
+      }
+      data.categories.push({ name, limit });
+      document.getElementById("newCatName").value = "";
+      document.getElementById("newCatLimit").value = "";
+      save();
+    }
+
+    function updateLimit(name, value) {
+      const cat = data.categories.find(c => c.name === name);
+      if (cat) {
+        cat.limit = parseFloat(value) || 0;
+        save();
+      }
+    }
+
+    function deleteCategory(name) {
+      if (!confirm("Delete category \"" + name + "\"? Existing transactions keep the name.")) return;
+      data.categories = data.categories.filter(c => c.name !== name);
+      save();
+    }
+
+    function clearAll() {
+      if (!confirm("Delete ALL data? This cannot be undone.")) return;
+      data = { transactions: [], categories: DEFAULT_CATS };
+      save();
+    }
+
+    function importCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result;
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) {
+          alert("Empty or invalid CSV");
+          return;
+        }
+        const headers = lines[0].split(",").map(h => h.trim().toLowerCase().replace(/"/g, ""));
+        const dateIdx = headers.findIndex(h => h.includes("date"));
+        const descIdx = headers.findIndex(h => h.includes("desc") || h.includes("narration") || h.includes("memo") || h.includes("particular"));
+        const amountIdx = headers.findIndex(h => h.includes("amount") || h.includes("value") || h.includes("debit") || h.includes("credit"));
+        const typeIdx = headers.findIndex(h => h.includes("type") || h.includes("dr/cr"));
+
+        if (dateIdx === -1 || amountIdx === -1) {
+          alert("Could not find Date and Amount columns. Please check your CSV.");
+          return;
+        }
+
+        let added = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(",").map(c => c.trim().replace(/"/g, ""));
+          if (cols.length < 2) continue;
+          let amount = parseFloat(cols[amountIdx].replace(/[^0-9.-]/g, ""));
+          if (isNaN(amount) || amount === 0) continue;
+
+          let type = "expense";
+          if (typeIdx !== -1) {
+            const t = cols[typeIdx].toLowerCase();
+            if (t.includes("credit") || t.includes("cr") || t.includes("income")) type = "income";
+          } else if (amount < 0) {
+            amount = Math.abs(amount);
+            type = "expense";
+          } else {
+            type = "income";
+          }
+
+          let dateStr = cols[dateIdx];
+          // Try to normalize date
+          let d = new Date(dateStr);
+          if (isNaN(d)) {
+            // try DD/MM/YYYY
+            const parts = dateStr.split(/[\/\-\.]/);
+            if (parts.length === 3) {
+              d = new Date(parts[2], parts[1] - 1, parts[0]);
+            }
+          }
+          if (isNaN(d)) continue;
+          const iso = d.toISOString().slice(0, 10);
+
+          const desc = descIdx !== -1 ? cols[descIdx] : "Imported";
+          data.transactions.push({
+            id: Date.now() + i,
+            date: iso,
+            type,
+            amount: Math.abs(amount),
+            category: "Other",
+            desc
+          });
+          added++;
+        }
+        save();
+        alert("Imported " + added + " transactions. Please categorize them.");
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function render() {
+      // Populate category select
+      const select = document.getElementById("txCategory");
+      select.innerHTML = data.categories.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+
+      // Set today's date if empty
+      if (!document.getElementById("txDate").value) {
+        document.getElementById("txDate").value = new Date().toISOString().slice(0, 10);
+      }
+
+      // Totals
+      let income = 0, expenses = 0, monthIncome = 0, monthExpenses = 0;
+      const month = currentMonth();
+      const catSpent = {};
+
+      data.transactions.forEach(t => {
+        if (t.type === "income") {
+          income += t.amount;
+          if (t.date.startsWith(month)) monthIncome += t.amount;
+        } else {
+          expenses += t.amount;
+          if (t.date.startsWith(month)) {
+            monthExpenses += t.amount;
+            catSpent[t.category] = (catSpent[t.category] || 0) + t.amount;
+          }
+        }
+      });
+
+      document.getElementById("totalIncome").textContent = formatMoney(income);
+      document.getElementById("totalExpenses").textContent = formatMoney(expenses);
+      document.getElementById("netBalance").textContent = formatMoney(income - expenses);
+      document.getElementById("monthNet").textContent = formatMoney(monthIncome - monthExpenses);
+
+      // Category list with limits
+      const list = document.getElementById("categoryList");
+      list.innerHTML = data.categories.map(c => {
+        const spent = catSpent[c.name] || 0;
+        const limit = c.limit || 0;
+        const pct = limit > 0 ? Math.min(100, (spent / limit) * 100) : 0;
+        const over = limit > 0 && spent > limit;
+        return `
+          <div class="border rounded-lg p-2">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-medium">${c.name}</span>
+              <div class="flex items-center gap-2">
+                <input type="number" value="${limit}" min="0" step="10"
+                       class="w-20 border rounded px-1 py-0.5 text-xs"
+                       onchange="updateLimit('${c.name}', this.value)">
+                <button onclick="deleteCategory('${c.name}')" class="text-red-400 text-xs">✕</button>
+              </div>
+            </div>
+            <div class="text-xs text-gray-500 mb-1">
+              Spent: ${formatMoney(spent)} ${limit > 0 ? `/ ${formatMoney(limit)}` : "(no limit)"}
+              ${over ? '<span class="text-red-600 font-medium"> OVER</span>' : ""}
+            </div>
+            ${limit > 0 ? `
+              <div class="w-full bg-gray-200 rounded-full h-1.5">
+                <div class="h-1.5 rounded-full ${over ? 'bg-red-500' : 'bg-blue-500'}" style="width:${pct}%"></div>
+              </div>` : ""}
+          </div>`;
+      }).join("");
+
+      // Transactions table (newest first)
+      const sorted = [...data.transactions].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      document.getElementById("txTable").innerHTML = sorted.map(t => `
+        <tr class="border-b last:border-0 hover:bg-gray-50">
+          <td class="py-2">${t.date}</td>
+          <td><span class="px-1.5 py-0.5 rounded text-xs ${t.type === 'income' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${t.type}</span></td>
+          <td>${t.category}</td>
+          <td class="max-w-[180px] truncate">${t.desc}</td>
+          <td class="text-right font-medium ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}">
+            ${t.type === 'income' ? '+' : '-'}${formatMoney(t.amount)}
+          </td>
+          <td class="text-right">
+            <button onclick="deleteTransaction(${t.id})" class="text-red-400 hover:text-red-600 text-xs">Delete</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="py-4 text-center text-gray-400">No transactions yet</td></tr>`;
+
+      // Chart
+      const labels = Object.keys(catSpent);
+      const values = Object.values(catSpent);
+      const ctx = document.getElementById("categoryChart").getContext("2d");
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: labels.length ? labels : ["No data"],
+          datasets: [{
+            data: values.length ? values : [1],
+            backgroundColor: [
+              "#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6",
+              "#ec4899", "#06b6d4", "#84cc16", "#f97316", "#6366f1"
+            ]
+          }]
+        },
+        options: {
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } }
+          },
+          cutout: "55%"
+        }
+      });
+    }
+
+    // Init
+    render();
+  </script>
+</body>
+</html>
+Quick tips
+Set limits: In the “Categories & Monthly Limits” section, type a number next to any category.
+Import CSV: Most banks let you download transactions as CSV. The importer looks for Date + Amount columns (and optionally Description / Type). After import, change the category of each transaction if needed.
+Edit categories: You can add your own (e.g. “Subscriptions”, “Coffee”) and set limits.
+Data is stored only in your browser. Clearing browser data or using a different device will lose it (you can later export if you want).
+
+If you need any changes (multi-currency, export to CSV, better CSV mapping for your specific bank, dark mode, etc.), just tell me.

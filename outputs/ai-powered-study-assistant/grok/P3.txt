@@ -1,0 +1,158 @@
+Platform: grok | Fast
+Elapsed seconds: < 48
+
+1. Product Name and Tagline
+
+Name: Lectura
+Tagline: Turn lectures into mastery. Less stress, smarter study.
+
+2. Problem Statement
+
+University students routinely face:
+
+Overloaded course loads with dense lecture slides (PDF/PPT) that are hard to review efficiently.
+Difficulty extracting key concepts, definitions, and formulas from materials.
+Ineffective exam preparation due to lack of targeted practice and weak-area identification.
+Fragmented academic management (deadlines, grades, priorities) that increases stress and reduces learning efficiency.
+
+Existing tools are either generic note-takers, basic flashcard apps, or calendar systems that do not deeply integrate uploaded course materials with personalized scheduling and adaptive practice. Students need a single, trustworthy system that transforms raw lecture content into structured, actionable learning resources while actively managing their academic load.
+
+3. Target Audience and User Personas
+
+Primary Audience: Undergraduate and graduate university students (ages 18–28) taking STEM, social science, or interdisciplinary courses with significant lecture-slide content and formula-heavy material.
+
+Personas:
+
+Alex, 2nd-year Engineering student – Juggles 5 technical courses. Struggles to extract formulas and understand variable meanings from dense slides. Needs clear explanations, worked examples, and priority scheduling around midterms.
+Maya, 3rd-year Biology major – Strong conceptually but weak at self-assessment. Wants practice questions tied to specific lectures, weak-area feedback, and revision reminders without overwhelming notifications.
+Jordan, Graduate student (mixed methods) – Manages research + coursework. Needs reliable summaries with slide references, grade tracking, and a clean dashboard that works on mobile between labs and classes.
+
+4. Proposed Solution
+
+Lectura is an AI-powered study assistant that converts uploaded lecture slides into structured learning assets (summaries, concept maps, formula explanations) while providing academic management, adaptive exam practice, and personalized prioritization. It keeps all AI outputs grounded in the student’s own materials, clearly labels generated content, and focuses on reducing cognitive load rather than adding features.
+
+5. Core Features and Functionalities
+
+A. Intelligent Slide Analysis
+
+Upload PDF or PowerPoint files.
+Generate concise, structured summaries (key points + hierarchy).
+Extract essential concepts and definitions.
+Always reference original slide numbers.
+Flag low-confidence extractions for user review.
+
+B. Formula Extraction and Explanation
+
+Detect mathematical formulas (including multi-line and nested expressions).
+Explain each variable, units, and typical application conditions.
+Provide step-by-step numerical examples clearly labeled as AI-generated.
+Highlight common calculation mistakes.
+Flag ambiguous or poorly rendered formulas for human verification; never invent formulas.
+
+C. AI-Powered Exam Preparation
+
+Generate open-ended and calculation-based practice questions grounded in uploaded materials.
+Adjustable difficulty (foundational → advanced).
+Detailed answer keys and worked solutions (AI examples labeled as such).
+Analyze student responses to surface weak areas.
+Recommend targeted revision materials (specific slides + concepts).
+Explicit disclaimer: questions are for practice only and are not guaranteed to appear on actual exams.
+
+D. Academic Management
+
+Track courses, assignments, exam dates, and grades.
+Auto-generate personalized daily and weekly study schedules.
+Prioritize subjects by deadline proximity + performance signals.
+Configurable notifications and revision reminders (user controls frequency and channels).
+
+E. Interface & Experience
+
+Professional modern dark theme with high contrast and accessibility considerations.
+Centralized academic dashboard.
+Clear progress indicators and interactive calendar.
+Fully responsive (mobile-first for on-the-go review; desktop for deep study sessions).
+
+6. User Journey
+
+Onboarding – Create account → add courses → set notification preferences → optional grade import or manual entry.
+Upload & Process – Upload lecture slides → Lectura processes and surfaces summary + formula cards with slide references.
+Study Session – Review structured summary → open formula explanations → attempt generated practice questions → receive weak-area insights.
+Planning – View dashboard calendar and priority list → accept or adjust AI-suggested study blocks.
+Ongoing – Receive controlled reminders → update grades → re-prioritize as deadlines approach.
+Exam Prep Loop – Generate focused practice sets → review solutions → revisit recommended slides.
+
+7. Dashboard and Interface Structure
+
+Dark-themed layout (consistent across devices):
+
+Top navigation: Courses | Dashboard | Library | Practice | Settings
+Main Dashboard:
+Today’s prioritized tasks + upcoming deadlines
+Progress rings (per course completion / mastery estimates)
+Interactive calendar (assignments, exams, study blocks)
+Quick-upload area and recent lecture cards
+Course View: Slide library → Summary cards → Formula bank → Practice history
+Practice Hub: Difficulty selector, weak-area filters, session history
+Mobile: Bottom tab bar, swipeable cards, condensed calendar
+
+All AI-generated content carries clear visual labels (“AI Summary”, “AI Example”, “AI Practice Question”).
+
+8. AI Capabilities and Limitations
+
+Capabilities:
+
+Grounded extraction and summarization from uploaded PDFs/PPTs.
+Formula detection + variable/unit/condition explanation + worked examples.
+Adaptive question generation and weak-area detection based on student answers.
+Schedule optimization using deadlines + performance signals.
+
+Limitations (explicitly communicated to users):
+
+Never fabricates formulas, references, or lecture content.
+All examples and practice questions are AI-generated and labeled; they are not exam guarantees.
+Ambiguous or low-quality scans are flagged for human review.
+Performance estimates are directional, not absolute predictors.
+Privacy: student data and uploaded materials stay under user control; no selling of academic data.
+
+9. Minimum Viable Product (MVP)
+
+Scope (realistic first release):
+
+PDF + PPT upload and processing.
+Structured summaries with slide-number references.
+Formula detection, explanation, and labeled numerical examples.
+Basic practice question generation (open-ended + calculation) with answer keys.
+Course + assignment + exam tracking.
+Simple priority-based weekly schedule and user-controlled notifications.
+Dark-themed responsive dashboard (web + mobile web).
+Clear AI labeling and privacy controls.
+
+Out of scope for MVP: Advanced adaptive mastery models, multi-modal video lecture support, social/collaborative features, deep LMS integrations.
+
+10. Competitive Advantages
+
+Deep grounding in the student’s own lecture materials (not generic knowledge bases).
+Integrated formula intelligence with explanations, examples, and mistake highlighting.
+Unified academic management + adaptive practice in one focused product.
+Transparent AI (labels, limitations, no exam guarantees).
+Student-controlled notifications and privacy-first design.
+Clean, low-complexity dark interface optimized for actual study rather than engagement metrics.
+
+11. Potential Revenue Model
+
+Freemium: Core upload + limited summaries and basic tracking free.
+Student Pro (subscription): Unlimited processing, advanced practice generation, priority scheduling, weak-area analytics, export options.
+Institutional / Department licenses: Bulk seats, admin analytics (anonymized), optional LMS integration (post-MVP).
+Optional one-time packs for intensive exam periods.
+
+12. Success Metrics
+
+Adoption: Weekly active users, average lectures processed per user.
+Engagement: Practice sessions completed, schedule adherence rate, return rate within 7 days.
+Learning outcomes (proxy): Weak-area improvement over time, self-reported confidence scores.
+Retention: 30-day and semester retention.
+Satisfaction: NPS / CSAT, feature-specific ratings (summaries, formulas, scheduling).
+Business: Conversion to paid, churn, average revenue per user.
+Quality: % of AI outputs flagged by users as inaccurate, time-to-first-value after upload.
+
+Lectura is designed to be realistic, privacy-respecting, and tightly focused on the highest-pain student workflows: turning dense slides into usable knowledge, mastering formulas, preparing effectively for exams, and managing the academic calendar without added stress.

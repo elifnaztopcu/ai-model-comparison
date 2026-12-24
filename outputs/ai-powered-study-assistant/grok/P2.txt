@@ -1,0 +1,111 @@
+Platform: grok | Fast
+Elapsed seconds: < 122
+
+StudyForge AI — a focused, AI-powered study companion built exclusively for university students. It turns lecture materials into structured understanding, realistic practice, and adaptive schedules while staying deliberately minimal so students spend time learning, not navigating features.
+
+Core Product Vision
+
+StudyForge prioritizes four principles:
+
+Simplicity: One clean dark interface, zero social feeds, no gamification noise.
+Academic accuracy: Summaries, formulas, and practice stay tightly grounded in the student’s own uploaded materials.
+Productivity: Automatic prioritization of what matters next (exams, weak topics, deadlines).
+Personalized learning: Every recommendation, schedule, and practice set adapts to the individual student’s progress, available time, and performance.
+Main Feature Set
+
+1. Intelligent Learning from Uploads
+
+Upload lecture slides (PDF and PowerPoint/PPTX).
+AI generates short, structured summaries: key points only, no filler.
+Automatic extraction of formulas with:
+Clear variable definitions
+Units and assumptions
+1–2 worked examples derived from or closely matching the lecture content
+Concept cards highlighting:
+Essential ideas
+Common student mistakes (inferred from typical error patterns + material context)
+Topics flagged for extra attention based on density, complexity, or exam weighting signals in the slides
+
+2. Exam Preparation Engine
+
+Generates practice exams from the uploaded materials:
+Open-ended conceptual questions
+Calculation / multi-step problems
+After submission, provides detailed step-by-step solutions with explanations of why each step is taken.
+Performance analytics identify weak areas and recommend specific lecture sections or concept cards for revision.
+Clear labeling distinguishes:
+Source-based practice (questions directly derived from the uploaded content)
+Exam-style predictions (plausible variations and higher-order applications grounded in the material, explicitly marked as such)
+
+3. Academic Management & Scheduling
+
+Track exams, assignments, deadlines, and grades in one place.
+Generate personalized daily and weekly study schedules based on:
+Upcoming exam dates
+Estimated remaining study hours
+Current weak topics
+User-defined available time blocks
+Smart reminders for:
+Upcoming exams and deadlines
+Daily study goals
+Weak topics that need revision
+Progress visibility without overwhelming the student.
+
+4. Design & Experience
+
+Modern professional dark theme (deep charcoal/near-black backgrounds, soft accent colors for focus states, high-contrast readable text).
+Clean dashboard as the single home screen.
+Distraction-free study mode: when reviewing materials or taking practice, UI chrome is minimized.
+Fully responsive: desktop for deep work, mobile for quick reviews and schedule checks.
+Intuitive navigation limited to Dashboard, Materials, Practice, Schedule, and Progress.
+User Journey
+
+Onboarding (2–3 minutes)
+Create account → set semester end date and typical weekly study hours → optionally import existing calendar/deadlines → upload first set of lecture slides.
+
+Material Processing
+Student uploads PDF/PPT → AI processes in the background → receives summary + formula cards + concept highlights. Student can pin, edit lightly, or mark sections as “mastered / needs work.”
+
+Daily Use
+Open app → Dashboard shows today’s focus (priority topics + study block) → enter focused study or practice session → complete work → receive immediate feedback and updated weak-area recommendations.
+
+Exam Cycle
+As an exam approaches, the schedule automatically increases relevant practice volume. Student generates a practice exam → completes it → reviews detailed solutions → receives a revision plan targeting identified gaps. Source-based vs. prediction questions remain clearly separated.
+
+Ongoing Loop
+Grades and completed work feed back into the model, refining future schedules and practice difficulty. Reminders keep the student on track without constant checking.
+
+Dashboard Structure
+
+A single, calm home screen with four primary zones (dark theme, generous spacing, clear hierarchy):
+
+Today’s Focus (top): Prioritized study block + one primary weak topic or upcoming exam preparation task.
+Upcoming (left/center): Next 3–5 exams/deadlines with countdown and readiness indicator.
+Progress Snapshot (right): Simple visual of coverage vs. mastery per course + recent practice scores.
+Quick Actions (bottom or floating): Upload material, Generate practice, View schedule, Review weak topics.
+
+Secondary screens remain sparse: Materials library (organized by course), Practice history with performance trends, Schedule calendar view, and a lightweight Progress page with exportable insights.
+
+AI Capabilities (Under the Hood, Student-Facing Results)
+Document understanding specialized for lecture slides (structure, equations, diagrams via OCR + layout analysis).
+Grounded summarization and question generation that stays faithful to the uploaded content.
+Performance diagnosis that maps mistakes back to specific concepts or lecture sections.
+Constraint-based scheduling that respects real available time and exam proximity.
+Transparent labeling of source-derived vs. extrapolated content to maintain academic integrity and student trust.
+
+All processing emphasizes accuracy over volume: shorter, higher-signal outputs preferred.
+
+Competitive Advantages
+Material-grounded first: Unlike general chatbots, every summary, formula explanation, and practice question is anchored in the student’s actual lectures, reducing hallucination risk and increasing relevance.
+Exam realism with honesty: Explicit separation of practice grounded in sources versus exam-style predictions builds trust and teaches students the difference.
+Schedule that actually adapts: Combines deadlines, performance data, and declared availability into realistic daily/weekly plans instead of generic to-do lists.
+Deliberately minimal interface: Dark, focused, low-distraction design contrasts with feature-bloated productivity apps and brightly gamified learning platforms.
+University-student specificity: Workflow assumes courses, lecture slides, midterms/finals, and graded assignments rather than generic lifelong learning or K-12 content.
+Privacy and control: Students own their materials and progress data; AI recommendations remain explainable and editable.
+Success Metrics (Product Level)
+Time from upload to usable summary/practice < a few minutes.
+Students report higher perceived readiness and lower last-minute cramming.
+Measurable reduction in weak-topic recurrence after recommended revision.
+High retention driven by usefulness rather than engagement tricks.
+
+StudyForge AI exists to make the academic workload feel manageable and the learning process more deliberate. It does less, but does the essential work of turning lecture materials into understanding, practice, and a realistic plan—without adding cognitive load of its own.
