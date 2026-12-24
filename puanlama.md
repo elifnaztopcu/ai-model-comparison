@@ -43,7 +43,7 @@ Add the five scores for a total out of 5. Calculate the model's task average onl
 | ChatGPT | — | — | — | — | — |
 | Gemini | — | — | — | — | — |
 | Claude | — | — | — | — | — |
-| DeepSeek | — | — | — | — | — |
+| Mistral | [3](outputs/personal-finance-tracker/mistral/P0.md) | — | — | — | — |
 | Grok | — | — | — | — | — |
 
 ## Futuristic Istanbul
@@ -79,7 +79,7 @@ Add the five scores for a total out of 5. Calculate the model's task average onl
 | ChatGPT | — | — | — | — | — |
 | Gemini | — | — | — | — | — |
 | Claude | — | — | — | — | — |
-| DeepSeek | — | — | — | — | — |
+| Mistral | — | — | — | — | — |
 | Grok | — | — | — | — | — |
 
 ## Customer Churn Prediction
@@ -97,5 +97,5 @@ Add the five scores for a total out of 5. Calculate the model's task average onl
 | ChatGPT | — | — | — | — | — |
 | Gemini | — | — | — | — | — |
 | Claude | — | — | — | — | — |
-| DeepSeek | — | — | — | — | — |
+| Mistral | — | — | — | — | — |
 | Grok | — | — | — | — | — |

@@ -13,7 +13,7 @@ Does a more detailed prompt improve the result enough to justify the extra time 
 
 ## Model selection
 
-The five planned platforms are ChatGPT, Gemini, Claude, DeepSeek and Grok. These are platform names. The run log will identify the actual model and access tier where available. Image generation requires five distinct image models. Their availability still needs to be confirmed.
+The five planned platforms are ChatGPT, Gemini, Claude, Mistral and Grok. These are platform names. The run log will identify the actual model and access tier where available. Image generation requires five distinct image models. Their availability still needs to be confirmed.
 
 ## Experiment design
 
@@ -30,4 +30,4 @@ The target is **16 prompts and 80 outputs**. Save the drafting requests for P1�
 
 [Benchmark selection and limitations](benchmark.md)
 
-**Progress** — Tasks selected. No experimental results reported yet.
+**Progress** — All 16 prompts are ready. Testing is in progress. See the [scorecards](puanlama.md) and [run records](outputs/).
