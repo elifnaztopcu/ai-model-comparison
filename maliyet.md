@@ -101,3 +101,5 @@ These published plan descriptions contextualize access; none establish actual ma
 25 Dec: Grok churn P1 original chat was recovered. Previously logged capture elapsed <=59 seconds remains an upper bound; no new generation or fee. [Original source](outputs/customer-churn-prediction/grok/P1-source.md).
 
 25 Dec: Ideogram 4 P0 (20 steps, 1024x1024, seed 1578243419, local Qwen rewrite), original visually inspected and author screenshot supplied; 3.5/5. Public demo, no purchase recorded. Reliable generation time and marginal cost unknown. Both new image binaries still need local archival. [Demo](https://huggingface.co/spaces/ideogram-ai/ideogram4).
+
+Qwen Image 2.1 and Ideogram 4 are supplemental image experiments excluded from the primary 80, with no measured time or verified marginal cost.

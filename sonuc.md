@@ -1,16 +1,16 @@
 # Task 3 - Interim comparison report
 
-**Status: 25 December 2026.** All 16 prompts have been prepared. 61 of 80 planned trials have provisional scores (76.25%). 55 scored trials have local output evidence; four ChatGPT responses and two inspected images have linked evidence but no local original export. The author supplied screenshots for both images in chat. The original Grok churn P1 response was reopened, its ending verified and restored, and the trial scored. This is an interim report, not a claim that all 80 trials were completed.
+**Status: 25 December 2026.** All 16 prompts have been prepared. 59 of 80 planned primary trials have provisional scores (73.75%). 55 scored trials have local output evidence; four ChatGPT responses have linked evidence but no local original export. Two additional image runs were scored separately using inspected original links and author screenshots in chat; they are not included in the primary count. The original Grok churn P1 response was reopened, its ending verified and restored, and the trial scored. This is an interim report, not a claim that all 80 trials were completed.
 
 ## Coverage
 
 | Task | Scored / planned | Remaining |
 | --- | ---: | --- |
 | Personal Finance Tracker | 14 / 20 | 6 |
-| Futuristic Istanbul | 10 / 20 | 10 |
+| Futuristic Istanbul | 8 / 20 | 12 |
 | AI-Powered Study Assistant | 20 / 20 | 0 |
 | Customer Churn Prediction | 17 / 20 | 3 |
-| **Total** | **61 / 80** | **19** |
+| **Total** | **59 / 80** | **21** |
 
 ## Findings based on matched runs
 
@@ -24,7 +24,7 @@ Only models with all four scored prompt variants are included in each row below.
 | Churn | 4 | 4.75 | 4.88 | 5.00 | 4.88 |
 
 - **Finance:** a more detailed prompt did not guarantee a usable artifact. Gemini P3 supplied sample CSV and instructions but no accessible HTML. Claude delivered all four artifacts; scores remain provisional because browser execution has not been independently checked. Mistral P0 also exposed a sample transaction classification error.
-- **Image:** both image systems visually preserve historic buildings and introduce modern transport, but landmark arrangement is geographically doubtful. Nano Banana 3 and OpenAI ImageGen have all four variants. Qwen Image 2.1 P0 scored 4/5 and Ideogram 4 P0 scored 3.5/5 after original images were inspected. Qwen has a clean but generic skyline; Ideogram has stronger heritage cues but duplicated text and garbled signage. Five-model image ranking is not possible yet.
+- **Image:** both image systems visually preserve historic buildings and introduce modern transport, but landmark arrangement is geographically doubtful. Nano Banana 3 and OpenAI ImageGen have all four variants. In supplemental trials excluded from the primary count, Qwen Image 2.1 P0 scored 4/5 and Ideogram 4 P0 scored 3.5/5 after original images were inspected. Qwen has a clean but generic skyline; Ideogram has stronger heritage cues but duplicated text and garbled signage. Five-model image ranking is not possible yet.
 - **Study assistant:** the largest observed gains occur from P0 to P1/P2. Some P0 responses recommend existing tools instead of defining a new product. P2's explicit constraints yield more actionable proposals with study workflows and dashboard structure. The complete-set comparison favors P2, but does not isolate prompt length or format from task specificity.
 - **Churn:** all complete model sets score strongly. P2 and P3 narrow the problem to banking and a 60-day horizon; this contextual change confounds the effect of prompt construction. Mistral P3 incorrectly suggests selecting a model on the final test set. Validation should be used for selection.
 
@@ -42,8 +42,7 @@ Only models with all four scored prompt variants are included in each row below.
 | --- | --- | --- |
 | Finance | ChatGPT | P1, P2, P3 |
 | Finance | Grok | P1, P2, P3 |
-| Istanbul | Qwen Image 2.1 and Ideogram 4 | P1, P2, P3 for each |
-| Istanbul | One additional distinct image model | P0, P1, P2, P3 |
+| Istanbul | Claude, Mistral, Grok | P0, P1, P2, P3 for each (image generation access not established) |
 | Churn | ChatGPT | P1, P2, P3 |
 
 Also export the four linked ChatGPT responses locally, verify finance runtime behavior with the supplied fictional CSV data, and record the model IDs and costs where the service makes them available. Resume only where models are accessible; do not invent missing outputs, times or costs.

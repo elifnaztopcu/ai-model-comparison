@@ -23,7 +23,7 @@ GenEval is the additional reference selected beyond the assignment list. The Ist
 - For product design, the P0 wording allowed different interpretations. Gemini recommended existing tools, while Mistral simulated slide analysis. P1 explicitly asked for a proposal and both responses delivered one. Changes in the deliverable and prompt length are confounded.
 - Churn P0 and P1 concern general subscriptions. P2 and P3 narrow the task to banking and 60 days. The scores cannot isolate prompt structure from the extra context.
 
-See the [component scores and outputs](puanlama.md#evidence-and-component-scores). Nano Banana 3 produced four screenshots. P2 shows the requested street, aircraft and bridge, while P3 shifts to an elevated viewpoint. GenEval-style object checks help identify omissions but cannot verify local geography. At the time of this initial observation only one image model was available. The current dataset has four scored image models, two with complete four-run sets, but only Nano Banana 3 has an identifiable Arena model match; see the updated comparison below.
+See the [component scores and outputs](puanlama.md#evidence-and-component-scores). Nano Banana 3 produced four screenshots. P2 shows the requested street, aircraft and bridge, while P3 shifts to an elevated viewpoint. GenEval-style object checks help identify omissions but cannot verify local geography. At the time of this initial observation only one image model was available. The current dataset has two primary scored image models with complete four-run sets, plus two supplemental image models, but only Nano Banana 3 has an identifiable Arena model match; see the updated comparison below.
 
 ## Verified external benchmark research (25 December 2026)
 
@@ -61,9 +61,9 @@ Claude's model name and effort match the recorded UI label, although the API fal
 | Nano Banana 3 | Arena Text-to-Image, photorealistic/cinematic | **1,343**, rank 8/90 | Leaderboard 2026-12-16; retrieved 2026-12-25 | [Arena model categories](https://arena.ai/leaderboard/image/text-to-image/models/gemini-nano-banana-3-jjha) |
 | Nano Banana 3 | AA-Image-T2I v2.1, overall | **1,214 +/- 13 Elo**, rank 5 (rank range 3-7; 5,504 samples) | Dynamic leaderboard snapshot retrieved 2026-12-25 | [AA official leaderboard](https://artificialanalysis.ai/embed/text-to-image-leaderboard/leaderboard/text-to-image) |
 | OpenAI ImageGen | Exact model and effort unknown | N/A | Checked 2026-12-25 | [Run evidence](maliyet.md) |
-| Qwen-Image-2.1 (P0 scored) | AA-Image-T2I v2.1, overall | **1,046 +/- 11 Elo**, rank 33 (rank range 32-36; 7,390 samples) | Dynamic leaderboard snapshot retrieved 2026-12-25 | [AA official leaderboard](https://artificialanalysis.ai/embed/text-to-image-leaderboard/leaderboard/text-to-image) |
-| Ideogram 4 (demo; configuration unknown) | AA-Image-T2I v2.1, Ideogram 4.0 (conditional reference) | **1,001 +/- 9 Elo**, rank 57 (rank range 54-63; 11,698 samples) | Retrieved 2026-12-25; released June 2026 | [AA official leaderboard](https://artificialanalysis.ai/image/leaderboard/text-to-image/) |
-| One remaining planned image slot | No model selected or scored | N/A | Checked 2026-12-25 | [Run evidence](sonuc.md) |
+| Qwen-Image-2.1 (supplemental P0) | AA-Image-T2I v2.1, overall | **1,046 +/- 11 Elo**, rank 33 (rank range 32-36; 7,390 samples) | Dynamic leaderboard snapshot retrieved 2026-12-25 | [AA official leaderboard](https://artificialanalysis.ai/embed/text-to-image-leaderboard/leaderboard/text-to-image) |
+| Ideogram 4 (supplemental; configuration unknown) | AA-Image-T2I v2.1, Ideogram 4.0 (conditional reference) | **1,001 +/- 9 Elo**, rank 57 (rank range 54-63; 11,698 samples) | Retrieved 2026-12-25; released June 2026 | [AA official leaderboard](https://artificialanalysis.ai/image/leaderboard/text-to-image/) |
+| Claude, Mistral, Grok image slots | No image output scored | N/A | Checked 2026-12-25 | [Run evidence](sonuc.md) |
 
 Qwen and Ideogram P0 original images were subsequently inspected and scored; original binaries are not yet locally archived. Ideogram 4.0 is a conditional family reference; the demo used local Qwen rewriting and unspecified quantization, so it is not an exact configuration match. External ratings are not experiment results. OpenAI ImageGen has four scored outputs but no exact backend version in the run log; assigning GPT Image 2.5 or 2.6 scores would be speculation. Arena and AA image ratings have different voter populations and rating scales, so 1,341 and 1,214 cannot be directly compared. The dynamic AA values and ranks are a dated retrieval snapshot, not fixed model properties.
 
@@ -74,7 +74,7 @@ Qwen and Ideogram P0 original images were subsequently inspected and scored; ori
 
 ### Comparison with our recorded experiment
 
-All local averages are from [puanlama.md](puanlama.md), with four scored variants required per task. Status: **61/80 scored, 19 pending**, including provisional and partly inaccessible evidence as described in [sonuc.md](sonuc.md). The previously incomplete Grok churn P1 was recovered from its original session and scored; Qwen and Ideogram P0 were newly scored; all prior scores were preserved.
+All local averages are from [puanlama.md](puanlama.md), with four scored variants required per task. Status: **59/80 primary scored, 21 pending; two supplemental scored**, including provisional and partly inaccessible evidence as described in [sonuc.md](sonuc.md). The previously incomplete Grok churn P1 was recovered from its original session and scored; Qwen and Ideogram P0 were scored as supplemental runs, excluded from the primary count; all prior scores were preserved.
 
 | Local task | Claude Sonnet 5.6 Medium / 5 | Gemini Helium / 5 | Interpretation against external evidence |
 | --- | ---: | ---: | --- |
@@ -86,8 +86,8 @@ All local averages are from [puanlama.md](puanlama.md), with four scored variant
 | --- | ---: | --- | --- |
 | Nano Banana 3 | 4.25 | Arena overall 1,341; cinematic 1,343; AA overall 1,214 Elo | High external placement is compatible with appealing local images, but P1 and P3 lost points for unclear transport/changed viewpoint or doubtful landmark geography. Pairwise preference alone cannot prove geographic accuracy. |
 | OpenAI ImageGen | 4.50 | N/A (version unverified) | Locally ahead by 0.25/5; no valid external rank comparison with Nano Banana 3 is possible. |
-| Qwen-Image-2.1 | N/A (P0 only: 4.0) | AA overall 1,046 Elo | Clean but generic skyline; no four-run average. |
-| Ideogram 4 | N/A (P0 only: 3.5) | AA Ideogram 4.0 overall 1,001 Elo (conditional) | Stronger heritage cues, but text artifacts lower the score. Single-variant order is directionally consistent with AA references; configuration and coverage prevent a ranking claim. |
+| Qwen-Image-2.1 (supplemental) | N/A (P0 only: 4.0) | AA overall 1,046 Elo | Clean but generic skyline; no four-run average. |
+| Ideogram 4 (supplemental) | N/A (P0 only: 3.5) | AA Ideogram 4.0 overall 1,001 Elo (conditional) | Stronger heritage cues, but text artifacts lower the score. Single-variant order is directionally consistent with AA references; configuration and coverage prevent a ranking claim. |
 
 **Conclusion.** The available official benchmark data provide useful context, but the only same-effort text reference is Claude Sonnet 5.6 Medium; Gemini's effort must be established before asserting rank agreement. A cross-model image ranking cannot be validated externally because OpenAI ImageGen's identity is missing and Qwen and Ideogram have only one local variant each, with Ideogram configuration unverified. No correlation, universal model ranking, speed ranking or cost ranking is defensible from the current incomplete experiment. Keep external API benchmark metrics, web-session times, subscription/access costs and local quality ratings separate. Recover exact model IDs/effort from recorded sessions if available, complete pending runs and verify runnable artifacts before making stronger claims.
 
