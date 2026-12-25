@@ -73,7 +73,7 @@ The Qwen public demo was opened, but no retained image was available for scoring
 
 ### Comparison with our recorded experiment
 
-All local averages are from [puanlama.md](puanlama.md), with four scored variants required per task. Status: **58/80 scored, 22 pending**, including provisional and partly inaccessible evidence as described in [sonuc.md](sonuc.md). No scores have been changed in this research update.
+All local averages are from [puanlama.md](puanlama.md), with four scored variants required per task. Status: **59/80 scored, 21 pending**, including provisional and partly inaccessible evidence as described in [sonuc.md](sonuc.md). The previously incomplete Grok churn P1 was recovered from its original session and scored; all other scores were preserved.
 
 | Local task | Claude Sonnet 5.6 Medium / 5 | Gemini Helium / 5 | Interpretation against external evidence |
 | --- | ---: | ---: | --- |

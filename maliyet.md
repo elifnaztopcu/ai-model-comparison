@@ -97,3 +97,5 @@ These published plan descriptions contextualize access; none establish actual ma
 | Qwen-Image-2.1 | Public demo accessed; no purchase recorded | Attempt failed to archive an output; no quality score or reliable time | [Public demo](https://huggingface.co/spaces/Qwen/Qwen-Image-2.1) |
 
 **Cost comparison:** Claude and Grok were explicitly observed on free tiers, and ChatGPT guest access incurred no additional recorded fee; however, output coverage and rate limits differ. No defensible cheapest-per-output ranking is possible because quota consumption, existing subscription allocation, exact model pricing and complete comparable timing are missing. In particular, the upper-bound timing observations and ImageGen queue-inclusive timing should not be averaged together to rank model speed.
+
+25 Dec: Grok churn P1 original chat was recovered. Previously logged capture elapsed <=59 seconds remains an upper bound; no new generation or fee. [Original source](outputs/customer-churn-prediction/grok/P1-source.md).
