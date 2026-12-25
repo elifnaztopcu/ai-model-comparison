@@ -30,4 +30,14 @@ The target is **16 prompts and 80 outputs**. Save the drafting requests for P1â€
 
 [Benchmark selection and limitations](benchmark.md)
 
-**Progress** â€” All 16 prompts are ready. Testing is in progress. See the [scorecards](puanlama.md) and [run records](outputs/).
+**Progress (25 December 2026):** All 16 prompts are ready. 58 of 80 runs have provisional scores (54 local evidence records and four browser-source links); one additional capture is incomplete. 22 trials still need scoring. See the [interim comparison report and missing-run checklist](sonuc.md), the [scorecards](puanlama.md), [original outputs](outputs/) and [cost log](maliyet.md).
+
+## Interim submission status (25 December 2026)
+
+This is an intentionally incomplete snapshot. There are 58 scored trials of 80 planned (72.5%): finance 14/20, Istanbul 8/20, study assistant 20/20, and churn 16/20. Of the 58, 54 have local evidence records and four rely on previously observed guest browser responses whose full transcripts were not exported. One Grok churn trial has an incomplete capture and is excluded. No missing score is treated as zero or invented.
+
+- Text platforms: ChatGPT (guest, model unknown), Gemini Helium (effort unknown), Claude Sonnet 5.6 Medium, Mistral Vibe Fast (model unknown), Grok Fast (model unknown).
+- Image models: Nano Banana 3 and OpenAI ImageGen (backend version unknown) have four scored outputs each; Qwen-Image-2.1 was attempted but not scored, and two more image models remain unselected.
+- [Scores](puanlama.md) include per-variant timing, access/cost status and observed strengths; [cost evidence](maliyet.md) and [external benchmark references](benchmark.md) document unknowns and differences in evaluation conditions.
+- [Interim findings](sonuc.md) are evidence notes, not the required author-written 300-500-word final conclusion. The author must supply their own interpretation and hypotheses for next week before claiming the conclusion requirement is fulfilled.
+- Pending experiments: finance ChatGPT and Grok P1-P3 (6); three additional distinct image models P0-P3 (12); churn ChatGPT P1-P3 and Grok P1 (4). Recover full browser outputs where possible, then verify finance runtime behavior, model versions, elapsed times and costs. Recalculate the benchmark comparison and score summaries after remaining evidence is available.

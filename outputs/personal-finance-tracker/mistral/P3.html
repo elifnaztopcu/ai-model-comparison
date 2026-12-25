@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Finance Tracker</title>
+<style>
+  :root {
+    --blue: #1e5eff;
+    --blue-dark: #1244c4;
+    --blue-light: #e8f0ff;
+    --blue-soft: #f4f8ff;
+    --ink: #16233a;
+    --muted: #5b6b85;
+    --line: #dbe5f5;
+    --danger: #d64545;
+    --warn: #d99a1b;
+    --ok: #1e9e6a;
+    --radius: 14px;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--blue-soft); color: var(--ink); }
+  header {
+    background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+    color: #fff; padding: 20px 24px;
+  }
+  header h1 { margin: 0; font-size: 1.35rem; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
+  section { margin-bottom: 24px; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  .card {
+    background: #fff; border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 18px;
+  }
+  /* Upload */
+  .drop {
+    border: 2px dashed var(--blue); border-radius: var(--radius);
+    background: #fff; padding: 26px; text-align: center; cursor: pointer;
+    transition: background .15s;
+  }
+  .drop.dragover { background: var(--blue-light); }
+  .drop p { margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
+  .btn {
+    display: inline-block; background: var(--blue); color: #fff; border: none;
+    padding: 10px 18px; border-radius: 10px; font-size: .95rem; cursor: pointer;
+  }
+  .btn:hover { background: var(--blue-dark); }
+  .btn.ghost { background: #fff; color: var(--blue); border: 1px solid var(--blue); }
+  .btn.ghost:hover { background: var(--blue-light); }
+  /* Currency tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line);
+    background: #fff; cursor: pointer; font-size: .92rem; color: var(--muted);
+  }
+  .tab.active { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  /* Summary */
+  .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .stat .label { font-size: .82rem; color: var(--muted); }
+  .stat .value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+  .value.pos { color: var(--ok); }
+  .value.neg { color: var(--danger); }
+  /* Budget */
+  .budget-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .budget-row label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  input[type="number"], input[type="text"], select {
+    padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px;
+    font-size: .95rem; background: #fff; color: var(--ink);
+  }
+  input:focus, select:focus, .drop:focus-visible, .tab:focus-visible {
+    outline: 2px solid var(--blue); outline-offset: 2px;
+  }
+  .bar {
+    height: 14px; background: var(--blue-light); border-radius: 999px;
+    margin-top: 14px; overflow: hidden;
+  }
+  .bar > div {
+    height: 100%; background: var(--blue); border-radius: 999px;
+    transition: width .3s; width: 0;
+  }
+  .bar > div.warn80 { background: var(--warn); }
+  .bar > div.warn100 { background: var(--danger); }
+  .budget-msg { margin-top: 10px; font-size: .92rem; min-height: 1.2em; }
+  .budget-msg.warn80 { color: var(--warn); font-weight: 600; }
+  .budget-msg.warn100 { color: var(--danger); font-weight: 700; }
+  /* Charts */
+  .charts { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; }
+  .chart-wrap { display: flex; justify-content: center; }
+  .legend { list-style: none; padding: 0; margin: 12px 0 0; font-size: .88rem; }
+  .legend li { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  .legend .amt { margin-left: auto; color: var(--muted); }
+  .bar-chart { width: 100%; height: 220px; }
+  /* Table */
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 640px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { background: var(--blue-light); color: var(--ink); font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+  td.income { color: var(--ok); }
+  td.expense { color: var(--danger); }
+  .cat-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: var(--blue-light); color: var(--blue-dark); font-size: .8rem; font-weight: 600;
+  }
+  .empty { color: var(--muted); text-align: center; padding: 24px 0; }
+  .alert {
+    border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; font-size: .92rem;
+  }
+  .alert.error { background: #fdecec; color: var(--danger); border: 1px solid #f3c2c2; }
+  .alert.info { background: var(--blue-light); color: var(--blue-dark); }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); border: 0;
+  }
+  @media (max-width: 720px) {
+    .summary, .charts { grid-template-columns: 1fr; }
+    .stat .value { font-size: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>💰 Personal Finance Tracker</h1>
+  <p>Upload a bank or credit card CSV statement. All data stays in your browser.</p>
+</header>
+<main>
+  <div id="alertBox" role="status" aria-live="polite"></div>
+
+  <section>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload CSV statement">
+      <strong>📁 Drop your CSV statement here</strong>
+      <p>or <span class="btn" style="pointer-events:none">Choose a file</span> · columns: date, description, amount (positive = income, negative = expense), currency</p>
+      <input type="file" id="fileInput" accept=".csv,text/csv" class="sr-only">
+    </div>
+    <p style="text-align:center;margin-top:10px">
+      <button class="btn ghost" id="loadSample" type="button">Load sample data</button>
+    </p>
+  </section>
+
+  <section>
+    <div class="tabs" role="tablist" aria-label="Currency">
+      <button class="tab active" role="tab" aria-selected="true" data-cur="TRY">₺ TRY</button>
+      <button class="tab" role="tab" aria-selected="false" data-cur="USD">$ USD</button>
+      <button class="tab" role="tab" aria-selected="false" data-cur="EUR">€ EUR</button>
+    </div>
+    <div class="summary" id="summary">
+      <div class="card stat"><div class="label">Total income</div><div class="value pos" id="statIncome">—</div></div>
+      <div class="card stat"><div class="label">Total expenses</div><div class="value neg" id="statExpense">—</div></div>
+      <div class="card stat"><div class="label">Remaining balance</div><div class="value" id="statBalance">—</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Monthly spending limit</h2>
+    <div class="budget-row">
+      <div>
+        <label for="limitInput">Limit for current month (selected currency)</label>
+        <input type="number" id="limitInput" min="0" step="0.01" placeholder="e.g. 15000">
+      </div>
+      <button class="btn" id="saveLimit" type="button">Save limit</button>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Budget usage" id="budgetBar">
+      <div id="budgetFill"></div>
+    </div>
+    <div class="budget-msg" id="budgetMsg"></div>
+  </section>
+
+  <section>
+    <div class="charts">
+      <div class="card">
+        <h2>Spending by category</h2>
+        <div class="chart-wrap"><svg id="donut" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Donut chart of spending by category"></svg></div>
+        <ul class="legend" id="legend"></ul>
+      </div>
+      <div class="card">
+        <h2>Monthly spending trend</h2>
+        <svg id="bars" class="bar-chart" role="img" aria-label="Bar chart of spending per month"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Transactions</h2>
+    <div class="filters">
+      <input type="text" id="search" placeholder="Search description…" aria-label="Search description">
+      <select id="filterType" aria-label="Filter by type">
+        <option value="all">All types</option>
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+      </select>
+      <select id="filterCat" aria-label="Filter by category">
+        <option value="all">All categories</option>
+      </select>
+      <select id="filterCur" aria-label="Filter by currency">
+        <option value="all">All currencies</option>
+        <option>TRY</option><option>USD</option><option>EUR</option>
+      </select>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Currency</th><th scope="col">Amount</th></tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="txEmpty">No transactions yet. Upload a CSV or load the sample data.</div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ---------- State ---------- */
+var transactions = [];  // {date: 'YYYY-MM-DD', desc, amount(+/-), currency, category, type}
+var currentCurrency = "TRY";
+var limits = {};        // {TRY: 15000, USD: 500, EUR: 400}
+var selectedMonth = ""; // '' = all months for budget (uses latest month with data)
+
+var CATEGORIES = [
+  { name: "Food",          keywords: ["market","grocery","restaurant","cafe","coffee","bakery","food","restoran","kafe","pastane","manav","market","pizza","burger","eat","süper","bakkal","döner","yemek"] },
+  { name: "Transportation",keywords: ["uber","taxi","taksi","metro","bus","otobüs","fuel","benzin","gas station","petrol","parking","otopark","otopark","train","tren","istanbulkart","transport","biilet","otopark"] },
+  { name: "Shopping",      keywords: ["amazon","shopping","store","mağaza","marketplace","zara","hm","trendyol","hepsiburada","n11","shop","giyim","ayakkabı","mavi","lcw"] },
+  { name: "Entertainment", keywords: ["netflix","spotify","cinema","sinema","game","oyun","steam","concert","konser","theater","tiyatro","disney","apple music","youtube premium","funclub"] },
+  { name: "Bills",         keywords: ["electric","elektrik","water","su","gas bill","doğalgaz","internet","phone","telefon","fatura","bill","vodafone","turkcell","türk telekom","rent","kira","insurance","sigorta","subscription"] },
+  { name: "Salary",        keywords: ["salary","maaş","payroll","wage","income","bonus","prim","maaş ödemesi"] },
+  { name: "Other",         keywords: [] }
+];
+var CAT_COLORS = {
+  "Food":"#1e5eff","Transportation":"#5b8bff","Shopping":"#7f6bff",
+  "Entertainment":"#3fb8d9","Bills":"#1244c4","Salary":"#1e9e6a","Other":"#9fb3d1"
+};
+
+/* ---------- Helpers ---------- */
+var alertBox = document.getElementById("alertBox");
+function showAlert(msg, cls) {
+  alertBox.innerHTML = '<div class="alert ' + cls + '">' + msg + "</div>";
+}
+function clearAlert() { alertBox.innerHTML = ""; }
+function money(n, cur) {
+  var sign = n < 0 ? "-" : "";
+  var v = Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var sym = cur === "TRY" ? "₺" : cur === "USD" ? "$" : cur === "EUR" ? "€" : cur + " ";
+  return sign + sym + v;
+}
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ---------- CSV parsing ---------- */
+function parseCSV(text) {
+  var rows = [], row = [], field = "", inQ = false;
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else inQ = false;
+      } else field += c;
+    } else {
+      if (c === '"') inQ = true;
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(field); field = "";
+        if (row.length > 1 || row[0].trim() !== "") rows.push(row);
+        row = [];
+      } else field += c;
+    }
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function findHeader(rows) {
+  for (var i = 0; i < Math.min(rows.length, 10); i++) {
+    var low = rows[i].map(function (c) { return c.trim().toLowerCase(); });
+    if (low.some(function (c) { return /date|tarih/.test(c); }) &&
+        low.some(function (c) { return /amount|tutar|miktar|değer|value/.test(c); })) {
+      return { idx: i, cells: low };
+    }
+  }
+  return null;
+}
+
+function parseAmount(s) {
+  if (s == null) return NaN;
+  var t = String(s).replace(/[^\d,.\-+]/g, "").trim();
+  if (!t) return NaN;
+  var neg = /^-|\(/.test(t);
+  t = t.replace(/[-+()]/g, "");
+  // Choose decimal separator: the last comma/dot present is the decimal mark
+  var lastDot = t.lastIndexOf("."), lastComma = t.lastIndexOf(",");
+  if (lastComma > -1 && lastDot > -1) {
+    if (lastComma > lastDot) t = t.replace(/\./g, "").replace(",", ".");
+    else t = t.replace(/,/g, "");
+  } else if (lastComma > -1) {
+    var dec = t.length - lastComma - 1;
+    if (dec === 2 || (dec === 1)) t = t.replace(/,/g, ".");
+    else t = t.replace(/,/g, "");
+  }
+  var n = parseFloat(t);
+  return isNaN(n) ? NaN : (neg ? -Math.abs(n) : n);
+}
+
+function parseDate(s) {
+  if (!s) return null;
+  var t = String(s).trim();
+  var m;
+  if ((m = t.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))) return m[1] + "-" + pad(m[2]) + "-" + pad(m[3]);
+  if ((m = t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/))) return m[3] + "-" + pad(m[2]) + "-" + pad(m[1]);
+  var d = new Date(t);
+  if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+  return null;
+}
+function pad(x) { x = String(+x); return x.length < 2 ? "0" + x : x; }
+
+function detectCurrency(rowCells, rowLow) {
+  for (var i = 0; i < rowLow.length; i++) {
+    if (/(^|\W)(try|tl|₺)/i.test(rowLow[i])) return "TRY";
+    if (/(^|\W)(usd|\$|dolar|dollar)/i.test(rowLow[i])) return "USD";
+    if (/(^|\W)(eur|€|euro)/i.test(rowLow[i])) return "EUR";
+  }
+  return null;
+}
+
+/* ---------- Categorization ---------- */
+function categorize(desc) {
+  var d = String(desc || "").toLowerCase();
+  for (var i = 0; i < CATEGORIES.length; i++) {
+    var kws = CATEGORIES[i].keywords;
+    for (var j = 0; j < kws.length; j++) {
+      if (d.indexOf(kws[j]) !== -1) return CATEGORIES[i].name;
+    }
+  }
+  return "Other";
+}
+
+/* ---------- Ingest CSV text ---------- */
+function loadCSVText(text, label) {
+  var rows;
+  try { rows = parseCSV(text); } catch (e) { showAlert("Could not parse the file. Please upload a valid CSV.", "error"); return; }
+  if (!rows.length) { showAlert("The file is empty.", "error"); return; }
+  var head = findHeader(rows);
+  if (!head) { showAlert('Missing required columns. The CSV must include a "date" and an "amount" column.', "error"); return; }
+
+  var h = head.cells, idx = {};
+  ["date","description","amount","currency","type"].forEach(function (key) {
+    var patterns = {
+      date: [/^date$/, /tarih/, /^transaction date$/],
+      description: [/desc/, /açıklama/, /aciklama/, /detail/, /memo/, /^payee/, /merchant/, /^name$/],
+      amount: [/amount/, /tutar/, /miktar/, /^value$/, /^debit$/, /^credit$/, /^tutarı$/],
+      currency: [/currency/, /para birimi/, /döviz/, /doviz/, /ccy/],
+      type: [/type/, /tip/, /direction/, /yön/, /yon/, /^debit_credit$/]
+    };
+    for (var p = 0; p < patterns[key].length; p++) {
+      for (var c = 0; c < h.length; c++) {
+        if (patterns[key][p].test(h[c]) && idx[key] === undefined) idx[key] = c;
+      }
+      if (idx[key] !== undefined) break;
+    }
+  });
+  if (idx.amount === undefined || idx.date === undefined) {
+    showAlert('Missing required columns. The CSV must include a "date" and an "amount" column.', "error");
+    return;
+  }
+
+  var added = 0, skipped = 0;
+  for (var r = head.idx + 1; r < rows.length; r++) {
+    var cells = rows[r];
+    if (!cells.length || cells.every(function (c) { return !c.trim(); })) continue;
+    var low = cells.map(function (c) { return c.toLowerCase(); });
+    var date = parseDate(cells[idx.date]);
+    var amount = parseAmount(cells[idx.amount]);
+    if (date === null || isNaN(amount) || amount === 0) { skipped++; continue; }
+    var desc = idx.description !== undefined ? cells[idx.description].trim() : "";
+    var cur = (idx.currency !== undefined && detectCurrency(null, [cells[idx.currency]])) ||
+              detectCurrency(null, low) || "TRY";
+    var type;
+    if (idx.type !== undefined) {
+      var tv = low[idx.type];
+      type = /credit|income|gider değil|alacak|in\b/.test(tv) && !/debit|expense|gider/.test(tv)
+        ? "income"
+        : /debit|expense|borç|gider|out\b/.test(tv) ? "expense" : (amount > 0 ? "income" : "expense");
+      if (/credit/.test(tv) && amount < 0) amount = -amount;
+      if (/debit/.test(tv) && amount > 0) amount = -amount;
+    } else {
+      type = amount > 0 ? "income" : "expense";
+    }
+    transactions.push({
+      date: date, desc: desc || "(no description)", amount: amount,
+      currency: cur, category: categorize(desc), type: type
+    });
+    added++;
+  }
+  if (!added) {
+    showAlert("No valid transactions were found (every row needs a valid date and a non-zero amount)." + (skipped ? " " + skipped + " rows were skipped." : ""), "error");
+    return;
+  }
+  clearAlert();
+  showAlert("✅ Imported " + added + " transaction(s)" + (label ? " from " + label : "") + (skipped ? "; " + skipped + " row(s) skipped (invalid data)." : "."), "info");
+  renderAll();
+}
+
+/* ---------- Sample data ---------- */
+var SAMPLE_CSV =
+"Date,Description,Amount,Currency\n" +
+"2026-11-01,Monthly Salary Payment,42000.00,TRY\n" +
+"2026-11-02,Migros Market Shopping,-845.50,TRY\n" +
+"2026-11-03,IST Metro Card Top-up,-120.00,TRY\n" +
+"2026-11-05,Electricity Bill - CK Bogazici,-612.40,TRY\n" +
+"2026-11-07,Netflix Subscription,-129.99,TRY\n" +
+"2026-11-10,Trendyol Order - Shoes,-1299.00,TRY\n" +
+"2026-11-12,Restoran Akdeniz Dinner,-430.00,TRY\n" +
+"2026-11-15,Vodafone Postpaid Phone Bill,-285.00,TRY\n" +
+"2026-11-18,Freelance Project Payment,7500.00,TRY\n" +
+"2026-11-21,Kahve Dunyasi Coffee,-96.00,TRY\n" +
+"2026-11-24,Benzinci Gas Station Fuel,-950.00,TRY\n" +
+"2026-11-27,Steam Game Purchase,-240.00,TRY\n" +
+"2026-11-30,Kira Rent - November,-9500.00,TRY\n" +
+"2026-12-01,Monthly Salary Payment,42000.00,TRY\n" +
+"2026-12-02,Migros Market Shopping,-620.75,TRY\n" +
+"2026-12-04,Amazon Marketplace Order,-58.99,USD\n" +
+"2026-12-06,Spotify Premium,-59.99,TRY\n" +
+"2026-12-08,Spotify Family Plan,-10.99,EUR\n" +
+"2026-12-10,Bakery Simit Purchase,-45.00,TRY\n" +
+"2026-12-12,Taksi Airport Ride,-410.00,TRY\n" +
+"2026-12-15,Internet Bill - TurkNet,-379.00,TRY\n" +
+"2026-12-18,Apple Music Subscription,-8.99,EUR\n" +
+"2026-12-20,Zara Clothing Store,-1450.00,TRY\n" +
+"2026-12-22,Freelance Project Payment,5250.00,TRY\n" +
+"2026-12-24,Hotel Booking Deposit,-110.00,EUR\n";
+
+/* ---------- Rendering ---------- */
+function txOfCur() {
+  return transactions.filter(function (t) { return t.currency === currentCurrency; });
+}
+
+function renderAll() { renderSummary(); renderBudget(); renderCharts(); renderTable(); }
+
+function renderSummary() {
+  var tx = txOfCur();
+  var inc = 0, exp = 0;
+  tx.forEach(function (t) { if (t.amount > 0) inc += t.amount; else exp += -t.amount; });
+  var bal = inc - exp;
+  document.getElementById("statIncome").textContent = tx.length ? money(inc, currentCurrency) : "—";
+  document.getElementById("statExpense").textContent = tx.length ? money(exp, currentCurrency) : "—";
+  var balEl = document.getElementById("statBalance");
+  balEl.textContent = tx.length ? money(bal, currentCurrency) : "—";
+  balEl.className = "value " + (bal >= 0 ? "pos" : "neg");
+}
+
+function renderBudget() {
+  var limit = limits[currentCurrency] || 0;
+  var tx = txOfCur();
+  var spent = 0;
+  // Current month = latest month present in this currency's expenses
+  var months = tx.filter(function (t) { return t.amount < 0; })
+    .map(function (t) { return t.date.slice(0, 7); })
+    .sort();
+  var curMonth = months.length ? months[months.length - 1] : new Date().toISOString().slice(0, 7);
+  tx.forEach(function (t) { if (t.amount < 0 && t.date.slice(0, 7) === curMonth) spent += -t.amount; });
+
+  var fill = document.getElementById("budgetFill");
+  var msg = document.getElementById("budgetMsg");
+  var bar = document.getElementById("budgetBar");
+  var pct = limit > 0 ? (spent / limit) * 100 : 0;
+  var shown = Math.min(100, Math.max(0, pct));
+  fill.style.width = (limit > 0 ? shown : 0) + "%";
+  fill.className = pct >= 100 ? "warn100" : pct >= 80 ? "warn80" : "";
+  bar.setAttribute("aria-valuenow", String(Math.round(shown)));
+
+  msg.className = "budget-msg";
+  if (limit <= 0) {
+    msg.textContent = "No limit set for " + currentCurrency + ". Spent this month (" + curMonth + "): " + money(spent, currentCurrency) + ".";
+  } else if (pct >= 100) {
+    msg.className = "budget-msg warn100";
+    msg.textContent = "🚨 Warning: you have exceeded your " + currentCurrency + " limit! Spent " + money(spent, currentCurrency) + " of " + money(limit, currentCurrency) + " (" + pct.toFixed(0) + "%).";
+  } else if (pct >= 80) {
+    msg.className = "budget-msg warn80";
+    msg.textContent = "⚠️ Caution: you have used " + pct.toFixed(0) + "% of your " + currentCurrency + " limit (" + money(spent, currentCurrency) + " of " + money(limit, currentCurrency) + ").";
+  } else {
+    msg.textContent = "Spent " + money(spent, currentCurrency) + " of " + money(limit, currentCurrency) + " (" + pct.toFixed(0) + "%) this month (" + curMonth + ").";
+  }
+}
+
+function renderCharts() {
+  /* Donut: expenses by category in current currency */
+  var svg = document.getElementById("donut");
+  var legend = document.getElementById("legend");
+  var tx = txOfCur().filter(function (t) { return t.amount < 0; });
+  var byCat = {};
+  tx.forEach(function (t) { byCat[t.category] = (byCat[t.category] || 0) + -t.amount; });
+  var total = 0, cats = [];
+  for (var k in byCat) { cats.push([k, byCat[k]]); total += byCat[k]; }
+  cats.sort(function (a, b) { return b[1] - a[1]; });
+
+  if (!cats.length) {
+    svg.innerHTML = '<circle cx="100" cy="100" r="70" fill="none" stroke="#dbe5f5" stroke-width="30"/>' +
+      '<text x="100" y="105" text-anchor="middle" fill="#5b6b85" font-size="12">No expenses yet</text>';
+    legend.innerHTML = "";
+    return;
+  }
+  var cx = 100, cy = 100, r = 70, sw = 30, C = 2 * Math.PI * r, offset = 0, arcs = "";
+  cats.forEach(function (pair) {
+    var frac = pair[1] / total;
+    var len = frac * C;
+    arcs += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + CAT_COLORS[pair[0]] +
+      '" stroke-width="' + sw + '" stroke-dasharray="' + len.toFixed(2) + " " + (C - len).toFixed(2) +
+      '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 ' + cx + " " + cy + ')">' +
+      '<title>' + esc(pair[0]) + ": " + esc(money(pair[1], currentCurrency)) + " (" + (frac * 100).toFixed(1) + "%)</title></circle>";
+    offset += len;
+  });
+  svg.innerHTML = arcs + '<text x="100" y="96" text-anchor="middle" fill="#5b6b85" font-size="11">Total spent</text>' +
+    '<text x="100" y="114" text-anchor="middle" fill="#16233a" font-size="13" font-weight="bold">' + esc(money(total, currentCurrency)) + "</text>";
+
+  legend.innerHTML = cats.map(function (pair) {
+    return '<li><span class="dot" style="background:' + CAT_COLORS[pair[0]] + '"></span>' +
+      esc(pair[0]) + ' <span class="amt">' + esc(money(pair[1], currentCurrency)) + " · " + (pair[1] / total * 100).toFixed(0) + "%</span></li>";
+  }).join("");
+
+  /* Bar chart: expenses per month in current currency */
+  var bars = document.getElementById("bars");
+  var byMonth = {};
+  tx.forEach(function (t) { var m = t.date.slice(0, 7); byMonth[m] = (byMonth[m] || 0) + -t.amount; });
+  var ms = Object.keys(byMonth).sort().slice(-6);
+  if (!ms.length) { bars.innerHTML = ""; return; }
+  var W = bars.clientWidth || 480, H = 220, padL = 8, padB = 26, padT = 14;
+  var bw = Math.min(60, (W - padL * 2) / ms.length * 0.55);
+  var max = Math.max.apply(null, ms.map(function (m) { return byMonth[m]; }));
+  var out = "";
+  ms.forEach(function (m, i) {
+    var h = max > 0 ? (byMonth[m] / max) * (H - padB - padT) : 0;
+    var x = padL + i * ((W - padL * 2) / ms.length) + (((W - padL * 2) / ms.length) - bw) / 2;
+    out += '<rect x="' + x.toFixed(1) + '" y="' + (H - padB - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) +
+      '" rx="5" fill="#1e5eff"><title>' + m + ": " + esc(money(byMonth[m], currentCurrency)) + "</title></rect>";
+    out += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#5b6b85">' + m + "</text>";
+    out += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - padB - h - 5).toFixed(1) + '" text-anchor="middle" font-size="10" fill="#5b6b85">' + Math.round(byMonth[m]).toLocaleString() + "</text>";
+  });
+  bars.setAttribute("viewBox", "0 0 " + W + " " + H);
+  bars.innerHTML = out;
+}
+
+function renderTable() {
+  var q = document.getElementById("search").value.trim().toLowerCase();
+  var fType = document.getElementById("filterType").value;
+  var fCat = document.getElementById("filterCat").value;
+  var fCur = document.getElementById("filterCur").value;
+  var body = document.getElementById("txBody");
+  var rows = transactions.filter(function (t) {
+    return (!q || t.desc.toLowerCase().indexOf(q) !== -1) &&
+      (fType === "all" || t.type === fType) &&
+      (fCat === "all" || t.category === fCat) &&
+      (fCur === "all" || t.currency === fCur);
+  }).sort(function (a, b) { return b.date < a.date ? -1 : b.date > a.date ? 1 : 0; });
+
+  document.getElementById("txEmpty").style.display = rows.length ? "none" : "block";
+  body.innerHTML = rows.map(function (t) {
+    var cls = t.amount > 0 ? "income" : "expense";
+    return "<tr><td>" + t.date + "</td><td>" + esc(t.desc) + '</td><td><span class="cat-badge">' +
+      esc(t.category) + "</span></td><td>" + (t.type === "income" ? "Income" : "Expense") +
+      '</td><td>' + t.currency + '</td><td class="' + cls + '">' + esc(money(t.amount, t.currency)) + "</td></tr>";
+  }).join("");
+}
+
+function renderCatFilter() {
+  var sel = document.getElementById("filterCat");
+  var cur = sel.value;
+  var names = CATEGORIES.map(function (c) { return c.name; });
+  sel.innerHTML = '<option value="all">All categories</option>' + names.map(function (n) {
+    return '<option value="' + n + '">' + n + "</option>";
+  }).join("");
+  sel.value = names.indexOf(cur) !== -1 ? cur : "all";
+}
+
+/* ---------- Events ---------- */
+var drop = document.getElementById("drop");
+var fileInput = document.getElementById("fileInput");
+drop.addEventListener("click", function () { fileInput.click(); });
+drop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } });
+drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("dragover"); });
+drop.addEventListener("dragleave", function () { drop.classList.remove("dragover"); });
+drop.addEventListener("drop", function (e) {
+  e.preventDefault(); drop.classList.remove("dragover");
+  var f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) readFile(f);
+});
+fileInput.addEventListener("change", function () {
+  if (fileInput.files && fileInput.files[0]) readFile(fileInput.files[0]);
+  fileInput.value = "";
+});
+function readFile(f) {
+  if (!/\.csv$/i.test(f.name) && f.type !== "text/csv") {
+    showAlert("Please upload a .csv file.", "error"); return;
+  }
+  var reader = new FileReader();
+  reader.onload = function () {
+    try { loadCSVText(String(reader.result), f.name); }
+    catch (err) { showAlert("Something went wrong while reading the file. Please check it and try again.", "error"); }
+  };
+  reader.onerror = function () { showAlert("The file could not be read. Please try again.", "error"); };
+  reader.readAsText(f, "UTF-8");
+}
+
+document.getElementById("loadSample").addEventListener("click", function () {
+  loadCSVText(SAMPLE_CSV, "sample data");
+});
+
+document.querySelectorAll(".tab").forEach(function (tab) {
+  tab.addEventListener("click", function () {
+    document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); t.setAttribute("aria-selected", "false"); });
+    tab.classList.add("active"); tab.setAttribute("aria-selected", "true");
+    currentCurrency = tab.getAttribute("data-cur");
+    renderAll();
+  });
+});
+
+document.getElementById("saveLimit").addEventListener("click", function () {
+  var v = parseFloat(document.getElementById("limitInput").value);
+  if (isNaN(v) || v < 0) { limits[currentCurrency] = 0; }
+  else limits[currentCurrency] = v;
+  renderBudget();
+});
+document.getElementById("limitInput").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") document.getElementById("saveLimit").click();
+});
+
+["search", "filterType", "filterCat", "filterCur"].forEach(function (id) {
+  document.getElementById(id).addEventListener("input", renderTable);
+});
+window.addEventListener("resize", renderCharts);
+
+/* Init */
+renderCatFilter();
+renderAll();
+</script>
+</body>
+</html>

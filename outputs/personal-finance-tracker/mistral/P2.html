@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FinTrack — Personal Finance Tracker</title>
+<style>
+  :root {
+    --blue-900: #0f2a5c;
+    --blue-700: #1d4ed8;
+    --blue-600: #2563eb;
+    --blue-500: #3b82f6;
+    --blue-100: #dbeafe;
+    --blue-50: #eff6ff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --green: #059669;
+    --red: #dc2626;
+    --amber: #d97706;
+    --bg: #ffffff;
+    --border: #e2e8f0;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 24px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: rgba(255,255,255,.95); z-index: 10;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; color: var(--blue-900); }
+  .logo .mark {
+    width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--blue-600), var(--blue-500));
+    display: grid; place-items: center; color: #fff; font-size: 18px;
+  }
+  .container { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+  nav { display: flex; gap: 6px; }
+  nav button {
+    border: none; background: transparent; padding: 8px 14px; border-radius: 8px;
+    cursor: pointer; font-size: .92rem; color: var(--muted); font-weight: 500;
+  }
+  nav button.active { background: var(--blue-50); color: var(--blue-700); }
+  .card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; box-shadow: 0 1px 3px rgba(15,42,92,.05);
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+  h2 { font-size: 1.25rem; color: var(--blue-900); margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: .9rem; margin-bottom: 16px; }
+
+  /* Upload */
+  .dropzone {
+    border: 2px dashed var(--blue-100); background: var(--blue-50);
+    border-radius: var(--radius); padding: 40px 20px; text-align: center;
+    cursor: pointer; transition: .15s;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--blue-500); background: #e0edff; }
+  .dropzone .icon { font-size: 34px; margin-bottom: 8px; }
+  .dropzone p { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+  .dropzone strong { color: var(--blue-700); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 10px 18px; font-size: .92rem;
+    font-weight: 600; cursor: pointer; transition: .15s;
+  }
+  .btn-primary { background: var(--blue-600); color: #fff; }
+  .btn-primary:hover { background: var(--blue-700); }
+  .btn-ghost { background: var(--blue-50); color: var(--blue-700); }
+  .btn-ghost:hover { background: var(--blue-100); }
+  .btn-danger { background: #fee2e2; color: var(--red); }
+  .btn-danger:hover { background: #fecaca; }
+  .msg { margin-top: 12px; padding: 10px 14px; border-radius: 10px; font-size: .9rem; display: none; }
+  .msg.ok { display: block; background: #ecfdf5; color: var(--green); }
+  .msg.err { display: block; background: #fef2f2; color: var(--red); }
+
+  /* Dashboard */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat { padding: 18px; }
+  .stat .label { font-size: .82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .stat .value { font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
+  .stat .cur { font-size: .8rem; color: var(--muted); font-weight: 500; }
+  .income .value { color: var(--green); }
+  .expense .value { color: var(--red); }
+  .balance .value { color: var(--blue-900); }
+
+  .limit-box { margin-bottom: 20px; }
+  .limit-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .limit-head .amounts { font-size: .92rem; color: var(--muted); }
+  .limit-head .amounts b { color: var(--text); }
+  .limit-form { display: flex; gap: 8px; align-items: center; }
+  .limit-form input, select {
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: .9rem;
+    font-family: inherit;
+  }
+  .limit-form input { width: 120px; }
+  .progress { height: 14px; background: var(--blue-50); border-radius: 999px; overflow: hidden; }
+  .progress .fill { height: 100%; border-radius: 999px; background: var(--green); transition: width .4s, background .4s; width: 0; }
+  .alert { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: .9rem; font-weight: 600; display: none; }
+  .alert.warn { display: block; background: #fffbeb; color: var(--amber); }
+  .alert.over { display: block; background: #fef2f2; color: var(--red); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .chart-wrap { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .legend { display: grid; gap: 6px; font-size: .88rem; min-width: 180px; }
+  .legend .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+  .legend .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .legend .amt { color: var(--muted); }
+  .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding-top: 10px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .bar { width: 70%; max-width: 46px; background: var(--blue-500); border-radius: 6px 6px 0 0; min-height: 2px; }
+  .bar-col .mlabel { font-size: .74rem; color: var(--muted); }
+  .bar-col .mval { font-size: .72rem; font-weight: 600; color: var(--blue-700); }
+
+  /* Transactions */
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 2px solid var(--border); font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--green); font-weight: 600; }
+  .neg { color: var(--red); font-weight: 600; }
+  .cat-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 600; }
+  .table-scroll { overflow-x: auto; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .filters input, .filters select { flex: 1; min-width: 140px; max-width: 260px; }
+
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 24px 0 40px; }
+  .lock { display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5; color: var(--green); padding: 6px 14px; border-radius: 999px; font-size: .82rem; font-weight: 600; margin-bottom: 12px; }
+
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    header { flex-direction: column; gap: 10px; }
+    nav { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="mark">₺</div> FinTrack</div>
+  <nav>
+    <button data-view="dashboard" class="active">Dashboard</button>
+    <button data-view="transactions">Transactions</button>
+    <button data-view="settings">Import Data</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- DASHBOARD -->
+  <section class="view active" id="view-dashboard">
+    <div class="stats">
+      <div class="card stat income"><div class="label">Total Income</div><div class="value" id="stat-income">—</div><div class="cur" id="cur-income"></div></div>
+      <div class="card stat expense"><div class="label">Total Expenses</div><div class="value" id="stat-expense">—</div><div class="cur" id="cur-expense"></div></div>
+      <div class="card stat balance"><div class="label">Remaining Balance</div><div class="value" id="stat-balance">—</div><div class="cur" id="cur-balance"></div></div>
+    </div>
+
+    <div class="card limit-box">
+      <div class="limit-head">
+        <div>
+          <div class="label" style="font-size:.82rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;">Monthly Spending Limit</div>
+          <div class="amounts" id="limit-amounts">No limit set</div>
+        </div>
+        <div class="limit-form">
+          <input type="number" id="limit-input" min="0" step="any" placeholder="Limit" />
+          <select id="limit-cur">
+            <option value="TRY">TRY ₺</option>
+            <option value="USD">USD $</option>
+            <option value="EUR">EUR €</option>
+          </select>
+          <button class="btn btn-primary" onclick="saveLimit()">Set</button>
+        </div>
+      </div>
+      <div class="progress"><div class="fill" id="limit-fill"></div></div>
+      <div class="alert" id="limit-alert"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="font-size:1.05rem;">Spending by Category</h2>
+        <div class="chart-wrap" id="pie-wrap"></div>
+      </div>
+      <div class="card">
+        <h2 style="font-size:1.05rem;">Monthly Expenses</h2>
+        <div class="bar-chart" id="bar-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRANSACTIONS -->
+  <section class="view" id="view-transactions">
+    <h2>Transactions</h2>
+    <p class="sub">All transactions extracted from your statements. Income and expenses are detected automatically.</p>
+    <div class="filters">
+      <input type="text" id="search" placeholder="Search description…" oninput="renderTable()" />
+      <select id="f-cat" onchange="renderTable()"><option value="">All categories</option></select>
+      <select id="f-cur" onchange="renderTable()">
+        <option value="">All currencies</option><option>TRY</option><option>USD</option><option>EUR</option>
+      </select>
+    </div>
+    <div class="card table-scroll">
+      <table>
+        <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Cur</th><th style="text-align:right">Amount</th></tr></thead>
+        <tbody id="tx-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- IMPORT -->
+  <section class="view" id="view-settings">
+    <h2>Import Statements</h2>
+    <p class="sub">Upload a CSV exported from your bank or credit card. Everything is processed locally in your browser — nothing is sent anywhere.</p>
+    <div class="lock">🔒 100% local — no banking credentials, no external APIs</div>
+
+    <div class="dropzone" id="dropzone">
+      <div class="icon">📥</div>
+      <div><strong>Click to choose a CSV file</strong> or drag & drop it here</div>
+      <p>Accepted columns: date, description, amount (positive/negative) — or debit/credit columns. Currency column optional (TRY, USD, EUR).</p>
+      <input type="file" id="file-input" accept=".csv,text/csv" hidden />
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="loadSample()">Load Sample Data</button>
+      <button class="btn btn-ghost" onclick="downloadSample()">Download Sample CSV</button>
+      <button class="btn btn-danger" onclick="clearAll()">Clear All Data</button>
+    </div>
+    <div class="msg" id="msg"></div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2 style="font-size:1.05rem;">How categorization works</h2>
+      <p class="sub" style="margin-top:6px;">Each transaction is matched against merchant keywords (English & Turkish): groceries → <b>Food</b>, fuel/otobüs/taksi → <b>Transportation</b>, cinema/netflix → <b>Entertainment</b>, electric/fatura/kira → <b>Bills</b>, amazon/H&M → <b>Shopping</b>, salary/maaş → <b>Income</b>. Unmatched expenses fall back to <b>Other</b>. You can always check the results in the Transactions tab.</p>
+    </div>
+  </section>
+
+  <footer>FinTrack · Your data never leaves your browser · Stored in localStorage</footer>
+</div>
+
+<script>
+"use strict";
+const CATS = ["Food","Transportation","Shopping","Entertainment","Bills","Health","Other","Income"];
+const CAT_COLORS = {
+  Food:"#2563eb", Transportation:"#0ea5e9", Shopping:"#6366f1", Entertainment:"#8b5cf6",
+  Bills:"#0891b2", Health:"#14b8a6", Other:"#94a3b8", Income:"#059669"
+};
+const KEYWORDS = {
+  Income: ["salary","payroll","wage","income","deposit salary","maas","maaş","ücret","bordro","yatan"," interest"],
+  Food: ["market","grocery","groceries","restaurant","cafe","coffee","starbucks","bakkal","süpermarket","supermarket","migros","a101","bim","şok","sok market","carrefour","food","pizza","burger","yemek","doner","döner","restoran","kahve","pekunia","getir","yemeksepeti"],
+  Transportation: ["uber","taxi","taksi","metro","bus","otobüs","fuel","gas station","benzin","petrol","opet","shell","bp","akaryakit","akaryakıt","parking","otopark","obilet","kamil koc","kamil koç","tcdd","transport","istanbulkart","pesin","ulaşı"],
+  Shopping: ["amazon","trendyol","hepsiburada","h&m","hm","zara","decathlon","n11","shopping","alisveris","alışveriş","mağaza","store","ikea","vat vatanas","nike","adidas","difox","lc waikiki"],
+  Entertainment: ["netflix","spotify","cinema","movie","sinema","theater","tiyatro","concert","konser","steam","playstation","xbox","game","oyun","blutv","disney","apple music","youtube premium","funclub"],
+  Bills: ["electric","elektrik","water","su","gas bill","dogalgaz","doğalgaz","internet","phone","telefon","fatura","bill","rent","kira","insurance","sigorta","tax","vergi","t renewable","vergı","aidat"," Turkcell","vodafone","türk telekom","turk telekom","subscription"],
+  Health: ["pharmacy","eczane","hospital","hastane","clinic","klinik","doctor","doktor","dentist","diş","health","sağlık","laboratuvar"]
+};
+const CUR_SYMBOL = { TRY:"₺", USD:"$", EUR:"€" };
+
+let txs = [];
+try { txs = JSON.parse(localStorage.getItem("fintrack_txs") || "[]"); } catch(e) { txs = []; }
+let limit = JSON.parse(localStorage.getItem("fintrack_limit") || "null");
+let limitCur = localStorage.getItem("fintrack_limit_cur") || "TRY";
+
+const $ = id => document.getElementById(id);
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  b.classList.add("active");
+  $("view-" + b.dataset.view).classList.add("active");
+});
+
+/* ---------- CSV parsing ---------- */
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = "", inQ = false;
+  text = text.replace(/\r\n?/g, "\n");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i+1] === '"') { field += '"'; i++; }
+        else inQ = false;
+      } else field += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n") { row.push(field); field = ""; rows.push(row); row = []; }
+    else field += c;
+  }
+  if (field.length || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(f => f.trim() !== ""));
+}
+
+function detectHeader(rows) {
+  const lower = rows[0].map(h => h.trim().toLowerCase());
+  const find = (...names) => lower.findIndex(h => names.some(n => h.includes(n)));
+  let iDate = find("date","tarih");
+  let iDesc = find("description","desc","açıklama","aciklama","detail","merchant","islem","işlem","narrative");
+  let iAmt  = find("amount","tutar","tutarı","value","miktar","meblağ");
+  let iDeb  = find("debit","borç","borc","withdrawal","çıkan","cikan");
+  let iCred = find("credit","alacak","investment","gelen");
+  let iCur  = find("currency","para birimi","döviz","doviz","cur");
+  if (iDesc === -1) iDesc = 1;
+  if (iDate === -1) iDate = 0;
+  return { header: lower, iDate, iDesc, iAmt, iDeb, iCred, iCur, startRow: 1 };
+}
+
+function parseAmount(s) {
+  if (s == null) return NaN;
+  s = String(s).trim().replace(/[₺$€\s]/g, "");
+  let neg = false;
+  if (/^-/.test(s)) { neg = true; s = s.slice(1); }
+  else if (/\(.*\)/.test(s)) { neg = true; s = s.replace(/[()]/g, ""); }
+  if (/^-/.test(s)) { neg = true; s = s.slice(1); }
+  // Turkish format uses . thousands, , decimal
+  if (/,\d{1,2}$/.test(s) && s.includes(".")) s = s.replace(/\./g, "").replace(",", ".");
+  else s = s.replace(",", ".");
+  const n = parseFloat(s);
+  return isNaN(n) ? NaN : (neg ? -n : n);
+}
+
+function parseDate(s) {
+  s = String(s).trim();
+  let m = s.match(/^(\d{1,2})[\/\.\-](\d{1,2})[\/\.\-](\d{2,4})/);
+  if (m) {
+    let d = +m[1], mo = +m[2], y = +m[3];
+    if (y < 100) y += 2000;
+    if (d <= 12 && mo > 12) [d, mo] = [mo, d]; // month-first format
+    return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+  }
+  m = s.match(/^(\d{4})[\/\.\-](\d{1,2})[\/\.\-](\d{1,2})/);
+  if (m) return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+  return s;
+}
+
+function categorize(desc, amount) {
+  const d = desc.toLowerCase();
+  if (amount > 0) {
+    for (const k of KEYWORDS.Income) if (d.includes(k.trim())) return "Income";
+    return amount >= 1000 ? "Income" : "Income";
+  }
+  for (const cat of ["Bills","Entertainment","Shopping","Transportation","Health","Food"]) {
+    for (const k of KEYWORDS[cat]) {
+      const kw = k.trim();
+      if (kw && d.includes(kw)) return cat;
+    }
+  }
+  return "Other";
+}
+
+function detectCurrency(s) {
+  const u = String(s).toUpperCase();
+  if (u.includes("TRY") || u.includes("TL")) return "TRY";
+  if (u.includes("EUR") || u.includes("€")) return "EUR";
+  if (u.includes("USD") || u.includes("$")) return "USD";
+  return "TRY";
+}
+
+function importCSV(text) {
+  const rows = parseCSV(text);
+  if (rows.length < 2) return { ok: false, message: "The file has no data rows." };
+  const cols = detectHeader(rows);
+  let added = 0, skipped = 0;
+  const existing = new Set(txs.map(t => t.date + "|" + t.desc + "|" + t.amount + "|" + t.cur));
+  for (let r = cols.startRow; r < rows.length; r++) {
+    const row = rows[r];
+    const date = parseDate(row[cols.iDate] || "");
+    const desc = (row[cols.iDesc] || "Transaction").trim();
+    let amount = NaN, cur = "TRY";
+    if (cols.iCur > -1 && row[cols.iCur]) cur = detectCurrency(row[cols.iCur]);
+    if (cols.iAmt > -1) {
+      amount = parseAmount(row[cols.iAmt]);
+      if (isNaN(amount) && cols.iDeb > -1) amount = -Math.abs(parseAmount(row[cols.iDeb]));
+    } else if (cols.iDeb > -1 || cols.iCred > -1) {
+      const deb = parseAmount(row[cols.iDeb] || "");
+      const cred = parseAmount(row[cols.iCred] || "");
+      amount = isNaN(cred) ? (isNaN(deb) ? NaN : -Math.abs(deb)) : Math.abs(cred);
+    }
+    if (isNaN(amount) || !amount) { skipped++; continue; }
+    const key = date + "|" + desc + "|" + amount + "|" + cur;
+    if (existing.has(key)) continue;
+    existing.add(key);
+    txs.push({ date, desc, amount, cur, cat: categorize(desc, amount) });
+    added++;
+  }
+  if (!added && !skipped) return { ok: false, message: "No valid transactions found. Check the CSV format." };
+  localStorage.setItem("fintrack_txs", JSON.stringify(txs));
+  renderAll();
+  return { ok: true, message: `✅ Imported ${added} transaction(s)` + (skipped ? `, skipped ${skipped} invalid row(s)` : "") + "." };
+}
+
+/* ---------- Dashboard ---------- */
+function fmt(amount, cur) {
+  const n = Math.abs(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const sym = CUR_SYMBOL[cur] || cur + " ";
+  return (amount < 0 ? "-" : "") + sym + n;
+}
+
+function aggregate(cur) {
+  const list = cur ? txs.filter(t => t.cur === cur) : txs;
+  const income = list.filter(t => t.amount > 0).reduce((s, t) => s + t.amount, 0);
+  const expense = list.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+  const byCat = {};
+  list.filter(t => t.amount < 0).forEach(t => { byCat[t.cat] = (byCat[t.cat] || 0) + Math.abs(t.amount); });
+  const byMonth = {};
+  list.filter(t => t.amount < 0).forEach(t => {
+    const m = (t.date || "").slice(0, 7) || "unknown";
+    byMonth[m] = (byMonth[m] || 0) + Math.abs(t.amount);
+  });
+  const byCur = {};
+  list.forEach(t => { byCur[t.cur] = (byCur[t.cur] || 0) + t.amount; });
+  return { income, expense, balance: income - expense, byCat, byMonth, byCur, count: list.length };
+}
+
+function mainCurrency() {
+  const agg = {};
+  txs.forEach(t => agg[t.cur] = (agg[t.cur] || 0) + Math.abs(t.amount));
+  const keys = Object.keys(agg);
+  if (!keys.length) return "TRY";
+  return keys.sort((a,b) => agg[b] - agg[a])[0];
+}
+
+function renderDashboard() {
+  if (!txs.length) {
+    ["income","expense","balance"].forEach(k => { $("stat-" + k).textContent = "—"; $("cur-" + k).textContent = "Upload a CSV to begin"; });
+    $("pie-wrap").innerHTML = '<p style="color:var(--muted);font-size:.9rem;">No data yet. Go to <b>Import Data</b> to upload a statement.</p>';
+    $("bar-chart").innerHTML = "";
+    renderLimit();
+    return;
+  }
+  const cur = mainCurrency();
+  const a = aggregate(cur);
+  $("stat-income").textContent = fmt(a.income, cur);
+  $("cur-income").textContent = `${cur} · ${a.count} transactions (all currencies mixed → totals shown in ${cur})`;
+  $("stat-expense").textContent = fmt(a.expense, cur);
+  $("cur-expense").textContent = cur;
+  $("stat-balance").textContent = fmt(a.balance, cur);
+  $("cur-balance").textContent = cur;
+  renderPie(a.byCat, cur);
+  renderBars(a.byMonth, cur);
+  renderLimit();
+}
+
+function renderPie(byCat, cur) {
+  const entries = Object.entries(byCat).sort((a,b) => b[1] - a[1]);
+  const total = entries.reduce((s,e) => s + e[1], 0);
+  if (!total) { $("pie-wrap").innerHTML = '<p style="color:var(--muted);font-size:.9rem;">No expenses recorded.</p>'; return; }
+  const size = 180, cx = size/2, cy = size/2, r = 80, sw = 30;
+  let angle = -Math.PI/2, paths = "";
+  const arc = (a0, a1) => {
+    const large = (a1 - a0) > Math.PI ? 1 : 0;
+    const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+    const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+    return `<path d="M ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1}" fill="none" stroke-width="${sw}"/>`;
+  };
+  entries.forEach(([cat, v]) => {
+    const a1 = angle + (v/total) * Math.PI * 2;
+    paths += arc(angle, Math.min(a1, angle + Math.PI*2 - 0.0001)).replace('fill="none"', `fill="none" stroke="${CAT_COLORS[cat]}"`);
+    angle = a1;
+  });
+  const legend = entries.map(([cat, v]) =>
+    `<div class="row"><span><span class="sw" style="background:${CAT_COLORS[cat]}"></span> ${cat}</span><span class="amt">${fmt(v, cur)} · ${Math.round(v/total*100)}%</span></div>`
+  ).join("");
+  $("pie-wrap").innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${paths}
+    <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="13" fill="#64748b" font-weight="600">Total spent</text>
+    <text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="14" font-weight="700" fill="#0f2a5c">${fmt(total, cur)}</text></svg>
+    <div class="legend">${legend}</div>`;
+}
+
+function renderBars(byMonth, cur) {
+  const entries = Object.entries(byMonth).sort().slice(-6);
+  if (!entries.length) { $("bar-chart").innerHTML = '<p style="color:var(--muted);font-size:.9rem;">No expenses recorded.</p>'; return; }
+  const max = Math.max(...entries.map(e => e[1]));
+  $("bar-chart").innerHTML = entries.map(([m, v]) => {
+    const h = Math.max(4, Math.round(v / max * 140));
+    const label = m === "unknown" ? "?" : new Date(m + "-01").toLocaleDateString(undefined, { month: "short", year: "2-digit" });
+    return `<div class="bar-col"><div class="mval">${fmt(v, cur)}</div><div class="bar" style="height:${h}px"></div><div class="mlabel">${label}</div></div>`;
+  }).join("");
+}
+
+function renderLimit() {
+  const fill = $("limit-fill"), alert = $("limit-alert"), amounts = $("limit-amounts");
+  if (!limit || limit <= 0) {
+    fill.style.width = "0";
+    alert.className = "alert";
+    amounts.textContent = "No limit set — enter one above to track your monthly spending.";
+    return;
+  }
+  const monthKey = new Date().toISOString().slice(0, 7);
+  const spent = txs.filter(t => t.amount < 0 && t.cur === limitCur && (t.date || "").slice(0,7) === monthKey)
+    .reduce((s, t) => s + Math.abs(t.amount), 0);
+  const pct = Math.min(100, Math.round(spent / limit * 100));
+  fill.style.width = pct + "%";
+  amounts.innerHTML = `Spent this month (<b>${limitCur}</b>): <b>${fmt(spent, limitCur)}</b> of <b>${fmt(limit, limitCur)}</b> limit (${pct}%)`;
+  if (pct >= 100) {
+    fill.style.background = "var(--red)";
+    alert.className = "alert over";
+    alert.textContent = `🚨 You have exceeded your monthly limit! Spent ${fmt(spent - limit, limitCur)} over budget.`;
+  } else if (pct >= 80) {
+    fill.style.background = "var(--amber)";
+    alert.className = "alert warn";
+    alert.textContent = `⚠️ You are approaching your monthly limit. ${fmt(limit - spent, limitCur)} remaining.`;
+  } else {
+    fill.style.background = "var(--green)";
+    alert.className = "alert";
+    alert.textContent = `✅ On track — ${fmt(limit - spent, limitCur)} remaining this month.`;
+  }
+}
+
+function saveLimit() {
+  const v = parseFloat($("limit-input").value);
+  limitCur = $("limit-cur").value;
+  limit = (isNaN(v) || v <= 0) ? null : v;
+  localStorage.setItem("fintrack_limit", JSON.stringify(limit));
+  localStorage.setItem("fintrack_limit_cur", limitCur);
+  if (limit) $("limit-input").value = "";
+  renderLimit();
+}
+
+/* ---------- Transactions table ---------- */
+function renderTable() {
+  const q = ($("search").value || "").toLowerCase();
+  const fc = $("f-cat").value, fu = $("f-cur").value;
+  const list = txs
+    .filter(t => (!q || t.desc.toLowerCase().includes(q)) && (!fc || t.cat === fc) && (!fu || t.cur === fu))
+    .sort((a,b) => (b.date || "").localeCompare(a.date || ""));
+  if (!$("f-cat").options.length || $("f-cat").options.length < CATS.length + 1) {
+    $("f-cat").innerHTML = '<option value="">All categories</option>' + CATS.map(c => `<option>${c}</option>`).join("");
+  }
+  $("tx-body").innerHTML = list.length ? list.map(t => {
+    const pos = t.amount > 0;
+    return `<tr>
+      <td>${t.date || "—"}</td>
+      <td>${escapeHtml(t.desc)}</td>
+      <td><span class="cat-badge" style="background:${CAT_COLORS[t.cat]}1a;color:${CAT_COLORS[t.cat]}">${t.cat}</span></td>
+      <td>${t.cur}</td>
+      <td class="num ${pos ? "pos" : "neg"}">${fmt(t.amount, t.cur)}</td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">No transactions${txs.length ? " matching filters" : ""}. Import a CSV to get started.</td></tr>`;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* ---------- File handling ---------- */
+$("dropzone").onclick = () => $("file-input").click();
+$("file-input").onchange = e => { if (e.target.files[0]) readFile(e.target.files[0]); };
+const dz = $("dropzone");
+dz.ondragover = e => { e.preventDefault(); dz.classList.add("drag"); };
+dz.ondragleave = () => dz.classList.remove("drag");
+dz.ondrop = e => {
+  e.preventDefault(); dz.classList.remove("drag");
+  if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+};
+
+function readFile(file) {
+  if (!/\.csv$/i.test(file.name) && file.type !== "text/csv") { showMsg("Please choose a CSV file.", "err"); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const res = importCSV(reader.result);
+    showMsg(res.message, res.ok ? "ok" : "err");
+    if (res.ok) switchTo("dashboard");
+  };
+  reader.readAsText(file, "UTF-8");
+}
+
+function showMsg(text, cls) { const m = $("msg"); m.textContent = text; m.className = "msg " + cls; }
+function switchTo(name) {
+  document.querySelector(`nav button[data-view="${name}"]`).click();
+}
+
+function clearAll() {
+  if (!confirm("Delete all imported transactions and the monthly limit?")) return;
+  txs = []; limit = null;
+  localStorage.removeItem("fintrack_txs");
+  localStorage.removeItem("fintrack_limit");
+  renderAll();
+  showMsg("All data cleared.", "ok");
+}
+
+/* ---------- Sample data ---------- */
+const SAMPLE_CSV = `Date,Description,Amount,Currency
+2026-11-02,Salary Deposit,45000.00,TRY
+2026-11-03,Migros Supermarket,-485.50,TRY
+2026-11-04,Trendyol Order,-720.00,TRY
+2026-11-05,TCDD Train Ticket,-145.00,TRY
+2026-11-07,Cafe Coffee Shop,-95.00,TRY
+2026-11-08,Netflix Subscription,-129.99,TRY
+2026-11-09,Turkcell Phone Bill,-310.00,TRY
+2026-11-12,Electric Bill November,-640.00,TRY
+2026-11-14,Amazon Purchase,-890.00,TRY
+2026-11-16,Shell Gas Station,-1200.00,TRY
+2026-11-18,Freelance Project Payment,3500.00,TRY
+2026-11-20,Restaurant Dinner,-420.00,TRY
+2026-11-22,Pharmacy,-155.00,TRY
+2026-11-25,Rent Payment,-9500.00,TRY
+2026-11-27,Cinema Tickets,-180.00,TRY
+2026-11-29,Spotify Premium,-79.99,TRY
+2026-12-01,Salary Deposit,45000.00,TRY
+2026-12-02,BIM Market,-366.25,TRY
+2026-12-03,Uber Ride,-88.00,TRY
+2026-12-05,A101 Grocery,-210.40,TRY
+2026-12-06,Steam Game Purchase,-240.00,TRY
+2026-12-08,Internet Bill - ISP,-449.00,TRY
+2026-12-10,H&M Shopping,-650.00,TRY
+2026-12-11,Salary USD Transfer,850.00,USD
+2026-12-12,Airline Ticket to Europe,320.00,EUR
+2026-12-14,Grocery Store,-198.75,TRY
+2026-12-15,Hotel Booking,240.00,EUR
+2026-12-16,Restaurant Lunch,-275.00,TRY
+2026-12-18,Opet Fuel,-1350.00,TRY
+2026-12-20,Apple Music,-59.99,TRY
+2026-12-22,Natural Gas Bill,-580.00,TRY
+2026-12-24,Getir Delivery,-154.60,TRY`;
+
+function loadSample() {
+  const res = importCSV(SAMPLE_CSV);
+  showMsg(res.message, res.ok ? "ok" : "err");
+  if (res.ok) switchTo("dashboard");
+}
+
+function downloadSample() {
+  const blob = new Blob([SAMPLE_CSV], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sample-transactions.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ---------- Init ---------- */
+function renderAll() { renderDashboard(); renderTable(); }
+$("limit-cur").value = limitCur;
+renderAll();
+</script>
+</body>
+</html>

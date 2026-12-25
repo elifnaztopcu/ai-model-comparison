@@ -60,8 +60,40 @@ An upper bound measures submission to a later observation of completion, includi
 | personal-finance-tracker | claude | [P0](outputs/personal-finance-tracker/claude/P0.txt) | < 301 |
 | personal-finance-tracker | claude | [P1](outputs/personal-finance-tracker/claude/P1.txt) | < 133 |
 | personal-finance-tracker | claude | [P2](outputs/personal-finance-tracker/claude/P2.txt) | < 218 |
-
 | personal-finance-tracker | claude (Sonnet 5.6 Medium, Free) | [P3](outputs/personal-finance-tracker/claude/P3.txt) | Not measured reliably |
 | customer-churn-prediction | mistral (Fast) | [P3](outputs/customer-churn-prediction/mistral/P3.md) | Not measured; resumed after prior rate limit |
+| futuristic-istanbul | OpenAI ImageGen (version unknown) | [P0](outputs/futuristic-istanbul/openai-imagegen/P0.png) | Not measured |
+| ai-powered-study-assistant | ChatGPT guest | [P1](https://chatgpt.com/uc/6b2dc91b-7a84-83ea-8cbd-809627972daa) | Not measured |
+| customer-churn-prediction | ChatGPT guest | [P0](https://chatgpt.com/uc/6b2dc907-8190-83ea-8305-a8b27d2d542e) | Not measured |
+| ai-powered-study-assistant | ChatGPT guest | [P2](https://chatgpt.com/uc/6b2dcf55-a908-83ea-9056-7da52d297ba5) | <= 58 (observed complete) |
+| ai-powered-study-assistant | ChatGPT guest | [P3](https://chatgpt.com/uc/6b2dcf6b-f480-83ea-89ba-b6523a594872) | <= 47 (observed complete) |
+| personal-finance-tracker | Mistral Fast | [P1](outputs/personal-finance-tracker/mistral/P1.html) | Not measured reliably |
+| personal-finance-tracker | Mistral Fast | [P2](outputs/personal-finance-tracker/mistral/P2.html) | Not measured reliably |
+| personal-finance-tracker | Mistral Fast | [P3](outputs/personal-finance-tracker/mistral/P3.html) | Not measured reliably |
+| futuristic-istanbul | OpenAI ImageGen | [P1](outputs/futuristic-istanbul/openai-imagegen/P1.png) | 98 (tool completion incl. queue) |
+| futuristic-istanbul | OpenAI ImageGen | [P2](outputs/futuristic-istanbul/openai-imagegen/P2.png) | 149 (tool completion incl. queue) |
+| futuristic-istanbul | OpenAI ImageGen | [P3](outputs/futuristic-istanbul/openai-imagegen/P3.png) | 50 (tool completion incl. queue) |
+| futuristic-istanbul | Qwen Image 2.1 | P0 (download failed; no retained original) | Not measured reliably |
+
 
 25 Dec: no additional purchase for the two captured runs. Mistral resumed its previous prompt after the limit; source chat: https://chat.mistral.ai/work/33020e8f-239e-4acf-b023-88c9f52768ca
+
+25 Dec: Both guest ChatGPT text responses were observed complete. Their exact underlying model and elapsed time are unknown. OpenAI image generation has an existing local PNG; no separate per-image charge or timing is verified.
+
+25 Dec: Mistral three HTML canvases were exported and source checked. ImageGen three separate calls used unchanged prompts; no separate per-image fee was confirmed. [Qwen Image 2.1 public demo](https://huggingface.co/spaces/Qwen/Qwen-Image-2.1) displayed an image on Speed 1024px with prompt enhancement disabled, but two download attempts timed out. Not scored.
+
+## Interim submission: official access/limit reference (checked 25 December 2026)
+
+These published plan descriptions contextualize access; none establish actual marginal cost in the experiment. No additional purchase was recorded. Currency, taxes and account-specific prices can vary.
+
+| Platform | Published access/limit | Experiment applicability | Official source |
+| --- | --- | --- | --- |
+| ChatGPT | Free plan $0/month; image and tool access limited | Guest runs, not verified signed-in Free plan; underlying model and exact limit unknown | [Pricing](https://chatgpt.com/tr-TR/pricing/) |
+| Gemini / Nano Banana 3 | AI Plus supports manually selected Helium and has usage limits; Google One Turkey advertises AI Plus but the retrieved page does not expose a numeric plan price | Plus badge observed; account payment, thinking level, exact usage and per-image charge not verified | [Model access](https://support.google.com/gemini/answer/18648722), [Limits](https://support.google.com/gemini/answer/16275805), [Turkey plans](https://one.google.com/intl/tr_tr/about/google-ai-plans/) |
+| Claude | Free $0/month; limited over 5-hour and weekly windows, dependent on usage | Free tier observed; no exact remaining quota measured | [Pricing](https://claude.com/pricing) |
+| Mistral Vibe | Free allowance for Vibe; free mode does not include API usage | Signed-in plan unknown; actual message restriction observed in test | [Pricing](https://mistral.ai/pricing/), [Usage limits](https://docs.mistral.ai/admin/billing-usage/usage-limits) |
+| Grok | Free $0/month with limited access; paid tiers provide higher limits | Free tier observed; actual message and image restrictions encountered | [Pricing](https://x.ai/pricing) |
+| OpenAI ImageGen | Exact tool backend and marginal charge unknown | Existing tool access; original PNGs retained but no verified per-image billing | [Run log above](#cost-and-timing-log) |
+| Qwen-Image-2.1 | Public demo accessed; no purchase recorded | Attempt failed to archive an output; no quality score or reliable time | [Public demo](https://huggingface.co/spaces/Qwen/Qwen-Image-2.1) |
+
+**Cost comparison:** Claude and Grok were explicitly observed on free tiers, and ChatGPT guest access incurred no additional recorded fee; however, output coverage and rate limits differ. No defensible cheapest-per-output ranking is possible because quota consumption, existing subscription allocation, exact model pricing and complete comparable timing are missing. In particular, the upper-bound timing observations and ImageGen queue-inclusive timing should not be averaged together to rank model speed.
