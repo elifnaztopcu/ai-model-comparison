@@ -42,7 +42,7 @@ Add the five scores for a total out of 5. Calculate the model's task average onl
 | --- | ---: | ---: | ---: | ---: | ---: |
 | ChatGPT | [2.5](outputs/personal-finance-tracker/chatgpt/P0.txt) | — | — | — | — |
 | Gemini | [4](outputs/personal-finance-tracker/gemini/P0.html) | [4](outputs/personal-finance-tracker/gemini/P1.html) | [4](outputs/personal-finance-tracker/gemini/P2.html) | [2](outputs/personal-finance-tracker/gemini/P3.txt) | 3.50 |
-| Claude | — | — | — | — | — |
+| Claude | [4](outputs/personal-finance-tracker/claude/P0.txt) | [4](outputs/personal-finance-tracker/claude/P1.txt) | [4](outputs/personal-finance-tracker/claude/P2.txt) | — | — |
 | Mistral | [3](outputs/personal-finance-tracker/mistral/P0.md) | — | — | — | — |
 | Grok | [4](outputs/personal-finance-tracker/grok/P0.txt) | — | — | — | — |
 
@@ -149,3 +149,8 @@ AI-generated provisional review. For untested HTML, half credit for accuracy and
 | [ai-powered-study-assistant · Grok P2](outputs/ai-powered-study-assistant/grok/P2.txt) | 1, 1, 1, 1, 1 | The university workflow combines formulas, practice, a dark calendar interface and grades with privacy and success measures. |
 | [ai-powered-study-assistant · Grok P3](outputs/ai-powered-study-assistant/grok/P3.txt) | 1, 1, 1, 1, 1 | Lectura covers slide references, exam practice, reminders, grades and an MVP with a revenue model and metrics. |
 | [ai-powered-study-assistant · Claude P3](outputs/ai-powered-study-assistant/claude/P3.txt) | 1, 1, 1, 1, 1 | Marginalia specifies slide-based formulas, reminders, grades and a dark dashboard. Its MVP calls for measuring extraction accuracy before rollout. |
+| [personal-finance-tracker · Claude P0](outputs/personal-finance-tracker/claude/P0.txt) | 1, 0.5, 1, 1, 0.5 | [Budget Book](outputs/personal-finance-tracker/claude/P0.html) supports spreadsheet imports, monthly limits and transfer exclusions. Static review only. |
+| [personal-finance-tracker · Claude P1](outputs/personal-finance-tracker/claude/P1.txt) | 1, 0.5, 1, 1, 0.5 | [Pocket Ledger](outputs/personal-finance-tracker/claude/P1.html) includes CSV, sample data, browser storage and currency controls. Runtime import and balances remain unverified. |
+| [personal-finance-tracker · Claude P2](outputs/personal-finance-tracker/claude/P2.txt) | 1, 0.5, 1, 1, 0.5 | [Clear Money](outputs/personal-finance-tracker/claude/P2.html) filters by month and currency. Independent sums of the [sample](outputs/personal-finance-tracker/claude/P2.csv) for December give expenses of TRY 24,990.74, USD 96.89 and EUR 58.30. Code warns at 80% and flags excess above 100%. Static review only. |
+| [personal-finance-tracker – Claude P3](outputs/personal-finance-tracker/claude/P3.txt) | 1, 0.5, 1, 1, 0.5 | Original [HTML](outputs/personal-finance-tracker/claude/P3.html) and [21-row CSV](outputs/personal-finance-tracker/claude/P3.csv) delivered. Source has separated currencies, budget warnings and filtering. Claude reports tests; independent runtime checks remain pending. Double-counting combined bank/card uploads is disclosed. |
+| [customer-churn-prediction – Mistral P3](outputs/customer-churn-prediction/mistral/P3.md) | 1, 0.5, 1, 1, 1 | Original Markdown export has 16 sections, four algorithms and controlled retention experiments. It proposes final model selection on the out-of-time test set; model selection should use validation instead, reserving test for final assessment. |

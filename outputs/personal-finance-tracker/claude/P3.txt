@@ -1,0 +1,52 @@
+Platform: claude | Sonnet 5.6 Medium | Free plan
+Date: 2026-12-25
+Elapsed seconds: not measured reliably (completed between the two observed page states)
+Source: https://claude.ai/chat/c044dc9c-1bc1-3a5f-b6fb-fb8ffb4dfdbc
+Original files: P3.html, P3.csv
+
+I’ll build this as a single offline HTML file with a sample CSV, then test the calculation logic before handing it over.
+
+I’ve built your finance tracker as finance-tracker.html, with 21 fictional transactions in sample-transactions.csv.
+
+How to use it
+Open the HTML file in a modern browser. It works offline.
+Choose the statement type (bank or credit card) and a fallback currency for files without one.
+Upload your CSV, or select Load sample data.
+Pick a currency and month, then set a spending limit. The limit applies to each month, separately for each currency.
+Select a chart slice or category bar to filter transactions. You can correct a category in the transaction list.
+
+A CSV needs a date, a description, and either an amount or debit/credit columns. Common English and Turkish headings work. Dates can be 2026-12-25 or 25.12.2026.
+
+Data is held only in memory, so reloading the page clears your transactions, corrections and limits.
+
+How categorization works
+Income or expense: a type column (income/expense, credit/debit) takes priority, then the amount’s sign. For credit card files, positive amounts are spending.
+Category: a recognized category in the file is used first. Otherwise the description is matched against keywords, checked in this order:
+Category | Example keywords
+Food | Migros, restaurant, coffee, Uber Eats
+Bills | rent, kira, elektrik, internet
+Transportation | Uber, metro, fuel, train
+Entertainment | Netflix, Spotify, cinema
+Shopping | Amazon, Zara, IKEA, Trendyol
+Other | anything unmatched
+
+Limits to know about
+Keyword matching will miss unfamiliar merchants, so review the “Other” entries.
+Card payments are left out of credit card files. If you upload both bank and card statements, the bank’s card payment still counts as spending, so those purchases are counted twice.
+On credit card files, refunds show as income.
+“Remaining balance” means income minus expenses for the selected period, not your actual account balance.
+Currencies are never converted, and there is no exchange rate input.
+
+Pre-delivery checks
+I tested it in an automated browser:
+
+Check | Result
+Sample CSV upload and a semicolon-separated Turkish file | Passed
+Totals in TRY, USD and EUR, kept separate | Passed
+Limit below 80%, above 80% and above 100% | Passed
+Search and category filter | Passed
+Bad date and amount, missing columns, empty file, unclosed quote | Handled with messages
+No sideways scrolling at 360 px width | Passed
+JavaScript errors and web requests | None seen
+
+I didn’t test chart clicks, other browsers or a screen reader, so accessibility is designed in (labels, keyboard-usable category bars, announced warnings) but not verified. The file also has a security policy that blocks it from loading or fetching outside resources.

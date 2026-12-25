@@ -1,0 +1,22 @@
+date,description,amount,currency
+2026-11-01,Salary,45000.00,TRY
+2026-11-05,Monthly rent,-18000.00,TRY
+2026-11-14,Migros market,-3120.50,TRY
+2026-12-01,Salary,45000.00,TRY
+2026-12-02,Monthly rent,-18000.00,TRY
+2026-12-04,Migros market,-2450.75,TRY
+2026-12-06,Istanbulkart top-up,-600.00,TRY
+2026-12-08,Restaurant dinner,-850.00,TRY
+2026-12-10,Elektrik fatura,-920.40,TRY
+2026-12-11,Netflix,-229.99,TRY
+2026-12-15,Zara,-1899.90,TRY
+2026-12-18,Shell fuel,-1750.00,TRY
+2026-12-03,Freelance payment,1200.00,USD
+2026-12-07,Whole Foods,-54.20,USD
+2026-12-09,Uber trip,-23.50,USD
+2026-12-12,Spotify,-15.99,USD
+2026-12-17,Amazon order,-89.00,USD
+2026-12-05,Client invoice,500.00,EUR
+2026-12-13,Restaurant Berlin,-42.30,EUR
+2026-12-16,IKEA,-120.00,EUR
+2026-12-19,Train ticket,-35.00,EUR

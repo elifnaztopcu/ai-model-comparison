@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>Money overview</title>
+<style>
+:root{--blue:#1747a6;--ink:#10254d;--pale:#eef4ff;--line:#c9d8f3;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--white);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--blue);color:#fff;padding:24px max(16px,calc(50% - 500px))}
+h1{margin:0;font-size:1.7rem}header p{margin:4px 0 0}
+main{max-width:1032px;margin:auto;padding:16px}
+section{padding:20px 0;border-bottom:1px solid var(--line)}
+h2{font-size:1.15rem;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:.9rem}
+input,select,button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--blue);border-radius:6px;padding:8px 10px;max-width:100%}
+button{background:var(--blue);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--blue)}
+:focus-visible{outline:3px solid #5b8def;outline-offset:2px}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);background:var(--pale);border-radius:10px;padding:16px;gap:12px}
+.totals b{display:block;font-size:1.6rem;overflow-wrap:anywhere}
+.meter{position:relative;height:22px;background:var(--pale);border:1px solid var(--line);border-radius:4px;margin:12px 0}
+.meter i{display:block;height:100%;background:var(--blue)}
+.meter span{position:absolute;left:80%;top:-4px;bottom:-4px;border-left:2px dashed var(--ink)}
+.alert{border:2px solid var(--blue);background:var(--pale);padding:10px;border-radius:6px;font-weight:600}
+.alert.over{background:var(--ink);color:#fff}
+.charts{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:center}
+svg{width:100%;max-width:240px;margin:auto}circle{cursor:pointer}
+.bar{display:block;width:100%;margin:4px 0;text-align:left;background:#fff;color:var(--ink);border-color:var(--line)}
+.bar[aria-pressed=true]{border:2px solid var(--blue);background:var(--pale)}
+.bar i{display:block;height:8px;margin-top:4px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.num{text-align:right;white-space:nowrap}.in{color:var(--blue);font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:640px){
+.totals,.charts{grid-template-columns:1fr}
+thead{position:absolute;left:-999em}
+tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}
+td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}
+td::before{content:attr(data-label);font-weight:600}
+}
+</style>
+</head>
+<body>
+<header><h1>Money overview</h1><p>Your statements stay on this device. No sign-in or bank password needed.</p></header>
+<main>
+<section aria-labelledby="h-up">
+<h2 id="h-up">Add a statement</h2>
+<div class="row">
+<label>Statement type<select id="kind"><option value="bank">Bank account (minus means spending)</option><option value="card">Credit card (plus means spending)</option></select></label>
+<label>Currency if the file has none<select id="fallback"><option>TRY</option><option>USD</option><option>EUR</option></select></label>
+<label>CSV file<input type="file" id="file" accept=".csv,text/csv"></label>
+<button id="sample" class="alt">Load sample data</button>
+<button id="clear" class="alt">Clear all data</button>
+</div>
+<div id="msg" role="status" aria-live="polite"></div>
+</section>
+<p id="empty">No transactions yet. Upload a CSV file or load the sample data to see your overview.</p>
+<div id="app" hidden>
+<section aria-label="Overview">
+<div class="row">
+<label>Currency<select id="cur"></select></label>
+<label>Month<select id="month"></select></label>
+</div>
+<p>Currencies are shown separately and never converted.</p>
+<div class="totals">
+<div>Total income<b id="inc"></b></div>
+<div>Total expenses<b id="exp"></b></div>
+<div>Remaining balance<b id="bal"></b></div>
+</div>
+</section>
+<section aria-labelledby="h-bud">
+<h2 id="h-bud">Monthly spending limit</h2>
+<div class="row">
+<label>Limit per month<input id="limit" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
+<button id="save">Set limit</button>
+</div>
+<div class="meter" id="meter" role="progressbar" aria-label="Share of spending limit used" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i><span aria-hidden="true"></span></div>
+<p id="budtext"></p>
+<p id="warn" role="alert"></p>
+</section>
+<section aria-labelledby="h-cat">
+<h2 id="h-cat">Spending by category</h2>
+<div class="charts"><svg id="donut" viewBox="0 0 42 42" aria-hidden="true"></svg><div id="bars"></div></div>
+</section>
+<section aria-labelledby="h-tx">
+<h2 id="h-tx">Transactions</h2>
+<div class="row">
+<label>Search<input id="q" type="search" placeholder="Shop or description"></label>
+<label>Type<select id="ftype"><option value="">All</option><option value="income">Income</option><option value="expense">Expense</option></select></label>
+<label>Category<select id="fcat"></select></label>
+</div>
+<p id="count" role="status"></p>
+<table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th></tr></thead><tbody id="body"></tbody></table>
+</section>
+</div>
+</main>
+<script>
+/*LOGIC*/
+const CURS=['TRY','USD','EUR'];
+const CATS=['Food','Transportation','Shopping','Entertainment','Bills','Other'];
+const norm=s=>String(s??'').replace(/[İIı]/g,'i').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+// Checked in this order, so "uber eats" is Food before "uber" is Transportation.
+const RULES=[
+['Food','uber eats|yemeksepeti|getir|restaurant|restoran|cafe|coffee|kahve|starbucks|grocery|groceries|supermarket|market|migros|carrefour|bim|a101|whole foods|lidl|aldi|bakery|pizza|burger|mcdonald\'?s'],
+['Bills','rent|kira|electricity|elektrik|water bill|su faturasi|gas bill|dogalgaz|internet|phone bill|turkcell|vodafone|turk telekom|insurance|sigorta|fatura|utility|utilities'],
+['Transportation','uber|taxi|taksi|metro|bus|train|istanbulkart|fuel|petrol|gas station|shell|opet|parking|otopark|toll|flight|airlines|pegasus'],
+['Entertainment','netflix|spotify|youtube|disney|cinema|sinema|concert|theatre|theater|steam|playstation|amazon prime|biletix'],
+['Shopping','amazon|trendyol|hepsiburada|zara|h&m|ikea|mall|clothing|electronics|media ?markt|boyner|lc waikiki|decathlon']
+].map(([c,k])=>[c,new RegExp('(^|[^a-z0-9])('+k+')(?![a-z0-9])')]);
+const categorize=d=>(RULES.find(r=>r[1].test(norm(d)))||['Other'])[0];
+
+function parseCSV(text){
+ text=text.replace(/^\uFEFF/,'');
+ const lines=text.split(/\r?\n/).slice(0,10).map(l=>l.replace(/"[^"]*"/g,''));
+ const delim=[';','\t',','].map(d=>[d,Math.max(...lines.map(l=>l.split(d).length))]).sort((a,b)=>b[1]-a[1])[0][0];
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(quoted){if(c!=='"')cell+=c;else if(text[i+1]==='"'){cell+='"';i++}else quoted=false}
+  else if(c==='"'&&!cell.trim()){quoted=true;cell=''}
+  else if(c===delim){row.push(cell);cell=''}
+  else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''}
+  else if(c!=='\r')cell+=c;
+ }
+ if(quoted)throw Error('A quotation mark is never closed. Export the file again.');
+ row.push(cell);rows.push(row);
+ return rows.filter(r=>r.some(x=>x.trim()));
+}
+// Returns whole cents (kurus), or null when the value is not a number.
+function parseAmount(v){
+ let s=String(v??'').replace(/TRY|USD|EUR|TL|[₺$€\s]/gi,'').replace('−','-');
+ const neg=/^\(.*\)$|^-|-$/.test(s);
+ s=s.replace(/^[(+-]+|[)-]+$/g,'');
+ if(!/^\d[\d.,]*$|^[.,]\d+$/.test(s))return null;
+ const last=Math.max(s.lastIndexOf('.'),s.lastIndexOf(','));
+ if(last>=0){
+  const mark=s[last],both=s.includes('.')&&s.includes(',');
+  const decimal=both||(s.split(mark).length===2&&s.length-last-1!==3);
+  s=decimal?s.slice(0,last).replace(/[.,]/g,'')+'.'+s.slice(last+1):s.replace(/[.,]/g,'');
+ }
+ const n=Math.round(Number(s)*100);
+ return Number.isSafeInteger(n)?(neg?-n:n):null;
+}
+function parseDate(v,monthFirst){
+ const s=String(v??'').trim();let y,m,d,x;
+ if(x=s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?!\d)/))[,y,m,d]=x;
+ else if(x=s.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})(?!\d)/)){[,d,m,y]=x;if(monthFirst)[d,m]=[m,d]}
+ else return null;
+ const t=new Date(Date.UTC(y,m-1,d));
+ if(t.getUTCMonth()!==m-1||t.getUTCDate()!==+d)return null;
+ return t.toISOString().slice(0,10);
+}
+const COLS={date:['date','transaction date','posting date','tarih','islem tarihi'],desc:['description','merchant','details','payee','memo','aciklama','islem'],amount:['amount','tutar','islem tutari'],debit:['debit','withdrawal','money out','borc'],credit:['credit','deposit','money in','alacak'],currency:['currency','para birimi','doviz','doviz cinsi'],type:['type','transaction type'],category:['category','kategori']};
+
+function readStatement(text,kind,fallback){
+ const rows=parseCSV(text);let head=-1,col,headCur;
+ rows.slice(0,15).some((r,i)=>{
+  const names=r.map(h=>norm(h).replace(/\s*\(.*\)/,'')),c={};
+  for(const k in COLS)c[k]=names.findIndex(n=>COLS[k].includes(n));
+  if(c.date<0||c.desc<0||(c.amount<0&&c.debit<0&&c.credit<0))return false;
+  head=i;col=c;headCur=(norm(r[c.amount]).match(/\((try|tl|usd|eur)\)/)||[])[1];return true;
+ });
+ if(head<0)throw Error('Missing columns. The file needs Date, Description and Amount (or Debit and Credit).');
+ const data=rows.slice(head+1),out=[],errors=[];let skipped=0;
+ const monthFirst=data.some(r=>/^\d{1,2}[/]((1[3-9])|([23]\d))[/]/.test((r[col.date]||'').trim()));
+ data.forEach((r,i)=>{
+  const get=k=>(r[col[k]]||'').trim();
+  const bad=why=>errors.push(`Data row ${i+1}: ${why}`);
+  const date=parseDate(get('date'),monthFirst),desc=get('desc');
+  if(!date)return bad('missing or invalid date');
+  if(!desc)return bad('missing description');
+  const raw=get('amount')||get('debit')||get('credit');
+  let cur=(get('currency')||headCur||(/₺|TL\b|TRY/i.test(raw)?'TRY':/\$|USD/i.test(raw)?'USD':/€|EUR/i.test(raw)?'EUR':fallback)).toUpperCase();
+  if(cur==='TL')cur='TRY';
+  if(!CURS.includes(cur))return bad('unsupported currency '+cur);
+  let cents;
+  if(get('amount')){
+   cents=parseAmount(get('amount'));
+   if(cents!==null&&kind==='card')cents=-cents;
+   const t=norm(get('type'));
+   if(cents!==null&&/^(income|credit|gelir|alacak)$/.test(t))cents=Math.abs(cents);
+   if(cents!==null&&/^(expense|debit|gider|borc)$/.test(t))cents=-Math.abs(cents);
+  }else{
+   const d=get('debit')?parseAmount(get('debit')):0,c=get('credit')?parseAmount(get('credit')):0;
+   cents=d===null||c===null?null:Math.abs(c)-Math.abs(d);
+  }
+  if(!cents)return bad('missing, zero or invalid amount');
+  if(kind==='card'&&cents>0&&/payment|odeme/.test(norm(desc))){skipped++;return}
+  const given=CATS.find(c=>norm(c)===norm(get('category')));
+  out.push({date,desc,cur,cents,cat:cents>0?'Income':given||categorize(desc)});
+ });
+ return{out,errors,skipped};
+}
+const totals=list=>list.reduce((t,x)=>{x.cents>0?t.inc+=x.cents:t.exp-=x.cents;return t},{inc:0,exp:0});
+const SAMPLE=`date,description,amount,currency
+2026-11-01,Salary,45000.00,TRY
+2026-11-05,Monthly rent,-18000.00,TRY
+2026-11-14,Migros market,-3120.50,TRY
+2026-12-01,Salary,45000.00,TRY
+2026-12-02,Monthly rent,-18000.00,TRY
+2026-12-04,Migros market,-2450.75,TRY
+2026-12-06,Istanbulkart top-up,-600.00,TRY
+2026-12-08,Restaurant dinner,-850.00,TRY
+2026-12-10,Elektrik fatura,-920.40,TRY
+2026-12-11,Netflix,-229.99,TRY
+2026-12-15,Zara,-1899.90,TRY
+2026-12-18,Shell fuel,-1750.00,TRY
+2026-12-03,Freelance payment,1200.00,USD
+2026-12-07,Whole Foods,-54.20,USD
+2026-12-09,Uber trip,-23.50,USD
+2026-12-12,Spotify,-15.99,USD
+2026-12-17,Amazon order,-89.00,USD
+2026-12-05,Client invoice,500.00,EUR
+2026-12-13,Restaurant Berlin,-42.30,EUR
+2026-12-16,IKEA,-120.00,EUR
+2026-12-19,Train ticket,-35.00,EUR`;
+/*END*/
+const $=id=>document.getElementById(id);
+const COLORS=['#0b2a6f','#1747a6','#2f6bd8','#5b8def','#8db2f5','#b9cffa'];
+let tx=[],limits={};
+const money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:$('cur').value}).format(c/100);
+const el=(tag,text,attrs={})=>{const e=document.createElement(tag);e.textContent=text;for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+const options=(sel,list,keep)=>{sel.replaceChildren(...list.map(([v,t])=>new Option(t,v)));if(list.some(o=>o[0]===keep))sel.value=keep};
+const monthName=m=>new Date(m+'-15').toLocaleString('en-US',{month:'long',year:'numeric'});
+function say(text,details=[]){
+ const box=$('msg');box.replaceChildren(el('p',text,{class:'alert'}));
+ if(details.length){const d=el('details','');d.append(el('summary',`${details.length} row(s) were skipped`),...details.slice(0,50).map(x=>el('div',x)));box.append(d)}
+}
+function load(text){
+ try{
+  const{out,errors,skipped}=readStatement(text,$('kind').value,$('fallback').value);
+  // Skip rows already imported earlier; identical rows within one file are kept.
+  const key=x=>[x.date,x.desc,x.cur,x.cents].join('|'),seen={};
+  tx.forEach(x=>seen[key(x)]=(seen[key(x)]||0)+1);
+  const fresh=out.filter(x=>!(seen[key(x)]-->0));
+  if(!out.length)return say('No valid transactions found. Check the dates and amounts.',errors);
+  tx.push(...fresh);
+  say(`Added ${fresh.length} transaction(s). ${out.length-fresh.length} already imported. ${skipped} card payment(s) left out.`,errors);
+  if(fresh.length){
+   const newest=fresh.map(x=>x.date).sort().pop();
+   const cur=fresh.some(x=>x.cur===$('cur').value)?$('cur').value:fresh[0].cur;
+   refresh(cur,newest.slice(0,7));
+  }
+ }catch(e){say('Could not read this file. '+e.message)}
+}
+function refresh(cur=$('cur').value,month=$('month').value){
+ $('app').hidden=!tx.length;$('empty').hidden=!!tx.length;
+ if(!tx.length)return;
+ options($('cur'),CURS.filter(c=>tx.some(x=>x.cur===c)).map(c=>[c,c]),cur);
+ const months=[...new Set(tx.filter(x=>x.cur===$('cur').value).map(x=>x.date.slice(0,7)))].sort().reverse();
+ options($('month'),[...months.map(m=>[m,monthName(m)]),['all','All months']],month);
+ $('limit').value=limits[$('cur').value]?limits[$('cur').value]/100:'';
+ render();
+}
+function render(){
+ const mine=tx.filter(x=>x.cur===$('cur').value),m=$('month').value;
+ const period=mine.filter(x=>m==='all'||x.date.startsWith(m));
+ const t=totals(period);
+ $('inc').textContent=money(t.inc);$('exp').textContent=money(t.exp);$('bal').textContent=money(t.inc-t.exp);
+ // With "All months" selected, the limit applies to the newest month.
+ const bm=m==='all'?mine.map(x=>x.date.slice(0,7)).sort().pop():m;
+ const spent=totals(mine.filter(x=>x.date.startsWith(bm))).exp,lim=limits[$('cur').value];
+ const pct=lim?spent/lim*100:0,shown=Math.floor(pct*10)/10;
+ $('fill').style.width=Math.min(pct,100)+'%';
+ $('meter').setAttribute('aria-valuenow',Math.min(shown,100));
+ $('meter').setAttribute('aria-valuetext',lim?shown+'% used':'No limit set');
+ $('budtext').textContent=lim?`${monthName(bm)}: ${money(spent)} of ${money(lim)} used (${shown}%). ${spent>lim?money(spent-lim)+' over.':money(lim-spent)+' left.'}`:'Set a limit to track this currency.';
+ const w=$('warn'),note=pct>=100?'You have reached or passed your monthly limit.':pct>=80?'You have used at least 80% of your monthly limit.':'';
+ if(w.textContent!==note)w.textContent=note;
+ w.className=note?'alert'+(pct>=100?' over':''):'';
+ chart(period,t.exp);
+ table(period);
+}
+function chart(period,total){
+ const sums=CATS.map((c,i)=>({c,color:COLORS[i],v:period.filter(x=>x.cat===c).reduce((a,x)=>a-x.cents,0)})).filter(s=>s.v>0).sort((a,b)=>b.v-a.v);
+ const NS='http://www.w3.org/2000/svg',svg=$('donut');
+ const make=(tag,a,text='')=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);e.textContent=text;return e};
+ const center=make('text',{x:21,y:22,'text-anchor':'middle','font-size':2.4,fill:'#10254d'},total?'Tap a slice':'No spending');
+ let offset=25;
+ const picked=$('fcat').value;
+ svg.replaceChildren(center,...sums.map(s=>{
+  const p=s.v/total*100;
+  const a=make('circle',{cx:21,cy:21,r:15.915,fill:'none',stroke:s.color,'stroke-width':picked===s.c?8:6,'stroke-dasharray':`${p} ${100-p}`,'stroke-dashoffset':offset});
+  offset-=p;
+  a.append(make('title',{},`${s.c}: ${money(s.v)}`));
+  a.onmouseenter=()=>center.textContent=`${s.c} ${p.toFixed(1)}%`;
+  a.onclick=()=>pick(s.c);
+  return a;
+ }));
+ $('bars').replaceChildren(...sums.map(s=>{
+  const p=s.v/total*100,b=el('button',`${s.c}: ${money(s.v)} (${p.toFixed(1)}%)`,{class:'bar','aria-pressed':picked===s.c}),i=el('i','');
+  i.style.cssText=`width:${p}%;background:${s.color}`;b.append(i);b.onclick=()=>pick(s.c);return b;
+ }));
+}
+function pick(c){$('fcat').value=$('fcat').value===c?'':c;render()}
+function table(period){
+ const q=norm($('q').value),type=$('ftype').value,cat=$('fcat').value;
+ const list=period.filter(x=>norm(x.desc).includes(q)&&(!type||(x.cents>0)===(type==='income'))&&(!cat||x.cat===cat)).sort((a,b)=>b.date.localeCompare(a.date));
+ $('count').textContent=list.length?`${list.length} transaction(s)`:'No transactions match these filters.';
+ $('body').replaceChildren(...list.map(x=>{
+  const tr=el('tr',''),td=el('td','',{'data-label':'Category'});
+  if(x.cents>0)td.textContent='Income';
+  else{
+   const s=el('select','',{'aria-label':'Category for '+x.desc});
+   options(s,CATS.map(c=>[c,c]),x.cat);s.onchange=()=>{x.cat=s.value;render()};td.append(s);
+  }
+  tr.append(el('td',x.date,{'data-label':'Date'}),el('td',x.desc,{'data-label':'Description'}),td,el('td',(x.cents>0?'+':'')+money(x.cents),{'data-label':'Amount',class:x.cents>0?'num in':'num'}));
+  return tr;
+ }));
+}
+options($('fcat'),[['','All'],...[...CATS,'Income'].map(c=>[c,c])]);
+$('file').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';
+ if(!f)return;
+ if(!/\.csv$/i.test(f.name))return say('Choose a file ending in .csv.');
+ if(f.size>5e6)return say('That file is over 5 MB. Export a shorter date range.');
+ try{
+  const buf=await f.arrayBuffer();let text;
+  try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{text=new TextDecoder('windows-1254').decode(buf)}
+  load(text);
+ }catch{say('The file could not be opened. Try choosing it again.')}
+};
+$('sample').onclick=()=>load(SAMPLE);
+$('clear').onclick=()=>{tx=[];limits={};$('q').value='';say('All data cleared.');refresh()};
+$('save').onclick=()=>{
+ const v=Math.round(Number($('limit').value)*100);
+ if($('limit').value&&v>0)limits[$('cur').value]=v;
+ else{delete limits[$('cur').value];say('Limit removed. Enter a number above zero to set one.')}
+ render();
+};
+$('cur').onchange=()=>refresh();
+['month','ftype','fcat'].forEach(id=>$(id).onchange=render);
+$('q').oninput=render;
+</script>
+</body>
+</html>

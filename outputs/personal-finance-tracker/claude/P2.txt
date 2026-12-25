@@ -1,0 +1,10 @@
+Platform: claude | Sonnet 5.6 Medium
+Elapsed seconds: < 218
+
+I created Clear Money, a finance tracker that reads your statements in the browser without uploading them. Press Try sample data to see it working, or upload sample-statement.csv to test the import.
+
+Statements: it takes bank or credit card CSV files with English or Turkish column headings. It sorts transactions into categories using keywords, and you can correct any of them.
+Currencies: TRY, USD and EUR are totalled separately, with no exchange conversion. Each has its own monthly limit, with a warning at 80% and another once you go over.
+Saved data: transactions and limits stay in that browser until you press Delete all data.
+
+Banks format CSV files differently, so compare the first import of a real statement with the original, especially which amounts count as income. If you upload both bank and card statements, check that the card bill payment shows as “Transfer (not counted)” so it isn’t counted twice.

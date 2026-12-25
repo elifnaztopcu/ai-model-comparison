@@ -57,3 +57,11 @@ An upper bound measures submission to a later observation of completion, includi
 | ai-powered-study-assistant | grok | [P2](outputs/ai-powered-study-assistant/grok/P2.txt) | < 122 |
 | ai-powered-study-assistant | grok | [P3](outputs/ai-powered-study-assistant/grok/P3.txt) | < 48 |
 | ai-powered-study-assistant | claude | [P3](outputs/ai-powered-study-assistant/claude/P3.txt) | < 58 |
+| personal-finance-tracker | claude | [P0](outputs/personal-finance-tracker/claude/P0.txt) | < 301 |
+| personal-finance-tracker | claude | [P1](outputs/personal-finance-tracker/claude/P1.txt) | < 133 |
+| personal-finance-tracker | claude | [P2](outputs/personal-finance-tracker/claude/P2.txt) | < 218 |
+
+| personal-finance-tracker | claude (Sonnet 5.6 Medium, Free) | [P3](outputs/personal-finance-tracker/claude/P3.txt) | Not measured reliably |
+| customer-churn-prediction | mistral (Fast) | [P3](outputs/customer-churn-prediction/mistral/P3.md) | Not measured; resumed after prior rate limit |
+
+25 Dec: no additional purchase for the two captured runs. Mistral resumed its previous prompt after the limit; source chat: https://chat.mistral.ai/work/33020e8f-239e-4acf-b023-88c9f52768ca

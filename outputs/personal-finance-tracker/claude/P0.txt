@@ -1,0 +1,6 @@
+Platform: claude | Sonnet 5.6 Medium
+Elapsed seconds: < 301
+
+I created Budget Book, where you import a CSV or Excel statement to see income, expenses and spending by category, and set monthly limits (Try sample data shows how it looks).
+
+I assumed you’d upload statements rather than connect to your bank directly, so PDFs aren’t supported. It starts in TRY, which you can change, and it leaves card payments and own-account transfers it recognizes out of the totals, so check those are marked “Transfer” to avoid counting spending twice.

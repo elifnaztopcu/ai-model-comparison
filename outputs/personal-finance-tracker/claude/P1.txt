@@ -1,0 +1,6 @@
+Platform: claude | Sonnet 5.6 Medium
+Elapsed seconds: < 133
+
+I’ve created Pocket Ledger, a personal finance tracker with all the features you listed, preloaded with six months of made-up data (July to December 2026). I haven’t test-run it, so try “Try a sample CSV” and an edit or two first.
+
+For your own statements, the CSV needs a header row with Date, Description and either Amount or Debit and Credit columns. Your first import replaces the sample data, and everything is saved only in your browser. Categories come from keyword matching, so correct any wrong ones and the app will remember your choice for that description. The currency menu changes the symbol only, without converting amounts.
