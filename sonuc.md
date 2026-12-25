@@ -51,13 +51,13 @@ Also export the four linked ChatGPT responses locally, verify finance runtime be
 
 The evidence supports the narrower conclusion that clearer task requirements help models produce relevant and actionable study concepts and churn plans. It does not establish that longer prompts are always better, that a particular platform is universally best, or that the extra prompt complexity is worth a measured monetary or time premium. For the observed tasks, clarity, verifiability and a specific deliverable are more useful signals than length alone.
 
-### Genel sonuç ve gelecek hafta hipotezi
+### Overall conclusion and next-week hypothesis
 
-Yaptığım karşılaştırmalar sonucunda her yapay zekâ modelinin farklı alanlarda güçlü ve zayıf yönleri olduğunu gözlemledim. Claude kodlama görevinde, ChatGPT görsel üretiminde, ChatGPT ve Mistral ürün tasarımında, Claude ve Grok ise makine öğrenmesi proje planlamasında başarılı sonuçlar verdi. Bu nedenle her görev için aynı modeli kullanmak yerine, yapılacak işin niteliğine göre model seçmenin daha doğru olduğunu düşünüyorum.
+Through my comparisons, I observed that each AI model has strengths and weaknesses in different areas. Claude performed well in the coding task, ChatGPT in image generation through ImageGen, ChatGPT and Mistral in product design, and Claude and Grok in machine learning project planning. Therefore, I believe it is better to choose a model according to the nature of the task rather than use the same model for every task.
 
-Promptları karşılaştırdığımda ise uzun ve detaylı promptların her zaman daha başarılı sonuçlar vermediğini fark ettim. Bana göre promptun amaca uygun olması, uzunluğundan daha önemlidir. Benchmark sonuçlarının da modellerin her görevdeki başarısını tek başına açıklamakta yeterli olmadığını gözlemledim. Ücretsiz kullanım limitleri nedeniyle bazı deneyleri tamamlayamadığımdan kesin bir genel sıralama yapmak mümkün olmadı.
+When comparing the prompts, I noticed that longer and more detailed prompts did not always produce better results. In my opinion, how well a prompt serves its purpose is more important than its length. I also observed that benchmark results alone are not sufficient to explain how well models perform on every task. Since I could not complete some experiments due to free-tier usage limits, it was not possible to establish a definitive overall ranking.
 
-Gelecek hafta, amaca yönelik promptların uzun ve ayrıntılı promptlardan daha başarılı sonuçlar verebileceği hipotezini test etmek istiyorum.
+Next week, I would like to test the hypothesis that purpose-driven prompts can produce better results than long and detailed prompts.
 
 [Prompts](prompts/) | [Original evidence](outputs/) | [Scorecards](puanlama.md) | [Cost and timing](maliyet.md) | [Benchmark rationale](benchmark.md)
 
