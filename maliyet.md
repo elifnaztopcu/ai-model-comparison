@@ -73,14 +73,14 @@ An upper bound measures submission to a later observation of completion, includi
 | futuristic-istanbul | OpenAI ImageGen | [P1](outputs/futuristic-istanbul/openai-imagegen/P1.png) | 98 (tool completion incl. queue) |
 | futuristic-istanbul | OpenAI ImageGen | [P2](outputs/futuristic-istanbul/openai-imagegen/P2.png) | 149 (tool completion incl. queue) |
 | futuristic-istanbul | OpenAI ImageGen | [P3](outputs/futuristic-istanbul/openai-imagegen/P3.png) | 50 (tool completion incl. queue) |
-| futuristic-istanbul | Qwen Image 2.1 | P0 (download failed; no retained original) | Not measured reliably |
+| futuristic-istanbul | Qwen Image 2.1 | P0 (original visually verified, author screenshot; no local binary) | Not measured reliably |
 
 
 25 Dec: no additional purchase for the two captured runs. Mistral resumed its previous prompt after the limit; source chat: https://chat.mistral.ai/work/33020e8f-239e-4acf-b023-88c9f52768ca
 
 25 Dec: Both guest ChatGPT text responses were observed complete. Their exact underlying model and elapsed time are unknown. OpenAI image generation has an existing local PNG; no separate per-image charge or timing is verified.
 
-25 Dec: Mistral three HTML canvases were exported and source checked. ImageGen three separate calls used unchanged prompts; no separate per-image fee was confirmed. [Qwen Image 2.1 public demo](https://huggingface.co/spaces/Qwen/Qwen-Image-2.1) displayed an image on Speed 1024px with prompt enhancement disabled, but two download attempts timed out. Not scored.
+25 Dec: Mistral three HTML canvases were exported and source checked. ImageGen three separate calls used unchanged prompts; no separate per-image fee was confirmed. [Qwen Image 2.1 public demo](https://huggingface.co/spaces/Qwen/Qwen-Image-2.1) displayed an image on Speed 1024px with prompt enhancement disabled, but two download attempts timed out. Original subsequently opened and inspected; scored 4/5.
 
 ## Interim submission: official access/limit reference (checked 25 December 2026)
 
@@ -94,8 +94,10 @@ These published plan descriptions contextualize access; none establish actual ma
 | Mistral Vibe | Free allowance for Vibe; free mode does not include API usage | Signed-in plan unknown; actual message restriction observed in test | [Pricing](https://mistral.ai/pricing/), [Usage limits](https://docs.mistral.ai/admin/billing-usage/usage-limits) |
 | Grok | Free $0/month with limited access; paid tiers provide higher limits | Free tier observed; actual message and image restrictions encountered | [Pricing](https://x.ai/pricing) |
 | OpenAI ImageGen | Exact tool backend and marginal charge unknown | Existing tool access; original PNGs retained but no verified per-image billing | [Run log above](#cost-and-timing-log) |
-| Qwen-Image-2.1 | Public demo accessed; no purchase recorded | Attempt failed to archive an output; no quality score or reliable time | [Public demo](https://huggingface.co/spaces/Qwen/Qwen-Image-2.1) |
+| Qwen-Image-2.1 | Public demo accessed; no purchase recorded | Original visually inspected; P0 scored, no reliable time or verified marginal cost | [Public demo](https://huggingface.co/spaces/Qwen/Qwen-Image-2.1) |
 
 **Cost comparison:** Claude and Grok were explicitly observed on free tiers, and ChatGPT guest access incurred no additional recorded fee; however, output coverage and rate limits differ. No defensible cheapest-per-output ranking is possible because quota consumption, existing subscription allocation, exact model pricing and complete comparable timing are missing. In particular, the upper-bound timing observations and ImageGen queue-inclusive timing should not be averaged together to rank model speed.
 
 25 Dec: Grok churn P1 original chat was recovered. Previously logged capture elapsed <=59 seconds remains an upper bound; no new generation or fee. [Original source](outputs/customer-churn-prediction/grok/P1-source.md).
+
+25 Dec: Ideogram 4 P0 (20 steps, 1024x1024, seed 1578243419, local Qwen rewrite), original visually inspected and author screenshot supplied; 3.5/5. Public demo, no purchase recorded. Reliable generation time and marginal cost unknown. Both new image binaries still need local archival. [Demo](https://huggingface.co/spaces/ideogram-ai/ideogram4).

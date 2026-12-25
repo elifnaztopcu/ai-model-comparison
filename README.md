@@ -30,14 +30,14 @@ The target is **16 prompts and 80 outputs**. Save the drafting requests for P1â€
 
 [Benchmark selection and limitations](benchmark.md)
 
-**Progress (25 December 2026):** All 16 prompts are ready. 59 of 80 runs have provisional scores (55 local evidence records and four browser-source links); Grok churn P1 capture recovered. 21 trials still need scoring. See the [interim comparison report and missing-run checklist](sonuc.md), the [scorecards](puanlama.md), [original outputs](outputs/) and [cost log](maliyet.md).
+**Progress (25 December 2026):** All 16 prompts are ready. 61 of 80 runs have provisional scores (55 local output records and six browser-source links); Grok churn P1 capture recovered. 19 trials still need scoring. See the [interim comparison report and missing-run checklist](sonuc.md), the [scorecards](puanlama.md), [original outputs](outputs/) and [cost log](maliyet.md).
 
 ## Interim submission status (25 December 2026)
 
-This is an intentionally incomplete snapshot. There are 59 scored trials of 80 planned (73.75%): finance 14/20, Istanbul 8/20, study assistant 20/20, and churn 17/20. Of the 59, 55 have local evidence records and four rely on previously observed guest browser responses whose full transcripts were not exported. The previously incomplete Grok churn P1 was recovered from its original session. No missing score is treated as zero or invented.
+This is an intentionally incomplete snapshot. There are 61 scored trials of 80 planned (76.25%): finance 14/20, Istanbul 10/20, study assistant 20/20, and churn 17/20. Of the 61, 55 have local output records, four rely on previous guest browser responses and two rely on inspected image links with author-supplied screenshots in chat; the six original exports are not locally archived. The previously incomplete Grok churn P1 was recovered from its original session. No missing score is treated as zero or invented.
 
 - Text platforms: ChatGPT (guest, model unknown), Gemini Helium (effort unknown), Claude Sonnet 5.6 Medium, Mistral Vibe Fast (model unknown), Grok Fast (model unknown).
-- Image models: Nano Banana 3 and OpenAI ImageGen (backend version unknown) have four scored outputs each; Qwen-Image-2.1 was attempted but not scored, and two more image models remain unselected.
+- Image models: Nano Banana 3 and OpenAI ImageGen (backend version unknown) have four scored outputs each; Qwen-Image-2.1 and Ideogram 4 each have one scored P0; one image model remains unselected.
 - [Scores](puanlama.md) include per-variant timing, access/cost status and observed strengths; [cost evidence](maliyet.md) and [external benchmark references](benchmark.md) document unknowns and differences in evaluation conditions.
 - [Interim findings](sonuc.md) are evidence notes, not the required author-written 300-500-word final conclusion. The author must supply their own interpretation and hypotheses for next week before claiming the conclusion requirement is fulfilled.
-- Pending experiments: finance ChatGPT and Grok P1-P3 (6); three additional distinct image models P0-P3 (12); churn ChatGPT P1-P3 (3). Recover full browser outputs where possible, then verify finance runtime behavior, model versions, elapsed times and costs. Recalculate the benchmark comparison and score summaries after remaining evidence is available.
+- Pending experiments: finance ChatGPT and Grok P1-P3 (6); Qwen and Ideogram P1-P3 plus one additional distinct image model P0-P3 (10); churn ChatGPT P1-P3 (3). Recover full browser outputs where possible, then verify finance runtime behavior, model versions, elapsed times and costs. Recalculate the benchmark comparison and score summaries after remaining evidence is available.

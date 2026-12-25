@@ -1,4 +1,4 @@
-# Ideogram 4 P0 — generation evidence (unscored)
+# Ideogram 4 P0 — generation and visual evidence
 
 - Date: 2026-12-25
 - Demo: https://huggingface.co/spaces/ideogram-ai/ideogram4
@@ -6,7 +6,7 @@
 - 20 steps, 1024×1024, seed 1578243419.
 - Remote caption upsampler failed; local Qwen caption rewriting was enabled by the demo. Quantization variant not independently verified.
 - Original image generated: https://ideogram-ai-ideogram4.hf.space/gradio_api/file=/tmp/gradio/878adcdf42456bc2c0c07b856eccd8e21bedacad4ecd3d533d283786606d7b20/image.webp (temporary link).
-- Original image not yet archived. Do not assign a score or count the run as complete until inspected.
+- Original 1024x1024 image opened and visually inspected on 25 December; the author also supplied a screenshot in chat. Original binary not archived locally; link may expire. Scores: 1, 0.5, 1, 0.5, 0.5 = 3.5/5. Historic skyline, waterways, bridges and modern rail are recognizable, but landmark arrangement is doubtful, the title is duplicated and signage is garbled. The artificial title and lettering need repair for polished reuse. No reliable generation time or marginal cost.
 
 ## Observed rewritten caption (copied from interface)
 
